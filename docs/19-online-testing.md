@@ -1,6 +1,6 @@
 # Online tournament and account testing
 
-Application: https://arm-wrestling-hub.onrender.com . Release: [v0.3.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.3.0). Roadmap/sample release evidence is in [checkpoint 23](23-roadmap-and-samples.md). Tournament release evidence is recorded in [checkpoint 20](20-tournament-implementation.md); initial account connection evidence remains in [18](18-hosted-connection-checkpoint.md).
+Application: [Arm Wrestling Hub](https://arm-wrestling-hub.onrender.com). Release: [v0.4.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.0). Current release and full synthetic tournament evidence are in [checkpoint 25](25-puller-profiles-and-tournament-acceptance.md). Sample provenance remains in [23](23-roadmap-and-samples.md), tournament operations in [20](20-tournament-implementation.md), and initial connection history in [18](18-hosted-connection-checkpoint.md).
 
 ## Administrator access
 
@@ -38,4 +38,14 @@ Changes go through feature branches, PRs and checks. A published matching versio
 
 Open **Roadmap** to browse milestones, filter statuses and see deferred features. Administrators can choose **Manage roadmap** to add/edit tracking items and control their public visibility; changes require a reason. Private items stay hidden from ordinary visitors.
 
-Open **Tournaments → Browse sample events** for 292 read-only sample event summaries, or **Pullers** for 113 sample pullers. Promoters includes 28 clearly labeled sample profiles plus Ozark. These samples create no login accounts, rosters or results. Follow emails remain in Backlog; no new opt-ins or delivery run. Both raw source folders remain excluded from Git.
+Open **Tournaments → Browse sample events** for 292 read-only sample event summaries, or **Pullers → Reference samples** for 113 sample pullers. Promoters includes 28 clearly labeled sample profiles plus Ozark. These samples create no login accounts, rosters or results. Follow emails remain in Backlog; no new opt-ins or delivery run. Both raw source folders remain excluded from Git.
+
+## Puller profiles, challenges and promoters
+
+1. Open **My profile**. Set your public name, nickname, state/country, biography, portrait and social links. Your private account contact details stay separate. New profiles are private until you explicitly publish them; the administrator profiles have not been published for you.
+2. Open **Pullers** for published community profiles. Select a name in the directory, a tournament roster, bracket, table display or results to view its profile. Walk-ins have event-only summaries; reference samples have separate labeled summaries and cannot receive challenges. Equal names never claim accounts automatically.
+3. Publish two confirmed test accounts and allow challenges on each profile. From one profile choose **Request supermatch**, select Left or Right and send a message. The recipient uses **Challenges → Received** to accept or decline. The sender can cancel a pending request; either party can withdraw an accepted request. Messages stay private to the parties. Accepted challenges are not played results; scheduling/scoring are future work.
+4. From **My profile**, request affiliation with a public promoter. Its owner/admin or a platform administrator reviews it in the promoter workspace. Approved affiliations appear publicly only while both profiles are public. Affiliation grants no tournament-management or staff permissions. You can withdraw it.
+5. To create a promoter, use the existing promoter application flow. Administrator approval creates an owner membership and a private draft promoter profile for its owner to complete and publish. Public athlete affiliation and promoter staff membership remain separate.
+
+The automated end-to-end walkthrough exercised event creation, self/walk-in registration, both arms, winners/losers rounds, a reset final, finalized placements, completed lifecycle and anonymous results/profile navigation. It ran against synthetic local/CI data. Online administrator verification was read-only; no fake hosted accounts, challenges, affiliations or scored tournaments were created. Real event-day, backup/restore and load rehearsals remain outstanding.

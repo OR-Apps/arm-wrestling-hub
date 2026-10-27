@@ -4,9 +4,9 @@ Released version **0.2.0** adds real tournaments, self/assisted registration, sh
 
 Released **0.3.0** adds public promoter profiles/social links, a public Roadmap with administrator tracking tools, and clearly labeled event/puller sample catalogs. **Follow emails are in Backlog**: opt-in/queue/delivery gates default off and the worker stays stopped. Read [checkpoint23](../docs/23-roadmap-and-samples.md) for actual validation/release state and the owner's authorization to show labeled samples locally and on Render.
 
-## Windows local setup
+Released **0.4.0** adds opt-in puller profiles, sanitized profile photographs, nickname/state/social links, navigable registration/bracket/result identities, in-app supermatch challenges and approved promoter affiliations. Signup collects starter profile preferences; My profile completes the public profile separately from private contact details. Promoter application approval creates an editable draft profile for its owner. All 17 migrations are applied locally and hosted; both administrators passed online checks. See [checkpoint 25](../docs/25-puller-profiles-and-tournament-acceptance.md) for exact release evidence and limits. Supermatch scheduling/scoring and follow emails remain deferred.
 
-Candidate **0.4.0** adds opt-in puller profiles, sanitized profile photographs, nickname/state/social links, navigable registration/bracket/result identities, in-app supermatch challenges and approved promoter affiliations. Signup collects starter profile preferences; My profile completes the public profile separately from private contact details. Promoter application approval creates an editable draft profile for its owner. See [checkpoint25](../docs/25-puller-profiles-and-tournament-acceptance.md) for actual validation and deployment state. Supermatch scheduling/scoring and follow emails remain deferred.
+## Windows local setup
 
 For agent work, first follow [the reproducible skill setup](../docs/24-agent-reliability-and-skills.md). From the repository root with Node 24.22.1, run `node tooling/agent-skills/manage.mjs install` and `node tooling/agent-skills/manage.mjs verify`. The offline catalog is versioned; `.agents/skills/` is an ignored local installation. This setup does not start services or change application dependencies.
 
