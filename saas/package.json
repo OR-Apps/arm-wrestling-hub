@@ -44,7 +44,7 @@
     "@types/node": "24.10.0",
     "@types/pg": "8.15.6",
     "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
+    "@types/react-dom": "19.3.0",
     "eslint": "9.39.1",
     "eslint-config-next": "16.4.3",
     "jsqr": "1.4.0",
