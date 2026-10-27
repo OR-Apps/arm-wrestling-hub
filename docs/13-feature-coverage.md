@@ -89,3 +89,5 @@ Before implementation, add a row with an ID and the following fields: problem/us
 Use events/outbox for optional integrations, stable athlete/event identifiers for new views, frozen ruleset/engine versions for competition changes and additive migrations for storage changes. Keep payments, rankings, notifications or other future modules outside core graph advancement. Extend shared UI tokens and components instead of copying entire screens. New features must continue to pass legacy and tenant-isolation checks.
 
 No need to choose every future feature now. The architectural boundaries support additions while the register keeps new commitments visible and prevents old functionality from being lost.
+
+N30, N32 and N33 are now released in v0.3.0 and verified locally/on Render; see23 for exact evidence. N31 remains Backlog and disabled at all delivery/opt-in boundaries.

@@ -2,7 +2,7 @@
 
 Released version **0.2.0** adds real tournaments, self/assisted registration, shareable registration links, downloadable QR codes/print flyers, fixed double-elimination brackets, corrections, tables/live displays, user administration and action-enabled support sessions. Accounts, private profiles and promoter approval/suspension remain functional. See [the implementation checkpoint](../docs/20-tournament-implementation.md) for verified coverage and actual deployment state.
 
-The working **0.3.0 candidate** adds public promoter profiles/social links, a public Roadmap with administrator tracking tools, and clearly labeled event/puller sample catalogs. **Follow emails are in Backlog**: opt-in/queue/delivery gates default off and the worker stays stopped. Read [checkpoint23](../docs/23-roadmap-and-samples.md) for actual validation/release state and the owner's authorization to show labeled samples locally and on Render.
+Released **0.3.0** adds public promoter profiles/social links, a public Roadmap with administrator tracking tools, and clearly labeled event/puller sample catalogs. **Follow emails are in Backlog**: opt-in/queue/delivery gates default off and the worker stays stopped. Read [checkpoint23](../docs/23-roadmap-and-samples.md) for actual validation/release state and the owner's authorization to show labeled samples locally and on Render.
 
 ## Windows local setup
 

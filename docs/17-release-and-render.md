@@ -46,7 +46,7 @@ The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. 
 
 ## Actual status and limits
 
-Current online release is **v0.2.0**, verified at exact commit `527f91f51f64faa5006846cdbbd12c4b5bc287b3` after PR #13, nine additive hosted tournament migrations and passing Linux/Windows/release checks. Both administrators passed real online browser verification. See [checkpoint20](20-tournament-implementation.md) and [online guide19](19-online-testing.md) for new event/access workflows and remaining operational gates. The v0.1.1 history below records the initial connection; all version tags stay immutable.
+The tournament release **v0.2.0** was verified at exact commit `527f91f51f64faa5006846cdbbd12c4b5bc287b3` after PR #13, nine additive hosted tournament migrations and passing Linux/Windows/release checks. Both administrators passed real online browser verification. See [checkpoint20](20-tournament-implementation.md) and [online guide19](19-online-testing.md) for new event/access workflows and remaining operational gates. The v0.1.1 history below records the initial connection; all version tags stay immutable.
 
 The existing Render service settings and private runtime connection are configured. Published `v0.1.1` passed release checks, deployed its exact commit, and passed online readiness and administrator browser verification; evidence is recorded in the connection checkpoint. `RENDER_DEPLOY_HOOK` is a repository secret and `RENDER_SERVICE_URL` a production environment variable. Auto-Deploy remains Off. A blueprint or workflow file alone does not prove deployment. Ordinary branch pushes do not deploy.
 
@@ -55,3 +55,6 @@ This foundation is for account/admin testing. Tenant/event staff assignment, inv
 ## References
 
 [Render deploy hooks](https://render.com/docs/deploy-hooks), [deploy settings](https://render.com/docs/deploys), [blueprint configuration](https://render.com/docs/blueprint-spec), [Supabase local development](https://supabase.com/docs/guides/local-development).
+
+
+Latest online release: **v0.3.0**, exact commit `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`, released through published-tag workflow40573728277. Render deployment `dep-dbgg6eo473hc73duo4h0` is live; readiness and both administrator browser checks pass. All 14 migrations match the hosted ledger; samples are labeled and follow emails remain disabled. See [checkpoint 23](23-roadmap-and-samples.md). Auto-Deploy remains Off.
