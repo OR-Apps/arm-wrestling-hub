@@ -1,4 +1,4 @@
-# Tournament API and historical import, candidate 0.2.0
+# Tournament API and historical import, version 0.2.0
 
 This documents implemented routes. Earlier architecture/OpenAPI proposals retain future capabilities and are not a promise that every proposed endpoint exists. Runtime input schemas in `saas/src/contracts/tournaments.ts` are authoritative. Domain services live outside route/page handlers; future features extend explicit permissions, schemas, migrations and versioned engine/ruleset snapshots.
 
