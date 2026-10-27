@@ -229,10 +229,15 @@ export function readLegacy(
       throw new LegacyImportError(
         "Historical results reference a missing division.",
       );
-    const settings = read("app_settings"),
-      count = Number(
-        settings.find((row) => row.key === "table_count")?.value ?? 4,
-      );
+    // Select only the non-secret table setting; do not load unrelated historical settings into the importer.
+    const tableSetting = tables.has("app_settings")
+      ? (db
+          .prepare(
+            "select value from app_settings where key='table_count' limit 1",
+          )
+          .get() as Row | undefined)
+      : undefined;
+    const count = Number(tableSetting?.value ?? 4);
     if (!Number.isInteger(count) || count < 1 || count > 20)
       throw new LegacyImportError("Invalid legacy table count.");
     db.exec("rollback");

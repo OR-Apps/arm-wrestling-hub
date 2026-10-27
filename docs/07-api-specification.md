@@ -1,6 +1,6 @@
 # API specification
 
-Phase 1 proposed contract. No endpoints below have been implemented. Base path `/api/v1`; JSON request/response bodies; UUID resource IDs; RFC 3339 UTC timestamps; IANA time zones as separate strings. The [OpenAPI starter](api/openapi.json) formalizes foundation identity/onboarding and scoring contracts; the catalog below specifies the remaining planned surface. Expand the machine-readable contract before implementing each later milestone.
+Phase 1 proposed contract and future surface, retained for roadmap traceability. Candidate 0.2.0's **actual implemented routes and request conventions** are documented in [21](21-tournament-api-and-import.md); runtime strict schemas are authoritative. In particular, current commands use a UUID idempotency key and body `expectedRevision`, rather than this proposal's `If-Match` header, and errors/pagination are simpler than the future contract below. Base path `/api/v1`; UUID resource IDs; UTC timestamps plus IANA time zones. The [OpenAPI starter](api/openapi.json) remains a proposal, not a complete generated specification of the working app. Expanding generated OpenAPI remains tracked scope.
 
 ## Common conventions
 

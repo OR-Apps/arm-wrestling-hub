@@ -73,7 +73,7 @@ Name autocapitalization, shared admin credentials and global event selection are
 | N22 | MFA | Identity / deferred | Explicitly excluded from current implementation and release gating; revisit only if later requested. |
 | N23 | Dark default and named first demo promoter | Shared UI + seeds / 2A | Start dark on fresh load with light toggle; Ozark Mountain Arm Wrestling is the organization name, independent from event title. Preview updated; production pending. |
 | N24 | AERS-style winners/losers rounds and IFA reference | Competition/results / 4 | Separate lanes, final/reset, graph/list/filter/trace/standings controls. Preserve actual draw provenance and validate rule-specific rematches before a compliance claim; see 14. |
-| N25 | Promoter/director registration link, phone sharing, QR and print flyer | Tournaments/registration/publishing / 3 | Scoped official share tools; canonical link; matching scannable PNG/SVG/print; no bypass of public/private event or registration rules. Preview utility exists; production endpoint pending. See 15. |
+| N25 | Promoter/director registration link, phone sharing, QR and print flyer | Tournaments/registration/publishing / 3 | Candidate implements scoped official share tools, canonical link and independently decoded PNG/SVG/print; lifecycle/privacy rules remain authoritative. See 15 and 21. |
 | N26 | Social sign-in first with colored icons | Identity/shared UI / 2A | Google/Facebook/Microsoft above email form, equal prominence and recognizable provider assets; actual OAuth remains gated by provider configuration. |
 
 ## How to add the user's next features
