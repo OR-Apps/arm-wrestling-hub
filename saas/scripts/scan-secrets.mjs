@@ -19,22 +19,41 @@ const patterns = [
   /\bgh[pousr]_[A-Za-z0-9]{30,}\b/,
   /\bgithub_pat_[A-Za-z0-9_]{30,}\b/,
   /\bsb_(?:secret|publishable)_[A-Za-z0-9_-]{16,}\b/,
+  /\bsbp_[A-Za-z0-9_-]{20,}\b/,
+  /\brnd_[A-Za-z0-9_-]{20,}\b/,
   /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
   /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/,
   /https:\/\/api\.render\.com\/deploy\/srv-[^\s"']+\?key=[A-Za-z0-9_-]{8,}/,
 ];
 const secrets = [];
-const envFile = resolve(root, "saas/.env.local");
-if (existsSync(envFile))
-  for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
-    const index = line.indexOf("=");
-    if (index < 0) continue;
-    const key = line.slice(0, index),
-      value = line.slice(index + 1);
-    if (/KEY|SECRET|DATABASE_URL/.test(key) && value.length > 15)
-      secrets.push(value);
-  }
+// Include hosted operator/runtime material in exact-value scans while keeping the files ignored.
+for (const name of [
+  "saas/.env.local",
+  ".local/hosted-operator.env",
+  ".local/hosted-render.env",
+]) {
+  const envFile = resolve(root, name);
+  if (existsSync(envFile))
+    for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
+      const index = line.indexOf("=");
+      if (index < 0) continue;
+      const key = line.slice(0, index),
+        value = line.slice(index + 1);
+      if (
+        /KEY|SECRET|PASSWORD|TOKEN|DATABASE_URL/.test(key) &&
+        value.length > 15
+      )
+        secrets.push(value);
+    }
+}
+const runtimeFile = resolve(root, ".local/hosted-runtime.json");
+if (existsSync(runtimeFile)) {
+  const runtime = JSON.parse(readFileSync(runtimeFile, "utf8"));
+  for (const key of ["password", "verifier"])
+    if (typeof runtime[key] === "string" && runtime[key].length > 15)
+      secrets.push(runtime[key]);
+}
 for (const name of ["local", "hosted"]) {
   const file = resolve(root, `.local/admin-logins-${name}.md`);
   if (existsSync(file))

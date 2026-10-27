@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFile, mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import project from "../../package.json" with { type: "json" };
 
 type Fixture = { users: { email: string; password: string; name: string }[] };
 // Only generated local fixtures are used in browser tests; real administrator credentials are never loaded.
@@ -64,7 +65,7 @@ test("public landing and health start as a real Node service", async ({
   expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
   const response = await page.request.get("/api/health");
   expect(response.ok()).toBe(true);
-  expect((await response.json()).version).toBe("0.1.0");
+  expect((await response.json()).version).toBe(project.version);
   const ready = await page.request.get("/api/ready");
   expect(ready.ok()).toBe(true);
   expect((await ready.json()).ready).toBe(true);
