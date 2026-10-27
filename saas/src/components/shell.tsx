@@ -1,0 +1,130 @@
+import Link from "next/link";
+import {
+  LayoutDashboard,
+  UsersRound,
+  ShieldCheck,
+  UserRound,
+  Trophy,
+  ArrowUpRight,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import type { Identity } from "@/server/identity";
+import { ThemeToggle, SignOutButton } from "./forms";
+
+// Navigation exposes only working foundation routes; tournament tools will arrive as verified milestones.
+export function Shell({
+  actor,
+  title,
+  eyebrow,
+  children,
+}: {
+  actor?: Identity | null;
+  title: string;
+  eyebrow?: string;
+  children: ReactNode;
+}) {
+  const links = actor
+    ? [
+        { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+        { href: "/organizations", label: "Organizations", icon: UsersRound },
+        { href: "/profile", label: "My profile", icon: UserRound },
+        ...(actor.is_platform_admin
+          ? [{ href: "/admin", label: "Administration", icon: ShieldCheck }]
+          : []),
+      ]
+    : [
+        { href: "/", label: "Welcome", icon: Trophy },
+        { href: "/sign-in", label: "Sign in", icon: UserRound },
+        { href: "/sign-up", label: "Create account", icon: UsersRound },
+      ];
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <Link href={actor ? "/dashboard" : "/"} className="brand">
+          <span className="brand-mark">AW</span>
+          <span>
+            Arm Wrestling Hub<small>Built for tournament day.</small>
+          </span>
+        </Link>
+        <div className="workspace-card">
+          <span className="workspace-icon">
+            <Trophy size={20} />
+          </span>
+          <div>
+            Your tournament journey
+            <small>
+              {actor?.is_platform_admin
+                ? "Platform administrator"
+                : actor
+                  ? "Athlete & organizer workspace"
+                  : "Every pull. One place."}
+            </small>
+          </div>
+        </div>
+        <p className="nav-caption">WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href}>
+              <link.icon size={18} />
+              <span>{link.label}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <p>
+            One account.
+            <br />
+            Every tournament.
+          </p>
+          <small>{actor?.display_name || "Welcome to the community"}</small>
+          {actor && <SignOutButton />}
+        </div>
+      </aside>
+      <div className="main-column">
+        <header className="topbar">
+          <div className="mobile-brand">
+            <span className="brand-mark">AW</span>Arm Wrestling Hub
+          </div>
+          <span className="desktop-breadcrumb">
+            Workspace <span>›</span> {title}
+          </span>
+          <div className="topbar-actions">
+            <span className="version-badge">FOUNDATION · v0.1.0</span>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="main">
+          <div className="page-heading">
+            <div>
+              {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+              <h1>{title}</h1>
+            </div>
+            {!actor && (
+              <Link href="/sign-up" className="button quiet">
+                Join the community <ArrowUpRight size={16} />
+              </Link>
+            )}
+          </div>
+          {children}
+        </main>
+        <footer>
+          Arm Wrestling Hub{" "}
+          <span>
+            Foundation release · Tournament operations are in development
+          </span>
+        </footer>
+      </div>
+      <nav className="mobile-navigation" aria-label="Mobile navigation">
+        {links.map((link) => (
+          <Link href={link.href} key={link.href}>
+            <link.icon size={19} />
+            <small>{link.label}</small>
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

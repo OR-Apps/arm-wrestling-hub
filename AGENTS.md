@@ -1,0 +1,16 @@
+# Project continuation guide
+
+Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/README.md` before continuing. Inspect Git status and recent commits first; these records preserve requirements across chats.
+
+- The working application is in `saas/`; original Flask and reference source directories must stay unchanged and ignored.
+- Use pinned Node 24.22.1. The original Windows workspace has a checksum-verified portable runtime in ignored `.tools/node-v24.22.1-win-x64/`.
+- Add explanatory purpose/security comments to new code. JSON cannot contain comments; explain it in the relevant Markdown documentation.
+- Never stage `.local/`, `.env.local`, credentials, runtime databases, browser profiles or `.tools/`. Run `node saas/scripts/scan-secrets.mjs` from the root before committing. Never print credential file contents.
+- Use feature/fix branches, PRs and applicable checks. Production deployment happens only when a matching versioned GitHub Release is published, not from ordinary branch pushes. Existing Render Auto-Deploy is confirmed Off.
+- GitHub's Free plan rejected private main-branch protection. The `production` environment is restricted to `v*` tags; do not claim required branch reviews are enforced.
+- Local development is the user's current choice; no hosted Supabase project exists yet. Do not deploy local keys or assume hosted credentials. A draft release is not a completed hosted deployment.
+- Local admin passwords are randomly generated and stored only in ignored files. The second administrator has a reserved temporary local address; do not infer identity or email from a Facebook profile.
+- Apply additive migrations as an operator. Never edit an applied migration or use owner/service credentials for ordinary app queries. Integration tests refuse remote data services.
+- Keep dark mode as default, the Ozark Mountain Arm Wrestling demo name, email/password login, private contact-only phone numbers and optional social buttons first. MFA is deferred.
+- Full tournament/Flask parity, bracket operations, registration sharing and QR codes remain required future milestones. Do not present the foundation as a complete competition application.
+- Update the implementation log with material changes, exact validation, limits and the next milestone. Keep secrets out of those records.

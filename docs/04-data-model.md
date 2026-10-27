@@ -1,6 +1,6 @@
 # PostgreSQL data model
 
-Phase 1 schema design; the SQL snippets describe constraints, not an applied migration. Drizzle definitions and executable migrations are Phase 2 deliverables. Use shared PostgreSQL with organization-scoped rows and RLS.
+Phase 1 full-product schema design. The identity, organization, application and audit subset now has an applied local migration and Drizzle projections in `saas/`; see [16](16-implementation-log.md). Tournament entities and the illustrative SQL below remain planned. The database uses organization-scoped rows and RLS.
 
 ## Ownership and identifiers
 

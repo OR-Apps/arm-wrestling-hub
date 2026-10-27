@@ -1,0 +1,4 @@
+# Framework-generated declarations are rewritten by Next.js itself.
+next-env.d.ts
+.next/
+node_modules/

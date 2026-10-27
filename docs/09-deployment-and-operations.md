@@ -1,6 +1,6 @@
 # Deployment and operations
 
-Phase 1 runbook design. There is no new application or hosted environment yet. Commands marked as planned require the Phase 2 workspace/scripts first. No paid services, cloud resources or public deployment were created during this review. Infrastructure provisioning, expenses and public deployment require the user's explicit approval.
+Phase 1 full-product runbook design. A first local application now exists; its actual Windows setup is in [saas/README](../saas/README.md). Render/tagged-release setup and external prerequisites are in [17](17-release-and-render.md). Commands below marked planned remain future full-platform procedures, not completed operations. No hosted database or paid cloud infrastructure has been created; the user selected local development first.
 
 ## Environments and secrets
 

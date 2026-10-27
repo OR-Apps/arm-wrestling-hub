@@ -1,0 +1,246 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFile, mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+
+type Fixture = { users: { email: string; password: string; name: string }[] };
+// Only generated local fixtures are used in browser tests; real administrator credentials are never loaded.
+async function fixture() {
+  return JSON.parse(
+    await readFile("../.local/e2e-fixture.json", "utf8"),
+  ) as Fixture;
+}
+async function signIn(page: Page, name: string) {
+  const user = (await fixture()).users.find((item) => item.name === name)!;
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address", { exact: true }).fill(user.email);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.getByRole("button", { name: "Sign in →", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+// Mailpit stays local; confirmation and recovery links are read in memory and never printed or saved.
+async function emailLink(page: Page, email: string, recovery = false) {
+  let link = "";
+  await expect
+    .poll(
+      async () => {
+        const inbox = await (
+          await page.request.get("http://127.0.0.1:54324/api/v1/messages")
+        ).json();
+        const message = inbox.messages?.find(
+          (item: { To?: { Address: string }[]; Subject?: string }) =>
+            item.To?.some((to) => to.Address === email) &&
+            (!recovery || /reset|recover/i.test(item.Subject || "")),
+        );
+        if (!message) return false;
+        const content = await (
+          await page.request.get(
+            `http://127.0.0.1:54324/api/v1/message/${message.ID}`,
+          )
+        ).json();
+        link =
+          [
+            ...String(content.HTML || content.Text).matchAll(
+              /https?:\/\/[^\s<>"']+/g,
+            ),
+          ]
+            .map((item) => item[0].replaceAll("&amp;", "&"))
+            .find((item) => item.includes("/auth/v1/verify")) || "";
+        return Boolean(link);
+      },
+      { timeout: 15000 },
+    )
+    .toBe(true);
+  await page.goto(link);
+}
+
+test("public landing and health start as a real Node service", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Your next match/ }),
+  ).toBeVisible();
+  expect(await page.locator("html").getAttribute("data-theme")).toBe("dark");
+  const response = await page.request.get("/api/health");
+  expect(response.ok()).toBe(true);
+  expect((await response.json()).version).toBe("0.1.0");
+  const ready = await page.request.get("/api/ready");
+  expect(ready.ok()).toBe(true);
+  expect((await ready.json()).ready).toBe(true);
+});
+
+test("admin login, audited workspace and private server cookies", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, "admin");
+  await page
+    .getByRole("link", { name: "Administration", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Platform administration" }),
+  ).toBeVisible();
+  const cookies = (await context.cookies()).filter((cookie) =>
+    cookie.name.startsWith("sb-"),
+  );
+  expect(cookies.length).toBeGreaterThan(0);
+  expect(
+    cookies.every((cookie) => cookie.httpOnly && cookie.sameSite === "Lax"),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.cookie.includes("sb-"))).toBe(
+    false,
+  );
+  const me = await (await page.request.get("/api/v1/me")).json();
+  expect(me.isPlatformAdmin).toBe(true);
+  expect(me).not.toHaveProperty("cellNumber");
+  expect(me).not.toHaveProperty("email");
+  const csrf = await page.request.post("/api/v1/profile", {
+    headers: { Origin: "https://foreign.invalid" },
+    data: { displayName: "Forged", cellNumber: "+14175550123" },
+  });
+  expect(csrf.status()).toBe(403);
+  await mkdir("../.local", { recursive: true });
+  await page.screenshot({
+    path: "../.local/foundation-admin.png",
+    fullPage: true,
+  });
+});
+
+test("ordinary athlete cannot enter administration or grant themselves authority", async ({
+  page,
+}) => {
+  await signIn(page, "athlete");
+  const response = await page.goto("/admin");
+  expect(response?.status()).toBe(404);
+  const forged = await page.request.post("/api/v1/profile", {
+    headers: { Origin: "http://127.0.0.1:3000" },
+    data: {
+      displayName: "Athlete",
+      cellNumber: "+14175550123",
+      isPlatformAdmin: true,
+    },
+  });
+  expect(forged.status()).toBe(400);
+  const review = await page.request.post(
+    `/api/v1/promoter-applications/${randomUUID()}/review`,
+    {
+      headers: { Origin: "http://127.0.0.1:3000" },
+      data: { approve: true, reason: "Unauthorized user attempt" },
+    },
+  );
+  expect(review.status()).toBe(404);
+});
+
+test("email confirmation, private profile, application approval and recovery work end to end", async ({
+  page,
+  browser,
+}) => {
+  const email = `browser-${randomUUID()}@example.invalid`,
+    password = `Initial-${randomUUID()}`;
+  await page.goto("/sign-up");
+  expect(
+    await page
+      .locator(".social-options")
+      .evaluate((node) =>
+        Boolean(
+          node.compareDocumentPosition(
+            document.querySelector(".action-form")!,
+          ) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+  ).toBe(true);
+  await page
+    .getByLabel("Display name", { exact: true })
+    .fill("Browser athlete");
+  await page.getByLabel("Email address", { exact: true }).fill(email);
+  await page
+    .getByLabel("Cell phone number", { exact: true })
+    .fill("+14175550123");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill("A different long password");
+  await page
+    .getByRole("button", { name: "Create account →", exact: true })
+    .click();
+  await expect(page.locator('form [role="alert"]')).toHaveText(
+    "Passwords must match.",
+  );
+  await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await page
+    .getByRole("button", { name: "Create account →", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Check your email");
+  await emailLink(page, email);
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/profile");
+  await expect(
+    page.getByLabel("Cell phone number", { exact: true }),
+  ).toHaveValue("+14175550123");
+  await page
+    .getByLabel("Display name", { exact: true })
+    .fill("Updated browser athlete");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("status")).toContainText("Profile saved");
+  const orgName = `Browser organization ${randomUUID().slice(0, 8)}`;
+  await page.goto("/organizations");
+  await page.getByLabel("Organization name", { exact: true }).fill(orgName);
+  await page
+    .getByLabel("Tell us about your events")
+    .fill("Local tournament organizer browser acceptance test.");
+  await page.getByRole("button", { name: "Submit application" }).click();
+  await expect(page.locator("table")).toContainText("pending");
+  const adminContext = await browser.newContext();
+  const adminPage = await adminContext.newPage();
+  await signIn(adminPage, "admin");
+  await adminPage.goto("/admin");
+  const application = adminPage.locator("article").filter({ hasText: orgName });
+  await application
+    .getByLabel("Approval reason")
+    .fill("Verified local browser acceptance fixture");
+  await application
+    .getByRole("button", { name: "Approve organization" })
+    .click();
+  await expect(
+    adminPage.locator("article").filter({ hasText: orgName }),
+  ).toHaveCount(0);
+  await adminContext.close();
+  await page.goto("/organizations");
+  await expect(
+    page.locator(".card").filter({
+      has: page.getByRole("heading", { name: orgName, exact: true }),
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email address", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Email reset link" }).click();
+  await expect(page.getByRole("status")).toContainText("If an account exists");
+  await emailLink(page, email, true);
+  await expect(page).toHaveURL(/\/reset-password$/);
+  const changed = `Changed-${randomUUID()}`;
+  await page.getByLabel("Password", { exact: true }).fill(changed);
+  await page.getByLabel("Confirm password", { exact: true }).fill(changed);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("mobile forms and navigation fit the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto("/sign-up");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByRole("navigation", { name: "Mobile navigation" }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "../.local/foundation-mobile.png",
+    fullPage: true,
+  });
+});

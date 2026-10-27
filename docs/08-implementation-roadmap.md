@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Phase 0/1 completion record and proposed incremental plan. No Phase 2 application has been started. The user explicitly requested architecture/migration review before a large implementation and no unapproved infrastructure or public deployment.
+Phase 0/1 completion record and incremental plan. The user subsequently authorized the first runnable foundation, local administrator setup and GitHub delivery. Current implementation and uncompleted Phase 2A gates are recorded in [16](16-implementation-log.md); Render and tagged release configuration is in [17](17-release-and-render.md). No paid infrastructure has been provisioned.
 
 ## Updated priorities
 

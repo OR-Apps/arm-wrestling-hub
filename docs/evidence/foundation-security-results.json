@@ -1,0 +1,8 @@
+{
+  "checks": 19,
+  "passed": 19,
+  "failed": 0,
+  "databaseRole": "app_runtime",
+  "realPostgreSQL": true,
+  "limits": "Local foundation only; tournament/event scope and production restore testing remain later work."
+}
