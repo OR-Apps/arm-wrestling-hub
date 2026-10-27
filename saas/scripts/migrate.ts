@@ -3,6 +3,10 @@ import { createHash } from "node:crypto";
 import pg from "pg";
 
 // Run only as an operator with migration credentials; the web runtime never imports this module.
+export function canonicalMigrationSource(source: string) {
+  // Git commits LF SQL. Windows CRLF checkouts must produce the same immutable migration fingerprint.
+  return source.replace(/\r\n/g, "\n");
+}
 export async function migrate(
   connectionString = process.env.MIGRATION_DATABASE_URL,
 ) {
@@ -23,7 +27,9 @@ export async function migrate(
     for (const filename of (await readdir("db/migrations"))
       .filter((name) => name.endsWith(".sql"))
       .sort()) {
-      const source = await readFile(`db/migrations/${filename}`, "utf8");
+      const source = canonicalMigrationSource(
+        await readFile(`db/migrations/${filename}`, "utf8"),
+      );
       const digest = createHash("sha256").update(source).digest("hex");
       const existing = await client.query(
         "select sha256 from private.schema_migrations where version=$1",

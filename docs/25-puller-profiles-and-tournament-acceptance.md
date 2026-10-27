@@ -48,3 +48,8 @@ Seven additional legacy-service control checks pass:30 once-seeded default divis
 The Roadmap seed now includes public profiles, challenge acceptance, promoter affiliations, the automated tournament walkthrough and future supermatch scheduling/scoring. Seeds preserve administrator edits. Actual real-event rehearsal, real backup reconciliation/restore and load tests remain distinct outstanding gates. This is not federation certification.
 
 Complete database runner after the legacy-control addition passed86 checks (19+23+7+8+11+18), plus historical import reconciliation. The extra service-level checks add coverage without changing competition behavior. Hosted rollout remains pending PR/release checks.
+
+
+## Windows/Linux migration fingerprint reliability
+
+Release preparation caught two new Windows CRLF migration fingerprints differing from their committed LF source, even though SQL content was identical. The runner now canonicalizes CRLF to Git LF before hashing/execution. An operator verified both exact raw hashes and normalized equality to committed SQL, then normalized only those two local ledger entries and recorded an audit event. Applied SQL files and application records were not edited or replayed. The17-file committed-source ledger now agrees cross-platform, and179 unit cases include LF/CRLF equivalence while retaining detection of actual SQL/whitespace changes. Hosted mutations have not yet occurred for this feature.
