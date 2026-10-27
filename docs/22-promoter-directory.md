@@ -2,6 +2,8 @@
 
 Requested 27 October 2026. Branch `feat/promoter-directory-following`; candidate 0.3.0. Existing online version remains v0.2.0. Owner explicitly selected **build and test local email first**; no hosted sender, subscription service, cloud worker or external mail campaign is authorized/configured by this increment.
 
+Source and review history: [pull request15](https://github.com/OR-Apps/arm-wrestling-hub/pull/15); cross-platform validation is tracked in its Checks tab. Production release control remains unchanged; there is no v0.3.0 tag or hosted migration in this pass.
+
 ## Scope and decisions
 
 - Improve the actual Promoters destination `/organizations` with the established dark/purple theme, public searchable/filterable logo cards, colored Facebook/Instagram/YouTube/website links, saved follows and profile pages at `/promoters/{slug}`.
@@ -16,6 +18,8 @@ Requested 27 October 2026. Branch `feat/promoter-directory-following`; candidate
 Two additive migrations are applied **locally only**, ending `20261027181326_promoter_publication_notification_guard.sql`; never edit applied files. Public profile/follow/update APIs, directory/detail/editor screens and local mail worker are implemented. Sample seed ran successfully. No new feature tag or hosted migration has run; production remains v0.2.0.
 
 Local validation: **151 unit cases**, **19 foundation +22 tournament +14 promoter/mail PostgreSQL cases**, synthetic historical import checks, and **9 browser flows** pass. Promoter coverage includes public search/location/social/logo rendering, dark/light and430px layout, login return path, persistent follows, owner profile editing/stable address, publishing, actual mailbox delivery and confirmation-only unsubscribe. PostgreSQL covers first-save concurrency, cross-promoter denial, private follower/contact data, atomic publication/rollback, deduplication, opt-out/re-follow generations, concurrent delivery, retries and current activation/visibility checks. Local Supabase security advisor reports no issues. Build/type/lint/format pass. Safe machine-readable evidence is [promoter-security-results.json](evidence/promoter-security-results.json).
+
+Credential scan passes234 candidate files and20 generated browser bundles. All196 original source hashes and25 supplied logo copies match their originals. Private final screenshots: `.local/promoters-final-dark.png`, `promoters-final-light.png`, `promoters-final-mobile.png`; final local directory shows28 labeled samples plus the existing Ozark demo. Generated SQL/browser profiles are retained but unlisted after acceptance so owner preview stays clean.
 
 One early browser attempt overlapped a fixture reset and lacked a completed-sign-in assertion; setup and browser suites now run sequentially, with explicit navigation assertions. The corrected complete suite passes. Visual review reduced the introduction on mobile to make room for profile cards. Original source snapshots and provided data/assets remain unchanged; only curated copies ship in the candidate.
 
