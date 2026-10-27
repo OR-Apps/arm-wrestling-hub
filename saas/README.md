@@ -6,6 +6,10 @@ Released **0.3.0** adds public promoter profiles/social links, a public Roadmap 
 
 ## Windows local setup
 
+For agent work, first follow [the reproducible skill setup](../docs/24-agent-reliability-and-skills.md). From the repository root with Node 24.22.1, run `node tooling/agent-skills/manage.mjs install` and `node tooling/agent-skills/manage.mjs verify`. The offline catalog is versioned; `.agents/skills/` is an ignored local installation. This setup does not start services or change application dependencies.
+
+Before changing Next.js code, read this installation's `node_modules/next/AGENTS.md` and relevant `node_modules/next/dist/docs/` guides (paths relative to `saas/`). Use newly installed docs after any approved framework update; generic React skills supplement them.
+
 Use Node **24.22.1**, npm 11 and Docker Desktop with Linux containers running. A verified portable Node is available in the original workspace under ignored `.tools/node-v24.22.1-win-x64/`; a fresh clone needs its own Node installation. Do not use the machine's old Node 21.
 
 From PowerShell in `saas/`:

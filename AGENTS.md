@@ -1,6 +1,15 @@
 # Project continuation guide
 
-Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/README.md` before continuing. Inspect Git status and recent commits first; these records preserve requirements across chats.
+Inspect Git status and recent commits first. Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/README.md` before continuing. For current product/release state, read `docs/23-roadmap-and-samples.md`; for agent setup, read `docs/24-agent-reliability-and-skills.md`.
+
+## Current state and instruction precedence
+
+- Latest verified application release is **v0.3.0** at `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`, release workflow `40573728277`, Render deployment `dep-dbgg6eo473hc73duo4h0`. All **14 migrations** are applied locally/hosted. Promoter directory, Roadmap and clearly labeled 292 event / 113 puller / 28 promoter samples are live; both administrators passed hosted browser verification. This records checkpoint 23's evidence, not a new deployment check.
+- Follow emails remain **Backlog**, disabled in UI/API/SQL/worker with 0 pending deliveries at that checkpoint. Do not restart the mail worker. Sender/worker configuration does not gate unrelated releases. Auth confirmation/recovery email is separate; external sender delivery still requires verification. MFA remains deferred.
+- Checkpoint 23 supersedes checkpoint 22's local-only migration/sample state and follow-email release gate. Earlier release/candidate paragraphs in checkpoints 16–22 are historical evidence; do not treat them as current setup instructions. Read checkpoints 20/21 for tournament behavior and remaining real-data, event-day, load and restore acceptance gates. Never claim IFA certification or a tested real-event cutover.
+- Explicit current user instructions govern the task. Apply this project's architecture and security requirements when adapting generic skill examples; use installed-version framework documentation for API behavior. A skill's sample implementation does not authorize new frameworks, broader grants, hosted mutations or unrelated product changes. If current requirements cannot be reconciled, identify the specific conflict before taking the dependent action.
+
+## Continuation and operating boundaries
 
 - The working application is in `saas/`; original Flask and reference source directories must stay unchanged and ignored.
 - Use pinned Node 24.22.1. The original Windows workspace has a checksum-verified portable runtime in ignored `.tools/node-v24.22.1-win-x64/`.
@@ -8,14 +17,64 @@ Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/
 - Never stage `.local/`, `.env.local`, credentials, runtime databases, browser profiles or `.tools/`. Run `node saas/scripts/scan-secrets.mjs` from the root before committing. Never print credential file contents.
 - Use feature/fix branches, PRs and applicable checks. Production deployment happens only when a matching versioned GitHub Release is published, not from ordinary branch pushes. Existing Render Auto-Deploy is confirmed Off.
 - GitHub's Free plan rejected private main-branch protection. The `production` environment is restricted to `v*` tags; do not claim required branch reviews are enforced.
-- Hosted Supabase project `damxnimmxoamakghmazm` is connected to the existing Render service. Published `v0.1.1` is verified live with exact-commit readiness and hosted administrator browser checks. Read `docs/18-hosted-connection-checkpoint.md` and `docs/19-online-testing.md` for actual state/limits. Never deploy local keys or assume hosted credentials; a draft release is not a completed deployment.
+- Hosted Supabase project `damxnimmxoamakghmazm` is connected to the existing Render service. Checkpoint 18 preserves initial connection history; `docs/19-online-testing.md` is the owner walkthrough and checkpoint 23 holds latest release evidence. Never deploy local keys or assume hosted credentials; a draft release is not a completed deployment.
 - Both requested administrators are provisioned locally and on the hosted project using owner-supplied real email addresses. Ben's former local placeholder was replaced with explicit approval; his local password and grants were preserved. Credentials remain only in ignored files. Never infer identity or email from a social profile.
 - Apply additive migrations as an operator. Never edit an applied migration or use owner/service credentials for ordinary app queries. Integration tests refuse remote data services.
 - Keep dark mode as default, the Ozark Mountain Arm Wrestling demo name, email/password login, private contact-only phone numbers and optional social buttons first. MFA is deferred.
 - Product copy uses **Promoter / Promoters**, including navigation, headings, form labels and messages. Internal organization identifiers remain compatible.
-- Released v0.2.0 is verified live at exact commit `527f91f51f64faa5006846cdbbd12c4b5bc287b3`, adding tournament/registration/bracket/table/share/QR/user-management/support modules. Nine tournament migrations are applied locally/hosted; do not reapply or edit them. Read `docs/20-tournament-implementation.md` and `docs/21-tournament-api-and-import.md` for exact validation and remaining real-data/event-day acceptance gates. Never claim IFA certification or a tested live-data cutover.
+- Tournament/registration/bracket/table/share/QR/user-management/support modules first shipped in v0.2.0. Its nine tournament migrations are included in the current total of 14; do not reapply or edit any applied migration.
 - Update the implementation log with material changes, exact validation, limits and the next milestone. Keep secrets out of those records.
-- Candidate0.3.0 adds the redesigned Promoters directory, sample logos/social links, follows and local email capture. Read `docs/22-promoter-directory.md`. Owner chose local email first: its two new migrations are local-only, sample seeder/worker reject hosted services, and live Render remains v0.2.0. Preserve ignored `additional_AW_data/`; external owned/requestPending flags grant no access. Configure a real sender/worker and verify delivery before a hosted release; do not infer that a saved follow sends real external mail yet.
-- Latest direction supersedes the email portion above: **follow emails are Backlog**, default-off in UI/API/SQL/worker; do not restart the mail worker. Read `docs/23-roadmap-and-samples.md`. The owner authorized the new event/puller samples on local and Render with clear labels. Both `other_data/` and `additional_AW_data/` must stay excluded from Git; use operator imports rather than committing their data/screenshots. Roadmap is public with administrator-only editing; samples create no accounts, ratings, registrations or inferred affiliations.
+- Preserve ignored `other_data/` and `additional_AW_data/`; raw data/screenshots stay excluded from Git. Owner authorized clearly labeled samples locally and on Render; use operator imports rather than committing source data. External owned/requestPending flags grant no access. Samples create no accounts, ratings, registrations or inferred affiliations. Roadmap is public with administrator-only editing.
 
-- Latest verified release is **v0.3.0** at `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`, release workflow40573728277, Render deployment `dep-dbgg6eo473hc73duo4h0`. All14 migrations are applied locally/hosted. Promoter directory, Roadmap and clearly labeled292 event/113 puller/28 promoter samples are live; both admins passed hosted browser verification. Follow-email UI/API/SQL/worker remain disabled with0 pending deliveries. Checkpoint23 is authoritative over earlier candidate-only notes. Do not edit applied migrations, restart the mail worker or move version tags.
+Do not edit applied migrations, restart the mail worker or move version tags.
+
+## Agent skill installation and routing
+
+- Reviewed skill sources live in `tooling/agent-skills/catalog/`; `.agents/skills/` remains an ignored local installation. From the repository root with pinned Node, run `node tooling/agent-skills/manage.mjs install`, then `node tooling/agent-skills/manage.mjs verify`. Installation is offline, checks all files against `manifest.json` and refuses edited installed files by default. Do not bypass mismatches by downloading latest skills or blindly regenerating hashes; follow guide 24's review/update procedure.
+- Load the relevant installed `SKILL.md`, not every skill/reference on every task. Use `armwrestling-tenant-security` for private access/context/support/caching; `armwrestling-tournament-operations` for registration/bracket/scoring/tables/import changes; `armwrestling-tournament-ux` for athlete and event-day interaction. These project skills supplement the seven generic skills named below.
+- Keep the TypeScript Playwright suite and its local fixtures/configuration. The generic `webapp-testing` Python scripts are optional helpers, not a replacement runner. Prefer visible-state/response assertions to its `networkidle` examples on polling pages; retain private artifacts and disabled traces/HAR/video.
+- React 19 supports `useContext`; the composition skill's preference for `use()` does not require mechanical conversion. Cross-request caching guidance must not weaken current authorization/support checks. PostgreSQL examples must preserve `app_runtime`, transaction-local actor context and existing browser-role grant restrictions.
+
+## Next.js installed-version documentation
+
+Read `saas/node_modules/next/AGENTS.md` and the relevant guide under **`saas/node_modules/next/dist/docs/`** before changing Next.js code. This path is resolved from the repository root; the package lives under `saas/`. Run the pinned dependency installation in `saas/` if bundled docs are missing, and verify the installed version against `saas/package.json` rather than guessing APIs.
+
+For the current Next.js 16.4.3 baseline, consult the App Router guides for async request APIs (`cookies`, `headers`, `params`, `searchParams`), `proxy.ts`, Server/Client Components, caching/revalidation and Turbopack. Existing auth/private response cache boundaries take precedence over generic performance recipes. Keep ESLint as its separate check. Future dependency updates must use their newly bundled docs. This pointer does not authorize an upgrade, development-server startup, telemetry/feedback submission or deployment.
+
+## Arm Wrestling SaaS Engineering Standards
+
+This is a multi-tenant tournament management SaaS application.
+
+Before starting implementation:
+- Review existing architecture and preserve working functionality.
+- Discover and apply relevant skills in `.agents/skills` after installation/verification.
+- Do not introduce new frameworks without evaluating the existing stack.
+
+### UI and UX
+- Use frontend-design for new page and interface design.
+- Use web-design-guidelines for accessibility and usability reviews.
+- Use vercel-react-best-practices for React rendering and performance.
+- Use vercel-composition-patterns for reusable components.
+- Prioritize mobile usability for athlete registration.
+- Design promoter workflows for reliable live-event operation.
+
+### API and Database
+- Use openapi-spec-generation when designing or changing APIs.
+- Use supabase-postgres-best-practices for PostgreSQL work.
+- Require authorization for all private or administrative resources.
+- Enforce organization and tournament access boundaries.
+- Use transactions for operations requiring consistency.
+- Prevent duplicate registrations and inconsistent match results.
+
+### Testing
+- Use webapp-testing for UI and end-to-end validation, with the project adaptations above.
+- Test organization isolation and role permissions.
+- Test athlete registration and tournament management.
+- Include failure, loading, and empty states.
+
+### Development Process
+- Explain important architectural decisions.
+- Prefer incremental changes to wholesale rewrites.
+- Never delete existing data without explicit approval.
+- Do not expose secrets in source code or logs.
+- Validate changes with the available tests and type checks.
