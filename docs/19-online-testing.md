@@ -1,6 +1,6 @@
 # Online tournament and account testing
 
-Application: https://arm-wrestling-hub.onrender.com . Release: [v0.2.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.2.0). Tournament release evidence is recorded in [checkpoint 20](20-tournament-implementation.md); initial account connection evidence remains in [18](18-hosted-connection-checkpoint.md).
+Application: https://arm-wrestling-hub.onrender.com . Release: [v0.3.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.3.0). Roadmap/sample release evidence is in [checkpoint 23](23-roadmap-and-samples.md). Tournament release evidence is recorded in [checkpoint 20](20-tournament-implementation.md); initial account connection evidence remains in [18](18-hosted-connection-checkpoint.md).
 
 ## Administrator access
 
@@ -32,3 +32,10 @@ Before using this for a live tournament, complete a real customer backup reconci
 ## Release operation
 
 Changes go through feature branches, PRs and checks. A published matching versioned GitHub Release reruns checks, deploys the exact tag commit, and verifies database/Auth readiness plus version/commit at `/api/ready`. Render Auto-Deploy stays Off. The hook is a GitHub repository secret named `RENDER_DEPLOY_HOOK`; the public service URL is a variable on the `production` environment. Branch pushes and documentation merges do not update production. Keep existing version tags immutable.
+
+
+## Roadmap and reference samples
+
+Open **Roadmap** to browse milestones, filter statuses and see deferred features. Administrators can choose **Manage roadmap** to add/edit tracking items and control their public visibility; changes require a reason. Private items stay hidden from ordinary visitors.
+
+Open **Tournaments → Browse sample events** for 292 read-only sample event summaries, or **Pullers** for 113 sample pullers. Promoters includes 28 clearly labeled sample profiles plus Ozark. These samples create no login accounts, rosters or results. Follow emails remain in Backlog; no new opt-ins or delivery run. Both raw source folders remain excluded from Git.
