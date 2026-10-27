@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import type { Identity } from "@/server/identity";
 import { ThemeToggle, SignOutButton } from "./forms";
+import project from "../../package.json";
 
 // Navigation exposes only working foundation routes; tournament tools will arrive as verified milestones.
 export function Shell({
@@ -92,7 +93,9 @@ export function Shell({
             Workspace <span>›</span> {title}
           </span>
           <div className="topbar-actions">
-            <span className="version-badge">FOUNDATION · v0.1.0</span>
+            <span className="version-badge">
+              FOUNDATION · v{project.version}
+            </span>
             <ThemeToggle />
           </div>
         </header>

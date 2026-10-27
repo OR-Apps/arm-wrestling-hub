@@ -18,8 +18,14 @@ if (!process.env.RENDER_DEPLOY_HOOK || !process.env.RENDER_SERVICE_URL)
   throw new Error(
     "Set the protected Render deploy-hook secret and public service URL before releasing.",
   );
-const hook = new URL(process.env.RENDER_DEPLOY_HOOK),
+// Parse privately: native URL errors can otherwise include a malformed secret hook value.
+let hook, site;
+try {
+  hook = new URL(process.env.RENDER_DEPLOY_HOOK);
   site = new URL(process.env.RENDER_SERVICE_URL);
+} catch {
+  throw new Error("Render deployment URLs are not configured correctly.");
+}
 if (
   hook.protocol !== "https:" ||
   hook.hostname !== "api.render.com" ||
