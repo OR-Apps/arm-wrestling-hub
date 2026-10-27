@@ -6,7 +6,7 @@ Application: https://arm-wrestling-hub.onrender.com . Release: [v0.1.1](https://
 
 Use the hosted administrator email and generated password saved only in ignored `.local/admin-logins-hosted.md` on the original development computer. Local passwords in `admin-logins-local.md` belong to the separate local database. Never copy either password file into GitHub, screenshots, issues or this guide.
 
-The first real hosted administrator is provisioned and owns Ozark Mountain Arm Wrestling. The second requested administrator awaits a real email address; the local placeholder account is not a hosted login.
+Both requested hosted administrators are provisioned with owner-supplied real emails and full platform access. Both hosted sign-ins have passed browser verification. The first administrator owns Ozark Mountain Arm Wrestling. Ben's former local placeholder email has also been replaced with explicit approval, preserving his local password and grants. Local and hosted passwords remain separate.
 
 ## First walkthrough
 

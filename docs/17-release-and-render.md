@@ -42,7 +42,7 @@ Set only these web-service variables in Render:
 - `AUTH_PROVIDERS`: empty until configured; then comma-separated `google,facebook,azure` as applicable.
 - `NEXT_TELEMETRY_DISABLED=1`, `NODE_VERSION=24.22.1`.
 
-The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. Keep those only in an ignored operator environment. Run `admins:bootstrap` against the hosted project with two verified real admin email identities and `CONFIRM_HOSTED_BOOTSTRAP=yes`. The script refuses Ben's temporary `.invalid` address for hosted setup. It writes a new private hosted credential file and never sends those passwords to GitHub. Local and hosted users/databases are separate.
+The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. Keep those only in an ignored operator environment. Run `admins:bootstrap` against the hosted project with two verified real admin email identities and `CONFIRM_HOSTED_BOOTSTRAP=yes`. The script refuses reserved `.invalid` addresses for hosted setup. It writes a private hosted credential file and never sends those passwords to GitHub. Both requested administrators are now provisioned and verified; do not recreate accounts or reset their passwords to repeat setup. Local and hosted users/databases are separate.
 
 ## Actual status and limits
 
