@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "tag": "v0.2.0",
+  "commit": "527f91f51f64faa5006846cdbbd12c4b5bc287b3",
+  "pullRequest": 13,
+  "featureChecks": 40538805250,
+  "mainChecks": 40539414954,
+  "releaseWorkflow": 40539457580,
+  "releaseWorkflowConclusion": "success",
+  "renderDeployment": "dep-dbgcupom7kps73c2qqjg",
+  "renderStatus": "live",
+  "renderFinishedAt": "2026-10-27T16:22:22Z",
+  "readiness": { "httpStatus": 200, "ready": true, "configured": true, "exactCommit": true },
+  "localValidation": { "unitTests": 148, "legacyPythonScenarios": 132, "foundationDatabaseChecks": 19, "tournamentDatabaseChecks": 22, "browserFlows": 7, "historicalWaveAndFixedImports": "passed", "originalSourceHashesUnchanged": 196, "credentialScan": "passed" },
+  "hostedValidation": { "newMigrationHashesMatched": 9, "activeAdministrators": 2, "appTablesWithoutRls": 0, "browserRoleTableGrants": 0, "restrictedRuntime": true, "databaseSecurityAdvisorFindings": 0, "existingAuthPlanDependentWarning": "leaked-password-protection-disabled", "administratorBrowserSmokes": 2, "autoDeploy": "off" },
+  "limits": ["No actual customer event database supplied", "Real event-day, restore and load rehearsals pending", "No IFA certification", "Unconfigured OAuth and external email sender remain unverified"]
+}

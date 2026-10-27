@@ -1,6 +1,6 @@
-# Online account foundation testing
+# Online tournament and account testing
 
-Application: https://arm-wrestling-hub.onrender.com . Release: [v0.1.1](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.1.1). Deployment evidence is recorded in [the connection checkpoint](18-hosted-connection-checkpoint.md).
+Application: https://arm-wrestling-hub.onrender.com . Release: [v0.2.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.2.0). Tournament release evidence is recorded in [checkpoint 20](20-tournament-implementation.md); initial account connection evidence remains in [18](18-hosted-connection-checkpoint.md).
 
 ## Administrator access
 
@@ -12,13 +12,22 @@ Both requested hosted administrators are provisioned with owner-supplied real em
 
 1. Open the public site and confirm the dark appearance and Promoter terminology.
 2. Sign in with the hosted administrator account. Open the dashboard and Administration; confirm Ozark Mountain Arm Wrestling appears.
-3. Review the profile and promoter screens. Promoter approvals and suspension/restoration require a reason and create audit history. Use deliberate test data when exercising changes.
-4. Sign out and confirm private pages require sign-in again.
-5. For normal account onboarding, configure and validate a real Supabase email sender before relying on signup confirmation or recovery delivery to external users. Registration collects email, password and private contact phone; sign-in uses email and password. Social providers remain disabled until their actual provider setup is completed.
+3. Open **Tournaments → Create tournament**. Choose the promoter, name/date/time zone/venue and visibility. Administrators can select any promoter; owners/admins create for their own promoter. Administrative changes require a reason. Starter classes are optional and created once for both arms; review explicit age/weight/category rules and add Women's/custom classes as needed.
+4. Publish the tournament, then change its status to **registration open**. Open **Share & QR** and create the official registration link. Copy or share from your phone, download PNG/SVG, or print the flyer. A public/unlisted event is required; draft/private events do not expose a registration flyer.
+5. Open the shared link in another browser or phone. Sign in to register; the selected event is retained. Choose each class/arm, provide configured eligibility/guardian/waiver information and review confirmed versus waitlist status. A new account still needs email confirmation. For walk-ins, use the staff **Registration** tab and a stable competitor identity across both arms; equal names do not merge automatically.
+6. Enter at least two competitors in the same class/arm. In **Bracket management**, select that class and start its draw. Review separate winners/losers lanes, use the match list/path highlight and follow placements/loss counts. A losers-side grand-final win requires the reset final before completion. Active draws freeze roster edits; cancel/reset/correction are distinct audited actions.
+7. Use **Announcer & tables** to configure 1–20 tables, review current/upcoming matches, start/score, or assign manually. The server prevents calling one person to multiple tables across arms/classes. Open the public live/results views in another browser to see committed updates. Connectivity loss disables writes until reconnected; stale updates require review rather than automatic resubmission.
+8. Open **Users & roles** to manage account activation, platform access and promoter memberships. Assign event directors/scorekeepers in tournament staff settings. Recent sign-in is required for sensitive administrator changes. Preserve another active administrator and transfer sole promoter ownership before deactivating an owner.
+9. To test support, choose an active **non-administrator** in Users & roles, enter a reason and start support. The banner identifies the selected user and real administrator; actions use that user's permissions and expire after 15 minutes. Use **End support session** to return. Admin targets (including the other full administrator), nested sessions and account-security/platform-role edits are intentionally unavailable. Both actors appear in audit history. Expired/revoked support must be explicitly ended.
+10. Sign out and confirm private pages require sign-in again. Deactivation permanently invalidates older application sessions; restoration requires fresh sign-in.
+
+For normal account onboarding, configure and validate a real Supabase email sender before relying on signup confirmation or recovery delivery to external users. Registration collects email, password and private contact phone; sign-in uses email and password. Social providers remain disabled until their actual provider setup is completed. Use deliberate test data; actions are real and audited.
 
 ## What this version covers
 
-Accounts, private profiles, promoter applications, platform review, promoter suspension/restoration and audit history. This is the account/admin foundation; event registration, sharing links/QR, double-elimination brackets, scoring and full legacy parity are subsequent milestones. MFA remains deferred.
+Accounts and promoter administration plus tournaments, structured divisions, self/assisted registration, waitlists/cancellation, links/QR/flyers, fixed double elimination, corrections/history, tables/live views, CSV/JSON exports and action-enabled support. The operator importer preserves synthetic-tested fixed/wave SQLite history; see [21](21-tournament-api-and-import.md). Local regression matches 132 frozen Python graph scenarios, with real SQL/concurrency/privacy and browser checks. MFA remains deferred.
+
+Before using this for a live tournament, complete a real customer backup reconciliation and event-day/restore/load rehearsal. Optional provider sign-in, invitation delivery/accountless claims, other formats, typed federation-specific forfeit/DQ policies and billing remain tracked expansion work. No IFA certification or unconfigured email/provider delivery is claimed.
 
 ## Release operation
 
