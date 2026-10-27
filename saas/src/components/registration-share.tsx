@@ -1,0 +1,187 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
+import type { Tournament } from "../contracts/tournament-view";
+
+type Share = {
+  url: string;
+  matrix: boolean[][];
+  svg: string;
+  tournament: Tournament;
+};
+// Encoding and downloads stay first-party. Opening the native share sheet leaves the recipient/channel to the user.
+export function RegistrationShare({ eventId }: { eventId: string }) {
+  const [share, setShare] = useState<Share | null>(null),
+    [message, setMessage] = useState(""),
+    [busy, setBusy] = useState(false);
+  const load = async () => {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(
+        `/api/v1/tournaments/${eventId}/registration-share`,
+        { cache: "no-store" },
+      );
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setShare(data);
+    } catch (error) {
+      setMessage((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  function download(blob: Blob, extension: string) {
+    const url = URL.createObjectURL(blob),
+      link = document.createElement("a");
+    link.href = url;
+    link.download = `tournament-registration.${extension}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function png() {
+    if (!share) return;
+    const scale = 8,
+      size = (share.matrix.length + 8) * scale,
+      canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, size, size);
+    context.fillStyle = "#000";
+    share.matrix.forEach((row, y) =>
+      row.forEach((dark, x) => {
+        if (dark)
+          context.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+      }),
+    );
+    canvas.toBlob((blob) => {
+      if (blob) download(blob, "png");
+    }, "image/png");
+  }
+  return (
+    <section className="card share-card">
+      <h2>Share registration</h2>
+      <p className="muted">
+        Let competitors scan from your phone, or print a flyer.
+      </p>
+      {!share ? (
+        <button className="button primary" disabled={busy} onClick={load}>
+          {busy ? "Preparing…" : "Create registration link & QR"}
+        </button>
+      ) : (
+        <>
+          <div className="share-preview">
+            <Image
+              unoptimized
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(share.svg)}`}
+              alt="Tournament registration QR code"
+              width={256}
+              height={256}
+            />
+            <div>
+              <label htmlFor="registration-url">Registration link</label>
+              <input
+                id="registration-url"
+                aria-label="Registration link"
+                readOnly
+                value={share.url}
+                onFocus={(event) => event.target.select()}
+              />
+              <p className="muted">
+                The link stays the same if the tournament is renamed.
+                Registration follows the event’s current status and limits.
+              </p>
+              <div className="toolbar">
+                <button
+                  className="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(share.url);
+                      setMessage("Registration link copied.");
+                    } catch {
+                      setMessage("Select the registration link and copy it.");
+                    }
+                  }}
+                >
+                  Copy link
+                </button>
+                <button
+                  className="button"
+                  onClick={async () => {
+                    try {
+                      if (navigator.share)
+                        await navigator.share({
+                          title: share.tournament.name,
+                          text: "Register for this arm wrestling tournament",
+                          url: share.url,
+                        });
+                      else {
+                        await navigator.clipboard.writeText(share.url);
+                        setMessage("Registration link copied.");
+                      }
+                    } catch (error) {
+                      if ((error as Error).name !== "AbortError")
+                        setMessage("Use Copy link to share this tournament.");
+                    }
+                  }}
+                >
+                  Share from phone
+                </button>
+                <button className="button" onClick={png}>
+                  Download PNG
+                </button>
+                <button
+                  className="button"
+                  onClick={() =>
+                    download(
+                      new Blob([share.svg], { type: "image/svg+xml" }),
+                      "svg",
+                    )
+                  }
+                >
+                  Download SVG
+                </button>
+                <button className="button" onClick={() => window.print()}>
+                  Print flyer
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="print-flyer">
+            <p>ARM WRESTLING · TOURNAMENT REGISTRATION</p>
+            <h1>{share.tournament.name}</h1>
+            <h2>{share.tournament.promoter}</h2>
+            <p>
+              {new Intl.DateTimeFormat("en-US", {
+                timeZone: share.tournament.time_zone,
+                dateStyle: "full",
+                timeStyle: "short",
+              }).format(new Date(share.tournament.starts_at))}{" "}
+              · {share.tournament.time_zone}
+            </p>
+            <p>{share.tournament.venue}</p>
+            <Image
+              unoptimized
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(share.svg)}`}
+              alt="Scan to open tournament registration"
+              width={360}
+              height={360}
+            />
+            <h2>Scan to register</h2>
+            <p className="flyer-url">{share.url}</p>
+            <p>
+              View current registration availability, classes and tournament
+              details online.
+            </p>
+          </div>
+        </>
+      )}
+      <p role="status" className="form-message">
+        {message}
+      </p>
+    </section>
+  );
+}

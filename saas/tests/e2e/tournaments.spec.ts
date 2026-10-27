@@ -1,0 +1,552 @@
+import {
+  test,
+  expect,
+  type Page,
+  type APIRequestContext,
+} from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { parseEnv } from "node:util";
+import pg from "pg";
+import jsQR from "jsqr";
+import type { EventSnapshot } from "../../src/contracts/tournament-view";
+
+type User = { id: string; name: string; email: string; password: string };
+type Fixture = {
+  eventId: string;
+  right: string;
+  left: string;
+  orgA: string;
+  orgB: string;
+  users: User[];
+};
+const origin = "http://127.0.0.1:3000";
+async function fixture(): Promise<Fixture> {
+  return JSON.parse(
+    await readFile("../.local/tournament-fixture.json", "utf8"),
+  );
+}
+async function signIn(page: Page, user: User, goto = true) {
+  if (goto) await page.goto("/sign-in");
+  await page.getByLabel("Email address", { exact: true }).fill(user.email);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.getByRole("button", { name: "Sign in →", exact: true }).click();
+  if (goto) await expect(page).toHaveURL(/\/dashboard$/);
+}
+async function snapshot(request: APIRequestContext, id: string) {
+  const response = await request.get(`/api/v1/tournaments/${id}`);
+  expect(response.ok()).toBe(true);
+  return response.json() as Promise<EventSnapshot>;
+}
+async function command(
+  request: APIRequestContext,
+  id: string,
+  operation: unknown,
+) {
+  const state = await snapshot(request, id);
+  const response = await request.post(`/api/v1/tournaments/${id}/commands`, {
+    headers: { Origin: origin, "Idempotency-Key": randomUUID() },
+    data: { expectedRevision: state.tournament.revision, command: operation },
+  });
+  expect(response.ok()).toBe(true);
+  return response.json();
+}
+async function decode(page: Page, bytes: Buffer, type: string) {
+  const pixels = await page.evaluate(
+    async ({ encoded, type }) => {
+      const image = new window.Image();
+      image.src = `data:${type};base64,${encoded}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, 512, 512);
+      context.drawImage(image, 0, 0, 512, 512);
+      return Array.from(context.getImageData(0, 0, 512, 512).data);
+    },
+    { encoded: bytes.toString("base64"), type },
+  );
+  return jsQR(new Uint8ClampedArray(pixels), 512, 512)?.data;
+}
+async function localDatabase() {
+  const settings = parseEnv(await readFile(".env.local", "utf8"));
+  const url = settings.MIGRATION_DATABASE_URL;
+  if (!url) throw new Error("Missing local operator database.");
+  if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname))
+    throw new Error("Browser audit checks require local DB.");
+  const database = new pg.Client({ connectionString: url });
+  await database.connect();
+  return database;
+}
+
+// Exercise actual UI commands, first-party downloads and anonymous-to-authenticated registration return paths.
+test("create, share, register and operate an event across both arms", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150000);
+  const data = await fixture(),
+    admin = data.users.find((u) => u.name === "admin")!,
+    entrant = data.users.find((u) => u.name === "athlete2")!;
+  await signIn(page, admin);
+  await page.goto("/tournaments/new");
+  const title = `Browser tournament ${randomUUID().slice(0, 8)}`;
+  await page.getByLabel("Promoter", { exact: true }).selectOption(data.orgB);
+  await page.getByLabel("Tournament name", { exact: true }).fill(title);
+  await page
+    .getByLabel("Add the legacy starter classes for both arms")
+    .uncheck();
+  await page
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Create across promoters for browser acceptance");
+  await page
+    .getByRole("button", { name: "Create tournament", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
+  const id = page.url().split("/").at(-1)!;
+  await page.getByRole("button", { name: "Classes", exact: true }).click();
+  await page.getByLabel("Class name", { exact: true }).fill("Browser Open");
+  await page.getByRole("button", { name: "Add class", exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Tournament updated." }).first(),
+  ).toBeVisible();
+  let state = await snapshot(page.request, id);
+  expect(state.divisions).toHaveLength(2);
+  const right = state.divisions.find((d) => d.arm === "Right")!.id;
+  for (const status of ["published", "registration_open"]) {
+    await page.getByRole("button", { name: "Overview", exact: true }).click();
+    await page.getByLabel("New status", { exact: true }).selectOption(status);
+    await page
+      .getByLabel("Reason for this action", { exact: true })
+      .fill(`Set ${status} for browser acceptance`);
+    await page
+      .getByRole("button", { name: "Change tournament status", exact: true })
+      .click();
+    await expect
+      .poll(async () => (await snapshot(page.request, id)).tournament.status)
+      .toBe(status);
+  }
+  await page.getByRole("button", { name: "Registration", exact: true }).click();
+  for (const name of ["Browser One", "Browser Two"]) {
+    await page
+      .getByLabel("Competitor identity", { exact: true })
+      .selectOption("");
+    await page
+      .getByLabel("Competitor display name", { exact: true })
+      .fill(name);
+    for (const checkbox of await page.locator(".division-picker input").all())
+      await checkbox.check();
+    await page
+      .getByLabel(/I have permission to display this competitor/)
+      .check();
+    await page
+      .getByRole("button", { name: "Register competitor", exact: true })
+      .click();
+    await expect(
+      page.getByRole("status").filter({ hasText: `Saved for ${name}` }),
+    ).toBeVisible();
+  }
+  state = await snapshot(page.request, id);
+  expect(state.entries.filter((e) => e.status === "registered")).toHaveLength(
+    4,
+  );
+  expect(state.participants).toHaveLength(2);
+  await page.getByRole("button", { name: "Share & QR", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Create registration link & QR", exact: true })
+    .click();
+  const url = `${origin}/t/${id}/register`;
+  await expect(
+    page.getByLabel("Registration link", { exact: true }),
+  ).toHaveValue(url);
+  for (const [button, mime] of [
+    ["Download PNG", "image/png"],
+    ["Download SVG", "image/svg+xml"],
+  ]) {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name: button, exact: true }).click();
+    const download = await pending;
+    expect(
+      await decode(page, await readFile((await download.path())!), mime),
+    ).toBe(url);
+  }
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".print-flyer")).toBeVisible();
+  await expect(page.locator(".print-flyer")).toContainText(title);
+  await expect(page.locator(".print-flyer")).toContainText(url);
+  await page.screenshot({
+    path: "../.local/tournament-flyer.png",
+    fullPage: true,
+  });
+  await page.emulateMedia({ media: "screen" });
+  const entrantContext = await browser.newContext(),
+    entrantPage = await entrantContext.newPage();
+  try {
+    await entrantPage.goto(url);
+    await entrantPage
+      .getByRole("link", { name: "Sign in to register", exact: true })
+      .click();
+    await signIn(entrantPage, entrant, false);
+    await expect(entrantPage).toHaveURL(url);
+    await entrantPage
+      .getByLabel("Competitor display name", { exact: true })
+      .fill("Browser self entry");
+    await entrantPage
+      .locator(".division-picker label")
+      .filter({ hasText: "Right arm" })
+      .getByRole("checkbox")
+      .check();
+    await entrantPage
+      .getByLabel(/I have permission to display this competitor/)
+      .check();
+    await entrantPage
+      .getByRole("button", {
+        name: "Register for selected classes",
+        exact: true,
+      })
+      .click();
+    await expect(
+      entrantPage
+        .getByRole("status")
+        .filter({ hasText: "Saved for Browser self entry" }),
+    ).toBeVisible();
+    await expect(
+      entrantPage.getByRole("heading", { name: "Your entries", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await entrantContext.close();
+  }
+  await page.bringToFront();
+  await expect(page.locator(".connection-badge")).toContainText(
+    `revision ${(await snapshot(page.request, id)).tournament.revision}`,
+  );
+  await page
+    .getByRole("button", { name: "Bracket management", exact: true })
+    .click();
+  await page.getByLabel("Class and arm", { exact: true }).selectOption(right);
+  await page
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Freeze browser test draw");
+  await page
+    .getByRole("button", {
+      name: "Start double-elimination bracket",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByText("WINNERS BRACKET", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("LOSERS BRACKET", { exact: true })).toBeVisible();
+  state = await snapshot(page.request, id);
+  const bracketId = state.brackets.find((b) => b.division_id === right)!.id;
+  const first = state.brackets
+    .find((b) => b.id === bracketId)!
+    .graph.nodes.find((n) => n.state === "ready")!;
+  await page
+    .getByRole("button", {
+      name: `Record ${state.participants.find((p) => p.id === first.p1)!.display_name} as winner of ${first.id}`,
+      exact: true,
+    })
+    .click();
+  await expect
+    .poll(
+      async () =>
+        (await snapshot(page.request, id)).brackets.find(
+          (b) => b.id === bracketId,
+        )!.graph.decisions.length,
+    )
+    .toBe(1);
+  let sawReset = false;
+  for (let iteration = 0; iteration < 10; iteration++) {
+    state = await snapshot(page.request, id);
+    const bracket = state.brackets.find((b) => b.id === bracketId)!;
+    if (bracket.graph.completed) break;
+    const next = bracket.graph.nodes.find((n) => n.state === "ready")!;
+    expect(next).toBeTruthy();
+    await command(page.request, id, {
+      type: "match.score",
+      bracketId,
+      nodeKey: next.id,
+      winnerId: next.stage === "GF1" ? next.p2 : next.p1,
+    });
+    if (next.stage === "GF1") {
+      sawReset = true;
+      const after = (await snapshot(page.request, id)).brackets.find(
+        (b) => b.id === bracketId,
+      )!;
+      expect(after.graph.completed).toBe(false);
+      expect(after.graph.nodes.find((n) => n.stage === "GF2")!.state).toBe(
+        "ready",
+      );
+    }
+  }
+  expect(sawReset).toBe(true);
+  state = await snapshot(page.request, id);
+  expect(
+    state.brackets.find((b) => b.id === bracketId)!.graph.standings,
+  ).toHaveLength(3);
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Bracket management", exact: true })
+    .click();
+  await page.getByLabel("Class and arm", { exact: true }).selectOption(right);
+  await expect(
+    page.getByRole("heading", { name: "Placements", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByText("Reset, cancel or finalize this bracket", { exact: true })
+    .click();
+  const finalize = page.locator("form").filter({
+    has: page.getByRole("button", { name: "Finalize results", exact: true }),
+  });
+  await finalize
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Publish reviewed browser test placements");
+  await finalize
+    .getByRole("button", { name: "Finalize results", exact: true })
+    .click();
+  await expect
+    .poll(
+      async () =>
+        (await snapshot(page.request, id)).brackets.find(
+          (b) => b.id === bracketId,
+        )!.finalized,
+    )
+    .toBe(true);
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.screenshot({
+    path: "../.local/tournament-mobile.png",
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
+});
+
+// Support acts with current subject permissions, attributes writes, and rejects stale tabs after exit or expiry.
+test("administrator can manage users and perform audited support actions", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120000);
+  const data = await fixture(),
+    admin = data.users.find((u) => u.name === "admin")!,
+    subject = data.users.find((u) => u.name === "ownerA")!,
+    athlete = data.users.find((u) => u.name === "athlete2")!;
+  await signIn(page, admin);
+  await page.goto("/users");
+  await page
+    .getByLabel("Search names or emails", { exact: true })
+    .fill(subject.email);
+  await page.getByRole("button", { name: "Search users", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: `Manage ${subject.name} · ${subject.email}`,
+      exact: true,
+    })
+    .click();
+  const start = page.locator("form").filter({
+    has: page.getByRole("button", {
+      name: `Start support as ${subject.name}`,
+      exact: true,
+    }),
+  });
+  await start
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Troubleshoot promoter event creation");
+  await start
+    .getByRole("button", {
+      name: `Start support as ${subject.name}`,
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(
+    page.getByRole("region", { name: "Administrator support session" }),
+  ).toContainText(`Acting as ${subject.name}`);
+  const cookies = await page.context().cookies();
+  expect(cookies.find((c) => c.name === "hub-support")?.httpOnly).toBe(true);
+  expect((await page.request.get("/api/v1/me")).ok()).toBe(true);
+  expect(
+    (
+      await page.request.post("/api/v1/auth/password", {
+        headers: { Origin: origin },
+        data: { password: `Rejected-${randomUUID()}` },
+      })
+    ).status(),
+  ).toBe(403);
+  await page.goto("/tournaments/new");
+  const supportName = `Support-created ${randomUUID().slice(0, 8)}`;
+  await page.getByLabel("Promoter", { exact: true }).selectOption(data.orgA);
+  await page.getByLabel("Tournament name", { exact: true }).fill(supportName);
+  await page
+    .getByLabel("Add the legacy starter classes for both arms")
+    .uncheck();
+  await page
+    .getByRole("button", { name: "Create tournament", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
+  const db = await localDatabase();
+  try {
+    const audit = (
+      await db.query(
+        "select actor_id,real_actor_id,support_session_id from app.audit_events a join app.tournaments t on t.id=a.tournament_id where t.name=$1 and a.action='tournament.created'",
+        [supportName],
+      )
+    ).rows[0];
+    expect(audit.actor_id).toBe(subject.id);
+    expect(audit.real_actor_id).toBe(admin.id);
+    expect(audit.support_session_id).toBeTruthy();
+  } finally {
+    await db.end();
+  }
+  const stale = await page.context().newPage();
+  await stale.goto("/tournaments/new");
+  await stale.getByLabel("Promoter", { exact: true }).selectOption(data.orgA);
+  await stale
+    .getByLabel("Tournament name", { exact: true })
+    .fill("Stale support must not create");
+  await stale
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Stale support boundary test");
+  await page
+    .getByRole("button", { name: "End support session", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/users$/);
+  expect((await (await page.request.get("/api/v1/me")).json()).id).toBe(
+    admin.id,
+  );
+  await stale
+    .getByRole("button", { name: "Create tournament", exact: true })
+    .click();
+  await expect(
+    stale.getByRole("alert").filter({ hasText: "support session changed" }),
+  ).toContainText("support session changed");
+  await stale.close();
+  await page
+    .getByLabel("Search names or emails", { exact: true })
+    .fill(athlete.email);
+  await page.getByRole("button", { name: "Search users", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: `Manage ${athlete.name} · ${athlete.email}`,
+      exact: true,
+    })
+    .click();
+  const userContext = await browser.newContext(),
+    userPage = await userContext.newPage();
+  await signIn(userPage, athlete);
+  try {
+    let form = page.locator("form").filter({
+      has: page.getByRole("button", {
+        name: "Save user access",
+        exact: true,
+      }),
+    });
+    await form
+      .getByLabel("Account status", { exact: true })
+      .selectOption("deactivated");
+    await form
+      .getByLabel("Reason for this action", { exact: true })
+      .fill("Deactivate synthetic browser user");
+    await form
+      .getByRole("button", { name: "Save user access", exact: true })
+      .click();
+    await expect
+      .poll(async () => (await userPage.request.get("/api/v1/me")).status())
+      .toBe(401);
+    await page
+      .getByRole("button", {
+        name: `Manage ${athlete.name} · ${athlete.email}`,
+        exact: true,
+      })
+      .click();
+    form = page.locator("form").filter({
+      has: page.getByRole("button", {
+        name: "Save user access",
+        exact: true,
+      }),
+    });
+    await form
+      .getByLabel("Account status", { exact: true })
+      .selectOption("active");
+    await form
+      .getByLabel("Reason for this action", { exact: true })
+      .fill("Restore synthetic browser user");
+    await form
+      .getByRole("button", { name: "Save user access", exact: true })
+      .click();
+    await expect
+      .poll(async () => {
+        const response = await page.request.post("/api/v1/users/search", {
+          headers: { Origin: origin },
+          data: { search: athlete.email, offset: 0 },
+        });
+        return (await response.json()).users[0].status;
+      })
+      .toBe("active");
+    expect((await userPage.request.get("/api/v1/me")).status()).toBe(401);
+    await signIn(userPage, athlete);
+    expect((await userPage.request.get("/api/v1/me")).status()).toBe(200);
+  } finally {
+    await userContext.close();
+  }
+  // Expiry must retain the support boundary until explicit exit, even though the real administrator remains signed in.
+  await page.goto("/users");
+  await page
+    .getByLabel("Search names or emails", { exact: true })
+    .fill(subject.email);
+  await page.getByRole("button", { name: "Search users", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: `Manage ${subject.name} · ${subject.email}`,
+      exact: true,
+    })
+    .click();
+  const expiring = page.locator("form").filter({
+    has: page.getByRole("button", {
+      name: `Start support as ${subject.name}`,
+      exact: true,
+    }),
+  });
+  await expiring
+    .getByLabel("Reason for this action", { exact: true })
+    .fill("Verify expired support does not regain privileges");
+  await expiring
+    .getByRole("button", {
+      name: `Start support as ${subject.name}`,
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  const operator = await localDatabase();
+  try {
+    await operator.query(
+      "update private.support_sessions set expires_at=now()-interval '1 second' where administrator_id=$1 and subject_id=$2 and ended_at is null",
+      [admin.id, subject.id],
+    );
+  } finally {
+    await operator.end();
+  }
+  expect((await page.request.get("/api/v1/me")).status()).toBe(401);
+  expect(
+    (await page.context().cookies()).some(
+      (cookie) => cookie.name === "hub-support",
+    ),
+  ).toBe(true);
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "Administrator support session" }),
+  ).toContainText("expired or revoked");
+  await page
+    .getByRole("button", { name: "End support session", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/users$/);
+  expect((await (await page.request.get("/api/v1/me")).json()).id).toBe(
+    admin.id,
+  );
+});

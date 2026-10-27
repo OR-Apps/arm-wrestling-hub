@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { authClient } from "@/server/supabase";
 import { configuration } from "@/server/config";
-import { currentIdentity } from "@/server/identity";
+import { currentIdentity, withIdentity } from "@/server/identity";
+import { cookies } from "next/headers";
+import {
+  isTournamentPath,
+  tournamentGet,
+  tournamentPost,
+} from "@/server/tournament-api";
+import { apiError } from "@/server/api-errors";
+import { endSupport } from "@/server/support";
 import { withActor } from "@/server/database";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
@@ -14,6 +22,7 @@ import {
   reviewSchema,
   organizationSchema,
   uuidSchema,
+  authDestination,
 } from "@/contracts/foundation";
 
 // One thin HTTP adapter delegates identity and transaction boundaries to shared server modules.
@@ -23,7 +32,38 @@ export async function POST(
 ) {
   try {
     const path = (await context.params).path;
-    const body = await requestBody(request);
+    let body = await requestBody(request);
+    if (isTournamentPath(path))
+      return await tournamentPost(path, request, body);
+    const jar = await cookies();
+    if (
+      jar.has("hub-support") &&
+      path.join("/") !== "auth/sign-out" &&
+      (path[0] === "auth" || path[0] === "profile")
+    )
+      throw new HttpError(
+        403,
+        "End support before changing account, contact or password settings.",
+      );
+    let destination = "/dashboard";
+    if (
+      path[0] === "auth" &&
+      body &&
+      typeof body === "object" &&
+      "next" in body
+    ) {
+      const { next, ...rest } = body as Record<string, unknown>;
+      destination = authDestination(typeof next === "string" ? next : null);
+      body = rest;
+      if (destination !== "/dashboard")
+        jar.set("hub-return", destination, {
+          httpOnly: true,
+          secure: configuration().APP_ORIGIN.startsWith("https:"),
+          sameSite: "lax",
+          path: "/",
+          maxAge: 3600,
+        });
+    }
     const auth = await authClient();
     const origin = configuration().APP_ORIGIN;
     if (path.join("/") === "auth/sign-in") {
@@ -40,7 +80,8 @@ export async function POST(
         await auth.auth.signOut();
         throw new HttpError(403, "This account is not active.");
       }
-      return json({ redirect: "/dashboard" });
+      jar.delete("hub-return");
+      return json({ redirect: destination });
     }
     if (path.join("/") === "auth/sign-up") {
       const input = signUpSchema.parse(body);
@@ -50,7 +91,7 @@ export async function POST(
         password: input.password,
         options: {
           data: { display_name: input.displayName },
-          emailRedirectTo: `${origin}/auth/callback`,
+          emailRedirectTo: `${origin}/auth/callback${destination === "/dashboard" ? "" : `?next=${encodeURIComponent(destination)}`}`,
         },
       });
       if (
@@ -94,7 +135,7 @@ export async function POST(
       const { data, error } = await auth.auth.signInWithOAuth({
         provider: input.provider,
         options: {
-          redirectTo: `${origin}/auth/callback`,
+          redirectTo: `${origin}/auth/callback${destination === "/dashboard" ? "" : `?next=${encodeURIComponent(destination)}`}`,
           scopes: input.provider === "azure" ? "email" : undefined,
         },
       });
@@ -103,6 +144,7 @@ export async function POST(
       return json({ redirect: data.url });
     }
     if (path.join("/") === "auth/sign-out") {
+      await endSupport();
       await auth.auth.signOut();
       return json({ redirect: "/sign-in" });
     }
@@ -125,7 +167,7 @@ export async function POST(
     }
     if (path.join("/") === "profile") {
       const input = profileSchema.parse(body);
-      await withActor(actor.id, null, async (client) => {
+      await withIdentity(actor, null, async (client) => {
         await client.query("update app.users set display_name=$1 where id=$2", [
           input.displayName,
           actor.id,
@@ -143,7 +185,7 @@ export async function POST(
     }
     if (path.join("/") === "promoter-applications") {
       const input = applicationSchema.parse(body);
-      await withActor(actor.id, null, async (client) => {
+      await withIdentity(actor, null, async (client) => {
         await client.query(
           "insert into app.promoter_applications(applicant_id,organization_name,description) values($1,$2,$3)",
           [actor.id, input.organizationName, input.description],
@@ -163,7 +205,7 @@ export async function POST(
       if (!actor.is_platform_admin) throw new HttpError(404, "Not found.");
       const id = uuidSchema.parse(path[1]),
         input = reviewSchema.parse(body);
-      await withActor(actor.id, input.reason, (client) =>
+      await withIdentity(actor, input.reason, (client) =>
         client.query("select private.review_application($1,$2)", [
           id,
           input.approve,
@@ -179,7 +221,7 @@ export async function POST(
       if (!actor.is_platform_admin) throw new HttpError(404, "Not found.");
       const id = uuidSchema.parse(path[1]),
         input = organizationSchema.parse(body);
-      await withActor(actor.id, input.reason, async (client) => {
+      await withIdentity(actor, input.reason, async (client) => {
         const result = await client.query(
           "update app.organizations set name=$1,status=$2 where id=$3 returning id",
           [input.name, input.status, id],
@@ -194,6 +236,7 @@ export async function POST(
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {
+    if (isTournamentPath((await context.params).path)) return apiError(error);
     if (error instanceof z.ZodError)
       return json(
         { error: error.issues[0]?.message ?? "Check the form fields." },
@@ -223,6 +266,13 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path.join("/");
+  if (isTournamentPath(path.split("/"))) {
+    try {
+      return await tournamentGet(path.split("/"), _request);
+    } catch (error) {
+      return apiError(error);
+    }
+  }
   if (path !== "me") return json({ error: "Not found." }, 404);
   const actor = await currentIdentity();
   if (!actor) return json({ error: "Sign in required." }, 401);

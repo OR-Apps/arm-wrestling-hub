@@ -1,6 +1,6 @@
 {
   "name": "arm-wrestling-hub",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/*.{mjs,ts}\" \"tests/**/*.ts\" \"*.{ts,mjs,json}\" \"../.github/**/*.yml\" \"../render.yaml\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:integration": "node --env-file=.env.local --import tsx tests/integration/security.ts",
+    "test:integration": "node scripts/test-integration.mjs",
     "test:e2e": "playwright test",
     "check:environment": "node scripts/check-environment.mjs",
     "services:start": "node scripts/services.mjs",
@@ -32,6 +32,7 @@
     "lucide-react": "1.61.0",
     "next": "16.4.3",
     "pg": "8.23.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -46,6 +47,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.1",
     "eslint-config-next": "16.4.3",
+    "jsqr": "1.4.0",
     "prettier": "3.9.10",
     "supabase": "2.122.0",
     "tailwindcss": "4.3.3",

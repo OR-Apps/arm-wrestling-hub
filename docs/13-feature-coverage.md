@@ -1,6 +1,22 @@
 # Feature coverage and expansion register
 
-Updated 26 October 2026. The user requires every supported Flask workflow plus the original SaaS scope, with room for future features. This register prevents an early milestone from becoming an accidental reduction in scope. All implementation items below are **planned**, not completed by the audit or preview. MFA alone is explicitly deferred by the latest decision.
+Updated 27 October 2026. The user requires every supported Flask workflow plus the original SaaS scope, with room for future features. The tables retain the complete requirements. Candidate 0.2.0 implements the legacy workflows and core SaaS event/access increment described below; future scope is not silently removed. MFA remains explicitly deferred.
+
+## Candidate implementation evidence
+
+L01–L20 now have application modules: independent persisted event IDs; defaults seeded once; custom classes and both arms; stable accountless/self identities; guarded rosters; fixed double elimination/finals/placements; descendant-aware corrections; reset/cancel history; graph/list/path/loss views; automatic/manual conflict-safe tables; announcer/live displays and polling; archived fixed/wave import. The engine matches **132 frozen original-Python scenarios**. The real tournament/security suite passes **22 cases**, the foundation suite **19**, and browser acceptance **7 flows** (including QR decoding, print/mobile, conditional reset final, user access changes, support actions/attribution/stale tabs). Explicit support expiry also passes browser verification.
+
+This is local candidate evidence, not a live-event certification. Synthetic SQLite wave/fixed imports pass source/count/map/replay/idempotency checks; a real customer database and full event-day/restore rehearsal have not been supplied/completed. No IFA certification or production concurrency/load claim is made. See [checkpoint 20](20-tournament-implementation.md) and [implemented API/import guide 21](21-tournament-api-and-import.md).
+
+N01/N03/N05 and event core N07–N11/N14–N16/N18/N20/N23–N26 now have implementations or foundation evidence, with limits: OAuth providers await configuration, event branding is theme/name/venue (media management remains future), polling provides committed live updates, exports are CSV/JSON, and support is not account-token exchange. N02 real-provider linking, N06 accountless claims, N12 alternative formats/manual seeding, N13 typed forfeit/DQ/no-show policies, N17 actual restore/load drills, N19 billing/notifications and full generated OpenAPI remain explicit later gates. Membership management exists; email invitations remain future. None of these later additions is required to duplicate unsupported capabilities in the original Flask app.
+
+Administrator access management is now tracked explicitly:
+
+| ID | Requirement | Candidate behavior |
+|---|---|---|
+| N27 | Administrator create/manage any promoter tournament | Server/SQL permissions, mandatory administrative reasons, tenant-scope and cross-promoter browser tests. |
+| N28 | Global user management and RBAC | Paginated directory, versioned role/activation edits, last-admin/owner guards, promoter and event/table roles. |
+| N29 | Action-enabled impersonation | Recent sign-in, required reason, 15-minute session-bound grant, banner/exit, both actors audited, no nested/admin targets or account-security/platform-role edits. |
 
 ## Legacy coverage
 
@@ -57,7 +73,7 @@ Name autocapitalization, shared admin credentials and global event selection are
 | N22 | MFA | Identity / deferred | Explicitly excluded from current implementation and release gating; revisit only if later requested. |
 | N23 | Dark default and named first demo promoter | Shared UI + seeds / 2A | Start dark on fresh load with light toggle; Ozark Mountain Arm Wrestling is the organization name, independent from event title. Preview updated; production pending. |
 | N24 | AERS-style winners/losers rounds and IFA reference | Competition/results / 4 | Separate lanes, final/reset, graph/list/filter/trace/standings controls. Preserve actual draw provenance and validate rule-specific rematches before a compliance claim; see 14. |
-| N25 | Promoter/director registration link, phone sharing, QR and print flyer | Tournaments/registration/publishing / 3 | Scoped official share tools; canonical link; matching scannable PNG/SVG/print; no bypass of public/private event or registration rules. Preview utility exists; production endpoint pending. See 15. |
+| N25 | Promoter/director registration link, phone sharing, QR and print flyer | Tournaments/registration/publishing / 3 | Candidate implements scoped official share tools, canonical link and independently decoded PNG/SVG/print; lifecycle/privacy rules remain authoritative. See 15 and 21. |
 | N26 | Social sign-in first with colored icons | Identity/shared UI / 2A | Google/Facebook/Microsoft above email form, equal prominence and recognizable provider assets; actual OAuth remains gated by provider configuration. |
 
 ## How to add the user's next features

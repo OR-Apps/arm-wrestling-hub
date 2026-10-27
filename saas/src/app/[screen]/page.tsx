@@ -4,8 +4,13 @@ import { Trophy, ShieldCheck, UsersRound } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { ActionForm, SocialButtons, type Field } from "@/components/forms";
 import { configuration, isConfigured } from "@/server/config";
-import { currentIdentity, requireIdentity } from "@/server/identity";
-import { withActor, rows } from "@/server/database";
+import {
+  currentIdentity,
+  requireIdentity,
+  withIdentity,
+} from "@/server/identity";
+import { rows } from "@/server/database";
+import { authDestination } from "@/contracts/foundation";
 import { organizations as organizationTable } from "@/db/schema";
 import { orm } from "@/server/database";
 
@@ -55,10 +60,20 @@ const cell: Field = {
 // Small foundation screens share layout and validation components instead of duplicating account logic.
 export default async function Screen({
   params,
+  searchParams,
 }: {
   params: Promise<{ screen: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const screen = (await params).screen;
+  const query = await searchParams,
+    returnPath = authDestination(
+      typeof query.next === "string" ? query.next : null,
+    ),
+    returnQuery =
+      returnPath === "/dashboard"
+        ? ""
+        : `?next=${encodeURIComponent(returnPath)}`;
   if (
     ![
       "sign-in",
@@ -86,7 +101,7 @@ export default async function Screen({
     );
   if (["sign-in", "sign-up", "forgot-password"].includes(screen)) {
     const actor = await currentIdentity();
-    if (actor) redirect("/dashboard");
+    if (actor) redirect(returnPath);
     const signup = screen === "sign-up",
       recovery = screen === "forgot-password";
     const title = signup
@@ -145,6 +160,7 @@ export default async function Screen({
             {!recovery && (
               <>
                 <SocialButtons
+                  nextDestination={returnPath}
                   enabled={configuration()
                     .AUTH_PROVIDERS.split(",")
                     .filter(Boolean)}
@@ -170,6 +186,7 @@ export default async function Screen({
                     ? "Email reset link"
                     : "Sign in →"
               }
+              fixed={returnPath === "/dashboard" ? {} : { next: returnPath }}
             />
             {signup && (
               <p className="muted">
@@ -181,13 +198,13 @@ export default async function Screen({
               {signup ? (
                 <>
                   Already have an account?{" "}
-                  <Link className="text-link" href="/sign-in">
+                  <Link className="text-link" href={`/sign-in${returnQuery}`}>
                     Sign in
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link className="text-link" href="/sign-up">
+                  <Link className="text-link" href={`/sign-up${returnQuery}`}>
                     Create an account
                   </Link>{" "}
                   ·{" "}
@@ -216,7 +233,7 @@ export default async function Screen({
       </Shell>
     );
   if (screen === "profile") {
-    const contacts = await withActor(actor.id, null, (client) =>
+    const contacts = await withIdentity(actor, null, (client) =>
       rows<{ cell_number: string }>(
         client,
         "select cell_number from app.user_private_contacts where user_id=$1",
@@ -246,7 +263,7 @@ export default async function Screen({
   const reason = actor.is_platform_admin
     ? "Platform administrator workspace overview"
     : null;
-  const data = await withActor(actor.id, reason, async (client) => {
+  const data = await withIdentity(actor, reason, async (client) => {
     if (actor.is_platform_admin)
       await client.query(
         "insert into app.audit_events(actor_id,action,reason) values($1,'platform.workspace.read',$2)",
@@ -280,10 +297,13 @@ export default async function Screen({
           </span>
           <h2 style={{ marginTop: 18 }}>Ready for what’s next.</h2>
           <p>
-            Your account and promoter workspaces are ready. Tournament
-            operations are the next step.
+            Create your next tournament, register for an event, or manage
+            tournament day from your workspace.
           </p>
           <div className="hero-actions">
+            <Link className="button primary" href="/tournaments">
+              Open tournaments →
+            </Link>
             <Link className="button primary" href="/organizations">
               Open promoters →
             </Link>
@@ -344,9 +364,15 @@ export default async function Screen({
                 <span className="tag">{org.status}</span>
                 <h2 style={{ marginTop: 18 }}>{org.name}</h2>
                 <p className="muted">
-                  Promoter workspace · Tournament setup is coming in the next
-                  milestone.
+                  Manage this promoter’s events, registration and tournament-day
+                  operations.
                 </p>
+                <Link
+                  className="button"
+                  href={`/tournaments?promoter=${org.id}`}
+                >
+                  View tournaments
+                </Link>
               </section>
             ))}
             {!data.organizations.length && (
@@ -411,14 +437,19 @@ export default async function Screen({
       </Shell>
     );
   if (!actor.is_platform_admin) notFound();
-  const audits = await withActor(
-    actor.id,
+  const audits = await withIdentity(
+    actor,
     "Platform administrator audit review",
     (client) =>
-      rows<{ id: string; action: string; reason: string; created_at: string }>(
-        client,
-        "select id,action,reason,created_at from app.audit_events order by created_at desc limit 30",
-      ),
+      rows<{
+        id: string;
+        action: string;
+        reason: string;
+        created_at: string;
+        actor_name: string | null;
+        real_actor_name: string | null;
+        support_session_id: string | null;
+      }>(client, "select * from private.audit_feed()"),
   );
   return (
     <Shell
@@ -515,6 +546,7 @@ export default async function Screen({
               <thead>
                 <tr>
                   <th>Action</th>
+                  <th>Accountable user</th>
                   <th>Reason</th>
                   <th>Time (UTC)</th>
                 </tr>
@@ -523,6 +555,12 @@ export default async function Screen({
                 {audits.map((item) => (
                   <tr key={item.id}>
                     <td>{item.action}</td>
+                    <td>
+                      {item.real_actor_name || item.actor_name || "System"}
+                      {item.support_session_id
+                        ? ` acting as ${item.actor_name || "user"} (support)`
+                        : ""}
+                    </td>
                     <td>{item.reason || "Account action"}</td>
                     <td>
                       {new Date(item.created_at)

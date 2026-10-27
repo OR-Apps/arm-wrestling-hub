@@ -23,14 +23,26 @@ export async function withActor<T>(
   actor: string | null,
   reason: string | null,
   work: (client: PoolClient) => Promise<T>,
+  support?: { realActorId: string; id: string; authSessionId: string },
 ): Promise<T> {
   const client = await pool().connect();
   try {
     await client.query("begin");
     await client.query(
-      "select set_config('app.actor_id',$1,true),set_config('app.reason',$2,true)",
-      [actor ?? "", reason ?? ""],
+      "select set_config('app.actor_id',$1,true),set_config('app.reason',$2,true),set_config('app.real_actor_id',$3,true),set_config('app.support_id',$4,true),set_config('app.auth_session_id',$5,true)",
+      [
+        actor ?? "",
+        reason ?? "",
+        support?.realActorId ?? "",
+        support?.id ?? "",
+        support?.authSessionId ?? "",
+      ],
     );
+    if (support)
+      await client.query(
+        "insert into app.audit_events(actor_id,action,reason) values($1,'support.access',$2)",
+        [actor, reason],
+      );
     const result = await work(client);
     await client.query("commit");
     return result;

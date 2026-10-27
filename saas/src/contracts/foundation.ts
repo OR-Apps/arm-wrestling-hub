@@ -51,5 +51,11 @@ export const organizationSchema = z
 export const uuidSchema = z.uuid();
 // Auth redirects allow only known local destinations, never arbitrary absolute or protocol-relative URLs.
 export function authDestination(value: string | null) {
-  return value === "/reset-password" ? value : "/dashboard";
+  if (value === "/reset-password" || value === "/tournaments") return value;
+  return value &&
+    /^\/t\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/register)?$/i.test(
+      value,
+    )
+    ? value
+    : "/dashboard";
 }

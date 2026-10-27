@@ -21,9 +21,13 @@ Discovery/design deliverables and the first working foundation increment. Both o
 | [15 Registration sharing](15-registration-sharing.md) | Promoter/director registration links, phone sharing, downloadable QR codes and print flyers; [sharing preview](design-preview/index.html#share). |
 | [16 Implementation log](16-implementation-log.md) | Durable implementation checkpoint, actual verification and remaining work. |
 | [17 Releases and Render](17-release-and-render.md) | Branch/PR strategy, tagged production releases and safe hosted setup. |
+| [18 Hosted connection](18-hosted-connection-checkpoint.md) | Actual hosted configuration and exact-commit release evidence. |
+| [19 Online testing](19-online-testing.md) | Existing online foundation walkthrough and provider limits. |
+| [20 Tournament implementation](20-tournament-implementation.md) | Candidate tournament, registration, access/support and legacy compatibility evidence. |
+| [21 Implemented API and import](21-tournament-api-and-import.md) | Actual event/access endpoints, command boundaries and historical SQLite import. |
 
 Start with 01, 02 and 08. Review architecture/migration decisions before Phase 2A implementation. Bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json). Reference full build/tests and current dependency advisories remain unverified for the reasons recorded in 10.
 
 Latest direction: **dark mode is the default**, the first demo promoter is **Ozark Mountain Arm Wrestling**, and the [bracket preview](design-preview/index.html#brackets) has separate round-based winners/losers paths with finals/reset and completed results. MFA remains deferred and full Flask feature parity remains mandatory. Nonsocial signup collects email, private cell number and password; sign-in uses email/password. The preview is sample UI only and does not create accounts or change real tournaments.
 
-The [signup preview](design-preview/index.html#signup) now places colored social-provider buttons first. The [Share & QR preview](design-preview/index.html#share) supports copying, phone sharing, QR downloads and a printable flyer. Its default address is an explicitly labeled example; an existing published registration URL can be entered to generate a usable QR. Live tournament-link provisioning remains Phase 3 implementation scope.
+The design preview remains a separate visual reference. Candidate 0.2.0 has real tournament-link provisioning and event/access screens in `saas`; see checkpoint 20 for actual status and limits.

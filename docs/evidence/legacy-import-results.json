@@ -1,0 +1,8 @@
+{
+  "sourceReadOnly": true,
+  "dryRun": true,
+  "applyCountsReconciled": true,
+  "repeatIdempotent": true,
+  "privateArchived": true,
+  "scope": "Synthetic wave-engine SQLite fixture; real customer data not supplied"
+}
