@@ -1096,6 +1096,11 @@ body:has(.support-banner) .sidebar {
 }
 /* The flyer prints only public event fields and the same high-contrast, four-module-margin code. */
 @media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
   body * {
     visibility: hidden;
   }
@@ -1109,6 +1114,7 @@ body:has(.support-banner) .sidebar {
     left: 0;
     top: 0;
     width: 100%;
+    min-height: 100vh;
     background: #fff;
     color: #111;
     text-align: center;
