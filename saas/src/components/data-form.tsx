@@ -14,6 +14,7 @@ export type InputField = {
   step?: string;
   hint?: string;
   maxLength?: number;
+  readOnly?: boolean;
 };
 export type Reply = {
   message?: string;
@@ -140,6 +141,7 @@ export function DataForm({
                   id={`${id}-${field.name}`}
                   name={field.name}
                   type={field.type ?? "text"}
+                  readOnly={field.readOnly}
                   defaultValue={String(field.value ?? "")}
                   required={field.required ?? true}
                   min={field.min}

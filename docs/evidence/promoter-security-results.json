@@ -1,0 +1,9 @@
+{
+  "checks": 14,
+  "passed": 14,
+  "realPostgreSQL": true,
+  "realLocalMailbox": true,
+  "sampleProfiles": 28,
+  "externalEmailsSent": 0,
+  "scope": "Local profile authority/privacy, opt-in/out, transactional publication, deduplication, concurrent delivery and retries"
+}

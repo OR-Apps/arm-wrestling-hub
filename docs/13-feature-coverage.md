@@ -17,6 +17,8 @@ Administrator access management is now tracked explicitly:
 | N27 | Administrator create/manage any promoter tournament | Server/SQL permissions, mandatory administrative reasons, tenant-scope and cross-promoter browser tests. |
 | N28 | Global user management and RBAC | Paginated directory, versioned role/activation edits, last-admin/owner guards, promoter and event/table roles. |
 | N29 | Action-enabled impersonation | Recent sign-in, required reason, 15-minute session-bound grant, banner/exit, both actors audited, no nested/admin targets or account-security/platform-role edits. |
+| N30 | Public promoter directory and social profiles | Candidate0.3.0: public logo cards/search/location filters, profile/editor pages, validated Facebook/Instagram/YouTube/website links, sample labels and preserved private account contacts. See22. |
+| N31 | Follow promoters for new tournaments/events/info | Candidate0.3.0: verified-user opt-in/out, atomic outbox, first-publication dedup, current eligibility checks, confirmation-only unsubscribe and actual local inbox tests. Owner chose local email first; hosted sender/worker configuration is a separate release gate. |
 
 ## Legacy coverage
 

@@ -1,6 +1,6 @@
 {
   "name": "arm-wrestling-hub",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,6 +23,8 @@
     "setup:local": "node scripts/setup-local.mjs",
     "admins:bootstrap": "node --env-file=.env.local --import tsx scripts/bootstrap-admins.ts",
     "db:seed:local": "node --env-file=.env.local --import tsx scripts/seed-local.ts",
+    "db:seed:promoters": "node --env-file=.env.local --import tsx scripts/seed-promoters.ts",
+    "notifications:local": "node --env-file=.env.local --import tsx scripts/dispatch-promoter-emails.ts",
     "db:migrate": "node --env-file=.env.local --import tsx scripts/migrate.ts"
   },
   "dependencies": {

@@ -10,6 +10,7 @@ import {
 } from "@/server/tournament-api";
 import { apiError } from "@/server/api-errors";
 import { endSupport } from "@/server/support";
+import { promoterPost, promoterGet } from "@/server/promoter-api";
 import { withActor } from "@/server/database";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
@@ -33,6 +34,7 @@ export async function POST(
   try {
     const path = (await context.params).path;
     let body = await requestBody(request);
+    if (path[0] === "promoters") return await promoterPost(path, request, body);
     if (isTournamentPath(path))
       return await tournamentPost(path, request, body);
     const jar = await cookies();
@@ -236,7 +238,11 @@ export async function POST(
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {
-    if (isTournamentPath((await context.params).path)) return apiError(error);
+    if (
+      isTournamentPath((await context.params).path) ||
+      (await context.params).path[0] === "promoters"
+    )
+      return apiError(error);
     if (error instanceof z.ZodError)
       return json(
         { error: error.issues[0]?.message ?? "Check the form fields." },
@@ -266,6 +272,13 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path.join("/");
+  if (path.split("/")[0] === "promoters") {
+    try {
+      return await promoterGet(path.split("/"));
+    } catch (error) {
+      return apiError(error);
+    }
+  }
   if (isTournamentPath(path.split("/"))) {
     try {
       return await tournamentGet(path.split("/"), _request);
