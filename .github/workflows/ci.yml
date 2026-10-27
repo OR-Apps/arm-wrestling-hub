@@ -3,7 +3,7 @@ name: Foundation checks
 on:
   pull_request:
   push:
-    branches: [main, 'feat/**', 'fix/**']
+    branches: [main]
   workflow_call:
     inputs:
       ref:
@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: saas
     env:
-      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned after API verification
         with:
@@ -39,7 +39,7 @@ jobs:
       - name: Install pinned dependencies
         run: npm ci --no-audit --no-fund
       - name: Lint and unit tests
-        run: npm run lint && npm test
+        run: npm run format:check && npm run lint && npm test
       - name: Start isolated local services
         run: npm run services:start && npm run setup:local
       - name: Real PostgreSQL security checks
@@ -60,7 +60,7 @@ jobs:
       run:
         working-directory: saas
     env:
-      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

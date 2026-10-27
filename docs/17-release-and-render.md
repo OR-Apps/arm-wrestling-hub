@@ -8,6 +8,8 @@ The release workflow runs only for published, non-draft, non-prerelease GitHub R
 
 Create a GitHub `production` environment. Store `RENDER_DEPLOY_HOOK` as its secret and `RENDER_SERVICE_URL` as its variable. The hook is a credential; enter it directly in GitHub settings, never in Markdown, source, issues, chat or logs. The workflow does not need a broad Render account API token. Restrict production environment deployment to version tags and add required reviewers if available on the organization plan. Protect `main` with PRs and the `foundation`/`windows` checks when GitHub supports the repository's protection settings.
 
+Actual repository configuration: the `production` environment exists and accepts `v*` tags. GitHub rejected private-branch protection with HTTP 403 on the current Free plan. PR review/check discipline is used, but server-enforced main protection is not active. The owner confirmed Render Auto-Deploy is Off and selected local development first; the hosted Supabase project and production secret/URL are not configured yet.
+
 ## Existing Render service
 
 Set **Settings → Build & Deploy → Auto-Deploy: Off** before merging application changes. A repository file cannot silently reconfigure an existing manually created Render service. This is essential to the user's requested release control. The blueprint also specifies `autoDeployTrigger: off` for newly created services.

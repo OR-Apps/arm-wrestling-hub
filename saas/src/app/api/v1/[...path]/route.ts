@@ -1,101 +1,234 @@
-import { z } from 'zod';
-import { authClient } from '@/server/supabase';
-import { configuration } from '@/server/config';
-import { currentIdentity } from '@/server/identity';
-import { withActor } from '@/server/database';
-import { HttpError, authRateLimit, json, requestBody } from '@/server/http';
-import { signInSchema, signUpSchema, emailSchema, passwordSchema, profileSchema, applicationSchema, reviewSchema, organizationSchema, uuidSchema } from '@/contracts/foundation';
+import { z } from "zod";
+import { authClient } from "@/server/supabase";
+import { configuration } from "@/server/config";
+import { currentIdentity } from "@/server/identity";
+import { withActor } from "@/server/database";
+import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
+import {
+  signInSchema,
+  signUpSchema,
+  emailSchema,
+  passwordSchema,
+  profileSchema,
+  applicationSchema,
+  reviewSchema,
+  organizationSchema,
+  uuidSchema,
+} from "@/contracts/foundation";
 
 // One thin HTTP adapter delegates identity and transaction boundaries to shared server modules.
-export async function POST(request: Request, context: { params: Promise<{ path: string[] }> }) {
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ path: string[] }> },
+) {
   try {
-    const path = (await context.params).path; const body = await requestBody(request);
-    const auth = await authClient(); const origin = configuration().APP_ORIGIN;
-    if (path.join('/') === 'auth/sign-in') {
-      const input = signInSchema.parse(body); await authRateLimit(request,input.email);
+    const path = (await context.params).path;
+    const body = await requestBody(request);
+    const auth = await authClient();
+    const origin = configuration().APP_ORIGIN;
+    if (path.join("/") === "auth/sign-in") {
+      const input = signInSchema.parse(body);
+      await authRateLimit(request, input.email);
       const { error } = await auth.auth.signInWithPassword(input);
-      if (error) throw new HttpError(401,'Unable to sign in. Check your email, password and email confirmation.');
+      if (error)
+        throw new HttpError(
+          401,
+          "Unable to sign in. Check your email, password and email confirmation.",
+        );
       const actor = await currentIdentity();
-      if (!actor) { await auth.auth.signOut(); throw new HttpError(403,'This account is not active.'); }
-      return json({ redirect: '/dashboard' });
+      if (!actor) {
+        await auth.auth.signOut();
+        throw new HttpError(403, "This account is not active.");
+      }
+      return json({ redirect: "/dashboard" });
     }
-    if (path.join('/') === 'auth/sign-up') {
-      const input = signUpSchema.parse(body); await authRateLimit(request,input.email);
-      const { data, error } = await auth.auth.signUp({ email: input.email, password: input.password, options: { data: { display_name: input.displayName }, emailRedirectTo: `${origin}/auth/callback` } });
-      if (error && !['user_already_exists','email_exists'].includes(error.code ?? '')) throw new HttpError(400,'Unable to create an account right now. Please try again later.');
-      if (data.user) await withActor(data.user.id,null,client => client.query('select private.collect_signup_contact($1,$2)',[data.user!.id,input.cellNumber]));
-      return json({ message: 'Check your email to confirm your account. If you already have an account, sign in or reset your password.' });
+    if (path.join("/") === "auth/sign-up") {
+      const input = signUpSchema.parse(body);
+      await authRateLimit(request, input.email);
+      const { data, error } = await auth.auth.signUp({
+        email: input.email,
+        password: input.password,
+        options: {
+          data: { display_name: input.displayName },
+          emailRedirectTo: `${origin}/auth/callback`,
+        },
+      });
+      if (
+        error &&
+        !["user_already_exists", "email_exists"].includes(error.code ?? "")
+      )
+        throw new HttpError(
+          400,
+          "Unable to create an account right now. Please try again later.",
+        );
+      if (data.user)
+        await withActor(data.user.id, null, (client) =>
+          client.query("select private.collect_signup_contact($1,$2)", [
+            data.user!.id,
+            input.cellNumber,
+          ]),
+        );
+      return json({
+        message:
+          "Check your email to confirm your account. If you already have an account, sign in or reset your password.",
+      });
     }
-    if (path.join('/') === 'auth/recover') {
-      const input = z.object({ email: emailSchema }).strict().parse(body); await authRateLimit(request,input.email);
-      await auth.auth.resetPasswordForEmail(input.email,{ redirectTo: `${origin}/auth/callback?next=/reset-password` });
-      return json({ message: 'If an account exists, a password-reset link will arrive by email.' });
+    if (path.join("/") === "auth/recover") {
+      const input = z.object({ email: emailSchema }).strict().parse(body);
+      await authRateLimit(request, input.email);
+      await auth.auth.resetPasswordForEmail(input.email, {
+        redirectTo: `${origin}/auth/callback?next=/reset-password`,
+      });
+      return json({
+        message:
+          "If an account exists, a password-reset link will arrive by email.",
+      });
     }
-    if (path.join('/') === 'auth/social') {
-      const input = z.object({ provider: z.enum(['google','facebook','azure']) }).strict().parse(body);
-      if (!configuration().AUTH_PROVIDERS.split(',').includes(input.provider)) throw new HttpError(400,'This sign-in option is not available yet.');
-      const { data, error } = await auth.auth.signInWithOAuth({ provider: input.provider, options: { redirectTo: `${origin}/auth/callback`, scopes: input.provider === 'azure' ? 'email' : undefined } });
-      if (error || !data.url) throw new HttpError(400,'Unable to start social sign-in.');
+    if (path.join("/") === "auth/social") {
+      const input = z
+        .object({ provider: z.enum(["google", "facebook", "azure"]) })
+        .strict()
+        .parse(body);
+      if (!configuration().AUTH_PROVIDERS.split(",").includes(input.provider))
+        throw new HttpError(400, "This sign-in option is not available yet.");
+      const { data, error } = await auth.auth.signInWithOAuth({
+        provider: input.provider,
+        options: {
+          redirectTo: `${origin}/auth/callback`,
+          scopes: input.provider === "azure" ? "email" : undefined,
+        },
+      });
+      if (error || !data.url)
+        throw new HttpError(400, "Unable to start social sign-in.");
       return json({ redirect: data.url });
     }
-    if (path.join('/') === 'auth/sign-out') { await auth.auth.signOut(); return json({ redirect: '/sign-in' }); }
-    const actor = await currentIdentity(); if (!actor) throw new HttpError(401,'Please sign in again.');
-    if (path.join('/') === 'auth/password') {
+    if (path.join("/") === "auth/sign-out") {
+      await auth.auth.signOut();
+      return json({ redirect: "/sign-in" });
+    }
+    const actor = await currentIdentity();
+    if (!actor) throw new HttpError(401, "Please sign in again.");
+    if (path.join("/") === "auth/password") {
       const input = z.object({ password: passwordSchema }).strict().parse(body);
-      const { error } = await auth.auth.updateUser({ password: input.password });
-      if (error) throw new HttpError(400,'Unable to change your password. Open a new recovery link or sign in again.');
-      return json({ message: 'Your password has been changed.', redirect: '/dashboard' });
+      const { error } = await auth.auth.updateUser({
+        password: input.password,
+      });
+      if (error)
+        throw new HttpError(
+          400,
+          "Unable to change your password. Open a new recovery link or sign in again.",
+        );
+      return json({
+        message: "Your password has been changed.",
+        redirect: "/dashboard",
+      });
     }
-    if (path.join('/') === 'profile') {
+    if (path.join("/") === "profile") {
       const input = profileSchema.parse(body);
-      await withActor(actor.id,null,async client => {
-        await client.query('update app.users set display_name=$1 where id=$2',[input.displayName,actor.id]);
-        await client.query('insert into app.user_private_contacts(user_id,cell_number) values($1,$2) on conflict(user_id) do update set cell_number=excluded.cell_number,updated_at=now()',[actor.id,input.cellNumber]);
-        await client.query("insert into app.audit_events(actor_id,action) values($1,'profile.updated')",[actor.id]);
+      await withActor(actor.id, null, async (client) => {
+        await client.query("update app.users set display_name=$1 where id=$2", [
+          input.displayName,
+          actor.id,
+        ]);
+        await client.query(
+          "insert into app.user_private_contacts(user_id,cell_number) values($1,$2) on conflict(user_id) do update set cell_number=excluded.cell_number,updated_at=now()",
+          [actor.id, input.cellNumber],
+        );
+        await client.query(
+          "insert into app.audit_events(actor_id,action) values($1,'profile.updated')",
+          [actor.id],
+        );
       });
-      return json({ message: 'Profile saved.' });
+      return json({ message: "Profile saved." });
     }
-    if (path.join('/') === 'promoter-applications') {
+    if (path.join("/") === "promoter-applications") {
       const input = applicationSchema.parse(body);
-      await withActor(actor.id,null,async client => {
-        await client.query('insert into app.promoter_applications(applicant_id,organization_name,description) values($1,$2,$3)',[actor.id,input.organizationName,input.description]);
-        await client.query("insert into app.audit_events(actor_id,action) values($1,'application.submitted')",[actor.id]);
+      await withActor(actor.id, null, async (client) => {
+        await client.query(
+          "insert into app.promoter_applications(applicant_id,organization_name,description) values($1,$2,$3)",
+          [actor.id, input.organizationName, input.description],
+        );
+        await client.query(
+          "insert into app.audit_events(actor_id,action) values($1,'application.submitted')",
+          [actor.id],
+        );
       });
-      return json({ message: 'Application submitted for review.' },201);
+      return json({ message: "Application submitted for review." }, 201);
     }
-    if (path[0] === 'promoter-applications' && path.length === 3 && path[2] === 'review') {
-      if (!actor.is_platform_admin) throw new HttpError(404,'Not found.');
-      const id = uuidSchema.parse(path[1]), input = reviewSchema.parse(body);
-      await withActor(actor.id,input.reason,client => client.query('select private.review_application($1,$2)',[id,input.approve]));
-      return json({ message: input.approve ? 'Application approved and organization created.' : 'Application declined.' });
-    }
-    if (path[0] === 'organizations' && path.length === 2) {
-      if (!actor.is_platform_admin) throw new HttpError(404,'Not found.');
-      const id = uuidSchema.parse(path[1]), input = organizationSchema.parse(body);
-      await withActor(actor.id,input.reason,async client => {
-        const result = await client.query('update app.organizations set name=$1,status=$2 where id=$3 returning id',[input.name,input.status,id]);
-        if (!result.rowCount) throw new HttpError(404,'Not found.');
-        await client.query("insert into app.audit_events(actor_id,organization_id,action,reason) values($1,$2,'organization.updated',$3)",[actor.id,id,input.reason]);
+    if (
+      path[0] === "promoter-applications" &&
+      path.length === 3 &&
+      path[2] === "review"
+    ) {
+      if (!actor.is_platform_admin) throw new HttpError(404, "Not found.");
+      const id = uuidSchema.parse(path[1]),
+        input = reviewSchema.parse(body);
+      await withActor(actor.id, input.reason, (client) =>
+        client.query("select private.review_application($1,$2)", [
+          id,
+          input.approve,
+        ]),
+      );
+      return json({
+        message: input.approve
+          ? "Application approved and organization created."
+          : "Application declined.",
       });
-      return json({ message: 'Organization updated.' });
     }
-    throw new HttpError(404,'Not found.');
+    if (path[0] === "organizations" && path.length === 2) {
+      if (!actor.is_platform_admin) throw new HttpError(404, "Not found.");
+      const id = uuidSchema.parse(path[1]),
+        input = organizationSchema.parse(body);
+      await withActor(actor.id, input.reason, async (client) => {
+        const result = await client.query(
+          "update app.organizations set name=$1,status=$2 where id=$3 returning id",
+          [input.name, input.status, id],
+        );
+        if (!result.rowCount) throw new HttpError(404, "Not found.");
+        await client.query(
+          "insert into app.audit_events(actor_id,organization_id,action,reason) values($1,$2,'organization.updated',$3)",
+          [actor.id, id, input.reason],
+        );
+      });
+      return json({ message: "Organization updated." });
+    }
+    throw new HttpError(404, "Not found.");
   } catch (error) {
-    if (error instanceof z.ZodError) return json({ error: error.issues[0]?.message ?? 'Check the form fields.' },400);
-    if (error instanceof HttpError) return json({ error: error.message },error.status);
+    if (error instanceof z.ZodError)
+      return json(
+        { error: error.issues[0]?.message ?? "Check the form fields." },
+        400,
+      );
+    if (error instanceof HttpError)
+      return json({ error: error.message }, error.status);
     const code = (error as { code?: string }).code;
-    if (code === '23505') return json({ error: 'A matching pending application already exists.' },409);
-    if (code === 'P0002') return json({ error: 'Not found.' },404);
+    if (code === "23505")
+      return json(
+        { error: "A matching pending application already exists." },
+        409,
+      );
+    if (code === "P0002") return json({ error: "Not found." }, 404);
     // Never log request bodies, SDK errors or database URLs containing private information.
-    console.error('request_failed',{ code: code ?? 'internal' });
-    return json({ error: 'Unable to complete this request. Please try again.' },500);
+    console.error("request_failed", { code: code ?? "internal" });
+    return json(
+      { error: "Unable to complete this request. Please try again." },
+      500,
+    );
   }
 }
 
 // The account projection intentionally excludes phone numbers from general identity responses.
-export async function GET(_request: Request, context: { params: Promise<{ path: string[] }> }) {
-  const path = (await context.params).path.join('/');
-  if (path !== 'me') return json({ error: 'Not found.' },404);
-  const actor = await currentIdentity(); if (!actor) return json({ error: 'Sign in required.' },401);
-  return json({ id: actor.id, displayName: actor.display_name, isPlatformAdmin: actor.is_platform_admin });
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ path: string[] }> },
+) {
+  const path = (await context.params).path.join("/");
+  if (path !== "me") return json({ error: "Not found." }, 404);
+  const actor = await currentIdentity();
+  if (!actor) return json({ error: "Sign in required." }, 401);
+  return json({
+    id: actor.id,
+    displayName: actor.display_name,
+    isPlatformAdmin: actor.is_platform_admin,
+  });
 }

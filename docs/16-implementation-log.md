@@ -36,6 +36,10 @@ The user approved implementation, local execution and pushing to GitHub on 26 Oc
 - Database/Auth readiness is separate from liveness and is required by release verification.
 - Local browser screenshots are ignored under `.local/`, not public repository evidence containing private account details.
 - GitHub workflow permission was explicitly authorized through device sign-in. GitHub organization plan reports Free; protection/environment capabilities must be tested and any limitation reported rather than presumed enabled.
+- Feature branch pushed and PR #1 opened: https://github.com/OR-Apps/arm-wrestling-hub/pull/1 . Linux and Windows checks passed on the initial feature commit; a formatting/check refinement is being validated before merge.
+- Owner confirmed existing Render Auto-Deploy is Off. GitHub `production` environment is created and restricted to `v*` tags. Main branch protection was rejected by GitHub HTTP 403 because this private repository is on the Free plan; no plan upgrade or visibility change was made.
+- Owner selected **local development first**; no hosted Supabase project exists. Hosted accounts and production deployment therefore remain a separate configuration step.
+- Native local production server is running at http://127.0.0.1:3000 ; local inbox at http://127.0.0.1:54324 .
 
 ## Next actions
 

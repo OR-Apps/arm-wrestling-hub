@@ -3,12 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x", "npm": ">=11 <12" },
+  "engines": {
+    "node": "24.x",
+    "npm": ">=11 <12"
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "node scripts/build.mjs",
     "start": "node scripts/start.mjs",
     "lint": "eslint .",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/*.{mjs,ts}\" \"tests/**/*.ts\" \"*.{ts,mjs,json}\" \"../.github/**/*.yml\" \"../render.yaml\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:integration": "node --env-file=.env.local --import tsx tests/integration/security.ts",
@@ -42,6 +46,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.1",
     "eslint-config-next": "16.4.3",
+    "prettier": "3.9.10",
     "supabase": "2.122.0",
     "tailwindcss": "4.3.3",
     "tsx": "4.21.0",
