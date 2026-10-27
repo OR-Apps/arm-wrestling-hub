@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   foundation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:
@@ -47,7 +47,16 @@ jobs:
       - name: Production build and type check
         run: npm run build && npm run typecheck
       - name: Install browser
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 3
+        run: |
+          # Reuse the runner's maintained Chrome; download Chromium only on images without Chrome.
+          task_chrome=$(command -v google-chrome || command -v google-chrome-stable || true)
+          if [ -n "$task_chrome" ]; then
+            echo "PLAYWRIGHT_CHROME_PATH=$task_chrome" >> "$GITHUB_ENV"
+            "$task_chrome" --version
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Browser acceptance
         run: npm run test:e2e
       - name: Stop local services

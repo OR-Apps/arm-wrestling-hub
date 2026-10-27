@@ -2,6 +2,8 @@
 
 Phase 1 verification record and implementation quality plan. Current audit checks do not constitute a SaaS security or production-readiness test suite.
 
+The new foundation separately passed lint/typecheck/build, four contract tests, nineteen real PostgreSQL runtime-role checks and five Chromium browser flows. Both requested local administrator credentials were verified without printing them. See [16](16-implementation-log.md) and [database evidence](evidence/foundation-security-results.json). Earlier audit results below remain historical and do not claim that future tournament or hosted tests passed.
+
 ## Actual checks completed
 
 | Check | Outcome | Limits |
@@ -26,7 +28,7 @@ node docs/evidence/reference_checks.cjs
 
 The first requires Flask installed and uses a temporary workspace copy. It captures the observed Windows rename failure, forces garbage collection to continue independent checks, and leaves original behavior/source intact. Direct simulation writes affect only the copy. Results live in [audit-results.json](evidence/audit-results.json) and [reference-results.json](evidence/reference-results.json). Source and test runtime versions are recorded separately.
 
-Not run: reference's full 11 frontend/14 backend test-file suites, build/typecheck/lint/coverage, live provider callbacks, Playwright, formal competition-rule certification, PostgreSQL RLS tests, multi-writer scoring load, export/browser/PDF verification, restore drills or hosted checks. Node 21.5.0/npm 10.2.4 are below the reference's required Node >=24/npm 11.21.1; dependencies are absent. Do not label these omitted checks passed. New platform tests below are planned because no SaaS code exists yet.
+The original reference's full frontend/backend suites, build/typecheck/lint/coverage remain unrun; that source tree was not installed or changed. The initial machine runtime was Node 21.5.0/npm 10.2.4; the new workspace uses isolated Node 24.22.1. Real social-provider callbacks, tournament correctness/load, full exports/PDF, restore drills and hosted checks remain unrun. Foundation PostgreSQL/browser checks have now run separately; broader test layers below remain future quality gates.
 
 ## Test layers
 

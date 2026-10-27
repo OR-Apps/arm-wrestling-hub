@@ -1,6 +1,6 @@
 # Technical architecture
 
-Phase 1 design proposal, 26 October 2026. Decisions below are recommendations ready for review; no SaaS application, cloud resources or migrations have been deployed. The verified starting point is in [the audit](01-existing-project-audit.md).
+Original Phase 1 design proposal, 26 October 2026. The user subsequently approved a first runnable foundation and selected Render for application hosting. Local implementation/migrations and remaining gates are recorded in [16](16-implementation-log.md); hosted setup is in [17](17-release-and-render.md). No hosted database has been provisioned. The verified starting point remains [the audit](01-existing-project-audit.md).
 
 ## Architecture decision record
 

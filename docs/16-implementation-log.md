@@ -40,6 +40,10 @@ The user approved implementation, local execution and pushing to GitHub on 26 Oc
 - Owner confirmed existing Render Auto-Deploy is Off. GitHub `production` environment is created and restricted to `v*` tags. Main branch protection was rejected by GitHub HTTP 403 because this private repository is on the Free plan; no plan upgrade or visibility change was made.
 - Owner selected **local development first**; no hosted Supabase project exists. Hosted accounts and production deployment therefore remain a separate configuration step.
 - Native local production server is running at http://127.0.0.1:3000 ; local inbox at http://127.0.0.1:54324 .
+- Both requested local administrator passwords were actually verified against Auth and both active platform grants were checked, without logging the passwords or personal identities.
+- All 196 supplied source-file hashes remain unchanged; Markdown links/fences were checked.
+- The final follow-up CI run encountered a stalled browser download. CI now reuses maintained Chrome on the pinned Ubuntu 24.04 runner (matching local Chrome testing), with a bounded Chromium-install fallback. The browser acceptance gate remains mandatory.
+- Root `AGENTS.md` records continuation rules, credential handling, runtime and release boundaries for future chats.
 
 ## Next actions
 
