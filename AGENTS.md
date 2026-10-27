@@ -1,5 +1,7 @@
 # Project continuation guide
 
+Puller profiles/challenges candidate continuation is in `docs/25-puller-profiles-and-tournament-acceptance.md`: package0.4.0, three new immutable local migrations (17 total; hosted14 until rollout), opt-in identities/photos, challenges/acceptance only, approved non-staff affiliations and complete both-arm synthetic tournament acceptance. Read that checkpoint for actual release state before treating this candidate as live. Follow emails, MFA and supermatch scheduling/scoring stay deferred.
+
 Inspect Git status and recent commits first. Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/README.md` before continuing. For current product/release state, read `docs/23-roadmap-and-samples.md`; for agent setup, read `docs/24-agent-reliability-and-skills.md`.
 
 ## Current state and instruction precedence

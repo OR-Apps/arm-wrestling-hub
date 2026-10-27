@@ -157,6 +157,13 @@ test("email confirmation, private profile, application approval and recovery wor
     .fill("Browser athlete");
   await page.getByLabel("Email address", { exact: true }).fill(email);
   await page
+    .getByLabel("Nickname / tag name", { exact: true })
+    .fill("Signup nickname");
+  await page.getByLabel("State / region", { exact: true }).fill("MO");
+  await page
+    .getByLabel("Puller profile visibility", { exact: true })
+    .selectOption("public");
+  await page
     .getByLabel("Cell phone number", { exact: true })
     .fill("+14175550123");
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -178,13 +185,21 @@ test("email confirmation, private profile, application approval and recovery wor
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/profile");
   await expect(
+    page.getByLabel("Nickname / tag name", { exact: true }),
+  ).toHaveValue("Signup nickname");
+  await expect(
+    page.getByLabel("Publish my puller profile", { exact: true }),
+  ).toBeChecked();
+  await expect(
     page.getByLabel("Cell phone number", { exact: true }),
   ).toHaveValue("+14175550123");
   await page
     .getByLabel("Display name", { exact: true })
     .fill("Updated browser athlete");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByRole("status")).toContainText("Profile saved");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Profile saved" }),
+  ).toBeVisible();
   const orgName = `Browser promoter ${randomUUID().slice(0, 8)}`;
   await page.goto("/organizations");
   await page.getByLabel("Promoter name", { exact: true }).fill(orgName);

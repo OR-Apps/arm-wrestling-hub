@@ -23,7 +23,7 @@ export function SampleCatalog({
 }) {
   const base = kind === "events" ? "/events" : "/pullers",
     pageUrl = (number: number) =>
-      `${base}?${new URLSearchParams({ q: query, page: String(number) })}`;
+      `${base}?${new URLSearchParams({ q: query, page: String(number), ...(kind === "pullers" ? { view: "samples" } : {}) })}`;
   return (
     <div className="stack">
       <section className="card sample-intro">
@@ -43,6 +43,9 @@ export function SampleCatalog({
         </Link>
       </section>
       <form className="catalog-search" method="GET" action={base}>
+        {kind === "pullers" && (
+          <input type="hidden" name="view" value="samples" />
+        )}
         <div className="directory-search">
           <Search size={18} />
           <input
@@ -59,7 +62,10 @@ export function SampleCatalog({
         </div>
         <button className="button primary">Search</button>
         {query && (
-          <Link className="button" href={base}>
+          <Link
+            className="button"
+            href={kind === "pullers" ? "/pullers?view=samples" : base}
+          >
             Clear
           </Link>
         )}
@@ -97,7 +103,11 @@ export function SampleCatalog({
               <strong>View summary →</strong>
             </Link>
           ) : (
-            <article className="card puller-card" key={row.id}>
+            <Link
+              className="card puller-card"
+              key={row.id}
+              href={`/pullers/samples/${row.id}`}
+            >
               <div className="puller-avatar" aria-hidden="true">
                 {row.display_name
                   .split(/\s+/)
@@ -115,7 +125,7 @@ export function SampleCatalog({
                     : "appearances"}
                 </p>
               </div>
-            </article>
+            </Link>
           ),
         )}
       </div>

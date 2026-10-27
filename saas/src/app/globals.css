@@ -102,6 +102,8 @@ small {
   min-height: 100vh;
 }
 .sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   width: 240px;
   position: fixed;
   inset: 0 auto 0 0;
@@ -2235,5 +2237,542 @@ body:has(.support-banner) .sidebar {
   }
   .promoter-event-row {
     flex-wrap: wrap;
+  }
+}
+/* Puller identity leads the page; activity and consent stay readable on tournament-day phones. */
+.athlete-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+  padding: 30px 0 38px;
+  border-bottom: 1px solid var(--border);
+}
+.puller-portrait {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--purple);
+  font-size: clamp(24px, 5vw, 56px);
+  font-weight: 750;
+}
+.puller-portrait img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.athlete-identity {
+  min-width: 0;
+}
+.athlete-identity h2 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  letter-spacing: -1.5px;
+  line-height: 1.12;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.athlete-tag {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--purple);
+  margin: 0 0 10px;
+}
+.puller-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.puller-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.social-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  min-height: 36px;
+  background: var(--surface);
+}
+.social-profile > span {
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--purple);
+}
+.social-facebook > span,
+.social-linkedin > span {
+  color: #539bff;
+}
+.social-instagram > span,
+.social-threads > span {
+  color: #ff93c5;
+}
+.social-youtube > span {
+  color: #ff7777;
+}
+.social-tiktok > span,
+.social-twitch > span {
+  color: #5be7dd;
+}
+.social-snapchat > span {
+  color: #ebd75a;
+}
+.athlete-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.section-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.section-title h2 {
+  margin: 0;
+}
+.section-title svg {
+  color: var(--purple);
+  flex-shrink: 0;
+}
+.activity-entry {
+  display: flex;
+  align-items: start;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.activity-entry h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.activity-date {
+  min-width: 96px;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+  padding-top: 4px;
+}
+.activity-divisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.activity-divisions .tag {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.profile-empty {
+  padding: 20px 0;
+  color: var(--muted);
+}
+.affiliated-promoter {
+  display: grid;
+  gap: 7px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.affiliated-promoter span,
+.profile-footnote {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.7;
+}
+.profile-footnote {
+  padding: 0 12px;
+}
+.community-directory-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 0;
+}
+.community-directory-intro h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  letter-spacing: -1.4px;
+  line-height: 1.1;
+  margin: 0 0 18px;
+}
+.community-directory-intro p {
+  max-width: 540px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.community-puller-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.community-puller-card {
+  display: flex;
+  gap: 18px;
+  align-items: start;
+  transition: border-color 0.15s;
+}
+.community-puller-card:hover {
+  border-color: var(--purple);
+}
+.community-puller-card .puller-portrait {
+  width: 72px !important;
+  height: 72px !important;
+  font-size: 25px;
+}
+.community-puller-card h3 {
+  font-size: 18px;
+  margin: 3px 0 8px;
+  overflow-wrap: anywhere;
+}
+.community-puller-card .puller-location {
+  font-size: 12px;
+}
+.puller-nickname {
+  font-size: 13px;
+  margin: 0 0 5px;
+  color: var(--purple);
+}
+.puller-card-bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.community-puller-card .text-link {
+  font-size: 12px;
+}
+.puller-editor {
+  max-width: 1000px;
+}
+.puller-editor-intro {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.puller-editor-intro h2 {
+  font-size: 28px;
+  letter-spacing: -0.7px;
+  margin: 0 0 10px;
+}
+.puller-editor-intro p {
+  color: var(--muted);
+}
+.puller-editor > .action-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 28px;
+}
+.puller-editor .field:has(textarea),
+.puller-editor .checkbox-field,
+.puller-editor .form-message,
+.puller-editor .action-form > button {
+  grid-column: 1/-1;
+}
+.photo-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.photo-editor label {
+  position: relative;
+  overflow: hidden;
+}
+.photo-editor input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo-editor label:focus-within {
+  outline: 2px solid var(--purple);
+  outline-offset: 3px;
+}
+.photo-editor p {
+  width: 100%;
+  margin: 0;
+  font-size: 12px;
+}
+.profile-privacy-note {
+  display: flex;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.profile-privacy-note svg {
+  flex-shrink: 0;
+  color: var(--purple);
+  margin-top: 5px;
+}
+.profile-privacy-note p {
+  margin: 0;
+}
+.challenge-request {
+  max-width: 360px;
+}
+.challenge-composer {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.challenge-composer p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.challenge-intro {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.challenge-intro > svg {
+  color: var(--purple);
+  flex-shrink: 0;
+}
+.challenge-intro > div {
+  flex: 1;
+}
+.challenge-intro h2 {
+  font-size: 30px;
+  letter-spacing: -0.8px;
+  margin: 0 0 10px;
+}
+.challenge-intro p {
+  color: var(--muted);
+  max-width: 650px;
+  margin: 0;
+}
+.challenge-card {
+  display: flex;
+  gap: 22px;
+  align-items: start;
+}
+.challenge-card-body {
+  flex: 1;
+  min-width: 0;
+}
+.challenge-card-body p {
+  overflow-wrap: anywhere;
+}
+.challenge-card h3 {
+  margin: 0 0 12px;
+}
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.challenge-actions .button {
+  min-height: 44px;
+}
+.affiliation-panel {
+  max-width: 1000px;
+}
+.affiliation-panel > p {
+  max-width: 750px;
+  color: var(--muted);
+}
+.affiliation-panel > details {
+  margin: 22px 0;
+}
+.affiliation-panel summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.affiliation-panel details .action-form {
+  max-width: 450px;
+}
+.affiliation-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.affiliation-request .action-form {
+  max-width: 340px;
+}
+.participant-profile-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+  overflow-wrap: anywhere;
+}
+.participant-profile-link:hover {
+  color: var(--purple);
+  text-decoration-color: currentColor;
+}
+.match-person .participant-profile-link {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.trace-person {
+  font-size: 10px;
+  padding: 5px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.trace-person:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.event-puller-summary h2 {
+  font-size: 32px;
+  margin-top: 20px;
+}
+:root[data-theme="light"] .social-instagram > span,
+:root[data-theme="light"] .social-threads > span {
+  color: #a32265;
+}
+:root[data-theme="light"] .social-youtube > span {
+  color: #b31c28;
+}
+:root[data-theme="light"] .social-tiktok > span,
+:root[data-theme="light"] .social-twitch > span {
+  color: #08756f;
+}
+:root[data-theme="light"] .social-facebook > span,
+:root[data-theme="light"] .social-linkedin > span {
+  color: #155eb6;
+}
+:root[data-theme="light"] .social-snapchat > span {
+  color: #7a6500;
+}
+@media (max-width: 1200px) {
+  .community-puller-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .athlete-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .athlete-challenge {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 800px) {
+  .athlete-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .athlete-hero {
+    gap: 22px;
+  }
+  .athlete-hero > .puller-portrait {
+    width: 140px !important;
+    height: 140px !important;
+  }
+  .community-directory-intro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .challenge-intro {
+    flex-wrap: wrap;
+  }
+  .challenge-intro > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .challenge-card {
+    flex-wrap: wrap;
+  }
+  .challenge-actions {
+    width: 100%;
+  }
+  .activity-entry {
+    gap: 14px;
+  }
+  .activity-date {
+    min-width: 80px;
+  }
+}
+@media (max-width: 520px) {
+  .athlete-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 10px;
+  }
+  .athlete-hero > .puller-portrait {
+    width: 160px !important;
+    height: 160px !important;
+  }
+  .athlete-challenge,
+  .challenge-request {
+    width: 100%;
+    max-width: none;
+  }
+  .athlete-challenge > .challenge-request > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .athlete-identity h2 {
+    font-size: 36px;
+  }
+  .social-profile {
+    min-height: 42px;
+  }
+  .community-puller-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .puller-editor-intro {
+    align-items: start;
+    gap: 16px;
+  }
+  .puller-editor-intro > .puller-portrait {
+    width: 70px !important;
+    height: 70px !important;
+    font-size: 28px;
+  }
+  .puller-editor-intro h2 {
+    font-size: 23px;
+  }
+  .puller-editor > .action-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .activity-entry {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .affiliation-request,
+  .affiliation-request .action-form {
+    width: 100%;
+    max-width: none;
+  }
+  .challenge-intro h2 {
+    font-size: 26px;
   }
 }

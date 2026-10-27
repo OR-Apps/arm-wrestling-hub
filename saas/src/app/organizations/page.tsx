@@ -5,6 +5,8 @@ import { PromoterDirectory } from "@/components/promoter-directory";
 import { currentIdentity, withIdentity } from "@/server/identity";
 import { promoterDirectory } from "@/server/promoters";
 import { followEmailsEnabled } from "@/server/product-features";
+import { PullerAffiliations } from "@/components/puller-affiliations";
+import { myAffiliations } from "@/server/pullers";
 export const dynamic = "force-dynamic";
 
 // Public discovery and private applications/workspaces share a destination without exposing tenant membership data.
@@ -37,6 +39,13 @@ export default async function Promoters() {
           signedIn={!!actor}
           followsEnabled={await followEmailsEnabled()}
         />
+        {actor && (
+          <PullerAffiliations
+            items={await myAffiliations(actor)}
+            choices={profiles.filter((p) => p.listed && !p.is_sample)}
+            administrator={actor.is_platform_admin}
+          />
+        )}
         {!!data?.organizations.length && (
           <section className="workspace-section">
             <h2>Promoter workspaces</h2>

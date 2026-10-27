@@ -24,6 +24,13 @@ export const signUpSchema = z
     password: passwordSchema,
     displayName: z.string().trim().min(1).max(100),
     cellNumber: phoneSchema,
+    nickname: z.string().trim().max(60).optional(),
+    state: z.string().trim().max(80).optional(),
+    country: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .optional(),
+    visibility: z.enum(["private", "public"]).optional(),
   })
   .strict();
 export const applicationSchema = z
@@ -55,6 +62,9 @@ export function authDestination(value: string | null) {
     value === "/reset-password" ||
     value === "/tournaments" ||
     value === "/organizations" ||
+    value === "/profile" ||
+    value === "/challenges" ||
+    (value && /^\/pullers\/[0-9a-f-]{36}$/.test(value)) ||
     (value && /^\/promoters\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))
   )
     return value;

@@ -37,6 +37,8 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/profile/:path*",
+    "/pullers/:path*",
+    "/challenges/:path*",
     "/organizations/:path*",
     "/promoters/:path*",
     "/roadmap/:path*",

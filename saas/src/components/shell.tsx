@@ -7,6 +7,7 @@ import {
   Trophy,
   ArrowUpRight,
   Map,
+  Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Identity } from "@/server/identity";
@@ -31,6 +32,7 @@ export function Shell({
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/pullers", label: "Pullers", icon: UserRound },
+        { href: "/challenges", label: "Challenges", icon: Swords },
         { href: "/roadmap", label: "Roadmap", icon: Map },
         { href: "/profile", label: "My profile", icon: UserRound },
         ...(actor.is_platform_admin

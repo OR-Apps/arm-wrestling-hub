@@ -29,6 +29,7 @@ Discovery/design deliverables and the first working foundation increment. Both o
 | [21 Implemented API and import](21-tournament-api-and-import.md) | Actual event/access endpoints, command boundaries and historical SQLite import. |
 | [22 Promoter directory](22-promoter-directory.md) | Candidate public profile design, social links, private follows and locally captured email notifications. |
 | [23 Roadmap and samples](23-roadmap-and-samples.md) | Latest email-backlog decision, editable site roadmap, excluded sources and labeled sample catalogs. |
+| [25 Puller profiles and acceptance](25-puller-profiles-and-tournament-acceptance.md) | Public player identity, consent-based challenges/affiliations and complete tournament validation. |
 | [24 Agent reliability and skills](24-agent-reliability-and-skills.md) | Offline content-pinned skill installation, custom skills, instruction precedence and installed-version Next.js docs. |
 
 For original discovery history, read 01, 02 and 08. Their Phase 2A plans and initial test limits are historical; use newer checkpoints for implemented behavior and validation. Original bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json).

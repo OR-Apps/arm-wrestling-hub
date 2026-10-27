@@ -12,6 +12,8 @@ import { currentIdentity } from "@/server/identity";
 import { promoterDetail } from "@/server/promoters";
 import { HttpError } from "@/server/http-errors";
 import { followEmailsEnabled } from "@/server/product-features";
+import { promoterPullers } from "@/server/pullers";
+import { PullerCard } from "@/components/puller-identity";
 export const dynamic = "force-dynamic";
 // Public event cards use the same visibility rules as tournament discovery; owner-only controls are separate.
 export default async function Promoter({
@@ -26,6 +28,7 @@ export default async function Promoter({
     throw error;
   });
   const p = data.profile;
+  const affiliated = await promoterPullers(p.organization_id);
   return (
     <Shell actor={actor} title={p.name} eyebrow="PROMOTER PROFILE">
       <div className="stack">
@@ -65,6 +68,16 @@ export default async function Promoter({
         </section>
         <div className="profile-columns">
           <div className="stack">
+            {affiliated.length > 0 && (
+              <section className="card">
+                <h2>Affiliated pullers</h2>
+                <div className="community-puller-grid">
+                  {affiliated.map((profile) => (
+                    <PullerCard key={profile.id} profile={profile} />
+                  ))}
+                </div>
+              </section>
+            )}
             <section className="card">
               <h2>About the promoter</h2>
               <p className="profile-body">

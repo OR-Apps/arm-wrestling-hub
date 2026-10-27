@@ -81,7 +81,7 @@ test("roadmap milestones, deferred emails and sample catalogs work on desktop/mo
   expect(
     (await page.request.get(`/api/v1/public/tournaments/${id}`)).status(),
   ).toBe(404);
-  await page.goto("/pullers");
+  await page.goto("/pullers?view=samples");
   await page.getByLabel("Search pullers", { exact: true }).fill(fixture.search);
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.locator(".puller-card")).toHaveCount(2);

@@ -654,6 +654,16 @@ try {
       await login.auth.signOut();
     },
   );
+  await check(
+    "public bracket snapshots retain the frozen draw needed by results and loss rosters",
+    async () => {
+      const publicState = await eventSnapshot(id, null, true);
+      assert.ok(publicState.brackets.length > 0);
+      for (const item of publicState.brackets)
+        assert.deepEqual(item.draw, item.graph.draw);
+      assert.ok(!JSON.stringify(publicState).includes("cell_number"));
+    },
+  );
   await writeFile(
     "../.local/tournament-fixture.json",
     JSON.stringify({

@@ -295,6 +295,11 @@ async function publicSnapshot(
     : [];
   return {
     ...data,
+    // Normalize the public SQL shape from its already-public frozen graph so loss rosters and results can render.
+    brackets: data.brackets.map((bracket: Bracket) => ({
+      ...bracket,
+      draw: bracket.draw ?? bracket.graph.draw,
+    })),
     entries,
     ownParticipantId: own,
     staff: [],

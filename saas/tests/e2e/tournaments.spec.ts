@@ -315,6 +315,73 @@ test("create, share, register and operate an event across both arms", async ({
         )!.finalized,
     )
     .toBe(true);
+  // Finish the other arm and the tournament lifecycle, then verify actual public results and profile navigation.
+  state = await snapshot(page.request, id);
+  const left = state.divisions.find((d) => d.arm === "Left")!.id;
+  await command(page.request, id, {
+    type: "bracket.start",
+    divisionId: left,
+    reason: "Complete both arms in full tournament acceptance",
+  });
+  let leftBracket = (await snapshot(page.request, id)).brackets.find(
+    (b) => b.division_id === left,
+  )!;
+  for (let round = 0; round < 12 && !leftBracket.graph.completed; round++) {
+    const node = leftBracket.graph.nodes.find((n) => n.state === "ready")!;
+    await command(page.request, id, {
+      type: "match.score",
+      bracketId: leftBracket.id,
+      nodeKey: node.id,
+      winnerId: node.p1,
+    });
+    leftBracket = (await snapshot(page.request, id)).brackets.find(
+      (b) => b.division_id === left,
+    )!;
+  }
+  expect(leftBracket.graph.completed).toBe(true);
+  await command(page.request, id, {
+    type: "bracket.finalize",
+    bracketId: leftBracket.id,
+    reason: "Finalize other arm after reviewed placements",
+  });
+  for (const status of ["registration_closed", "running", "completed"])
+    await command(page.request, id, {
+      type: "status",
+      status,
+      reason: "Complete synthetic full tournament lifecycle",
+    });
+  const guest = await browser.newContext(),
+    results = await guest.newPage();
+  try {
+    await results.goto(`/t/${id}/results`);
+    await expect(
+      results.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await expect(
+      results.getByText("Browser One", { exact: true }).first(),
+    ).toBeVisible();
+    await results
+      .getByRole("link", { name: "Browser One", exact: true })
+      .first()
+      .click();
+    await expect(
+      results.getByText("Tournament participant", { exact: true }),
+    ).toBeVisible();
+    await expect(results.locator(".event-puller-summary")).toContainText(title);
+    await results.goto(`/t/${id}/results`);
+    await results
+      .getByRole("link", { name: "Browser self entry", exact: true })
+      .first()
+      .click();
+    await expect(
+      results.getByRole("heading", { name: "Profile browser B", exact: true }),
+    ).toBeVisible();
+    await expect(
+      results.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+  } finally {
+    await guest.close();
+  }
   await page.setViewportSize({ width: 430, height: 932 });
   await page.screenshot({
     path: "../.local/tournament-mobile.png",
