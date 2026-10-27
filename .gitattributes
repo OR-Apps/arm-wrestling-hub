@@ -16,3 +16,11 @@
 *.pdf binary
 # Preserve the upstream license's intentional final blank line.
 docs/evidence/vendor/jsqr-LICENSE.txt -whitespace
+# Preserve reviewed upstream skill snapshots; custom skills and project tooling keep normal checks.
+tooling/agent-skills/catalog/frontend-design/** -whitespace
+tooling/agent-skills/catalog/openapi-spec-generation/** -whitespace
+tooling/agent-skills/catalog/supabase-postgres-best-practices/** -whitespace
+tooling/agent-skills/catalog/vercel-composition-patterns/** -whitespace
+tooling/agent-skills/catalog/vercel-react-best-practices/** -whitespace
+tooling/agent-skills/catalog/web-design-guidelines/** -whitespace
+tooling/agent-skills/catalog/webapp-testing/** -whitespace

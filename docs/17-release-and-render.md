@@ -1,12 +1,14 @@
 # Git strategy, tagged releases and Render setup
 
+Current recorded release: **v0.3.0**, exact commit `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`; all 14 migrations are applied and follow emails remain disabled. [Checkpoint 23](23-roadmap-and-samples.md) is authoritative. Earlier release references describe history. Agent-only changes follow the same branch/PR checks but require no application version bump or release; see [guide 24](24-agent-reliability-and-skills.md).
+
 ## Development and release model
 
 Use short feature/fix branches from `main`, test locally, push and open a pull request. Merge after checks pass. `main` is the reviewed integration branch, not an automatic production trigger. Publish a GitHub Release with a matching immutable SemVer tag when ready to update production: change → test → merge → publish `v0.1.0` → release checks → exact-commit Render deploy → health verification. Future patches use `v0.1.1` and later; version 1.0 is reserved for the applicable complete-product acceptance gate.
 
 The release workflow runs only for published, non-draft, non-prerelease GitHub Releases. It reruns Linux/Windows checks against that tag and deploys only after success. The deployment script rejects a tag that differs from `saas/package.json`, resolves the tag to its commit, verifies the commit belongs to `main`, passes that exact SHA to Render and checks the live version/SHA plus restricted-database/Auth readiness at `/api/ready`. Pushing an arbitrary tag without publishing a release does not deploy. Never move an existing release tag; make a new version instead. Rollback is an explicit deployment of a known compatible earlier release, with database compatibility checked first.
 
-Create a GitHub `production` environment. Store `RENDER_DEPLOY_HOOK` as its secret and `RENDER_SERVICE_URL` as its variable. The hook is a credential; enter it directly in GitHub settings, never in Markdown, source, issues, chat or logs. The workflow does not need a broad Render account API token. Restrict production environment deployment to version tags and add required reviewers if available on the organization plan. Protect `main` with PRs and the `foundation`/`windows` checks when GitHub supports the repository's protection settings.
+The GitHub `production` environment already exists. `RENDER_DEPLOY_HOOK` is an existing **repository secret** and `RENDER_SERVICE_URL` is a production environment variable; do not duplicate/retrieve them for routine work. The hook is a credential; enter replacements directly in GitHub settings, never in Markdown, source, issues, chat or logs. The workflow does not need a broad Render account API token. The environment is restricted to version tags; required reviews/main protection may be added only when supported by the repository plan. See the actual limits below.
 
 Actual repository configuration: the `production` environment exists and accepts `v*` tags. GitHub rejected private-branch protection with HTTP 403 on the current Free plan. PR review/check discipline is used, but server-enforced main protection is not active. Render Auto-Deploy is verified Off. Hosted Supabase and the public production URL are configured; see [the current connection checkpoint](18-hosted-connection-checkpoint.md) for deployment-secret and live verification status.
 
@@ -50,7 +52,7 @@ The tournament release **v0.2.0** was verified at exact commit `527f91f51f64faa5
 
 The existing Render service settings and private runtime connection are configured. Published `v0.1.1` passed release checks, deployed its exact commit, and passed online readiness and administrator browser verification; evidence is recorded in the connection checkpoint. `RENDER_DEPLOY_HOOK` is a repository secret and `RENDER_SERVICE_URL` a production environment variable. Auto-Deploy remains Off. A blueprint or workflow file alone does not prove deployment. Ordinary branch pushes do not deploy.
 
-This foundation is for account/admin testing. Tenant/event staff assignment, invitations, deactivation/ownership transfer, full OpenAPI coverage, tournament operations, real provider smoke, shared-device session expiry, hosted load and restore drills remain recorded follow-up gates. Full Flask parity is still mandatory before a real tournament cutover.
+The account-only foundation limit belongs to initial connection history. Current v0.3.0 includes tournament operations, event/table staff scope, user activation controls and support sessions as recorded in checkpoints 20/23. Invitations/accountless claims, complete implemented OpenAPI coverage, approved provider smoke, real-data reconciliation and event-day/load/restore rehearsals remain follow-up gates. Full applicable Flask parity remains required before a real tournament cutover; follow emails/MFA stay deferred.
 
 ## References
 

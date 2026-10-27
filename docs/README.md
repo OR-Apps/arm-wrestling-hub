@@ -1,5 +1,7 @@
 # Arm wrestling SaaS discovery and design
 
+For continuation, start with root `AGENTS.md`, log 16, release guide 17, `saas/README.md` and current checkpoint 23. Earlier numbered plans/candidate states below are historical context. [Guide 24](24-agent-reliability-and-skills.md) documents reproducible agent installation and project-specific skill adaptations.
+
 Discovery/design deliverables and the first working foundation increment. Both original source projects are preserved. The application now lives in [`saas/`](../saas/README.md); current implementation and hosted deployment limits are recorded in 16 and 17. Earlier numbered documents retain their original audit/design context rather than serving as claims that every planned capability is implemented.
 
 | Document | Purpose |
@@ -27,8 +29,9 @@ Discovery/design deliverables and the first working foundation increment. Both o
 | [21 Implemented API and import](21-tournament-api-and-import.md) | Actual event/access endpoints, command boundaries and historical SQLite import. |
 | [22 Promoter directory](22-promoter-directory.md) | Candidate public profile design, social links, private follows and locally captured email notifications. |
 | [23 Roadmap and samples](23-roadmap-and-samples.md) | Latest email-backlog decision, editable site roadmap, excluded sources and labeled sample catalogs. |
+| [24 Agent reliability and skills](24-agent-reliability-and-skills.md) | Offline content-pinned skill installation, custom skills, instruction precedence and installed-version Next.js docs. |
 
-Start with 01, 02 and 08. Review architecture/migration decisions before Phase 2A implementation. Bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json). Reference full build/tests and current dependency advisories remain unverified for the reasons recorded in 10.
+For original discovery history, read 01, 02 and 08. Their Phase 2A plans and initial test limits are historical; use newer checkpoints for implemented behavior and validation. Original bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json).
 
 Latest direction: **dark mode is the default**, the first demo promoter is **Ozark Mountain Arm Wrestling**, and the [bracket preview](design-preview/index.html#brackets) has separate round-based winners/losers paths with finals/reset and completed results. MFA remains deferred and full Flask feature parity remains mandatory. Nonsocial signup collects email, private cell number and password; sign-in uses email/password. The preview is sample UI only and does not create accounts or change real tournaments.
 
