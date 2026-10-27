@@ -24,6 +24,8 @@
     "admins:bootstrap": "node --env-file=.env.local --import tsx scripts/bootstrap-admins.ts",
     "db:seed:local": "node --env-file=.env.local --import tsx scripts/seed-local.ts",
     "db:seed:promoters": "node --env-file=.env.local --import tsx scripts/seed-promoters.ts",
+    "db:seed:roadmap": "node --env-file=.env.local --import tsx scripts/seed-roadmap.ts",
+    "db:import:samples": "node --env-file=.env.local --import tsx scripts/import-sample-data.ts",
     "notifications:local": "node --env-file=.env.local --import tsx scripts/dispatch-promoter-emails.ts",
     "db:migrate": "node --env-file=.env.local --import tsx scripts/migrate.ts"
   },

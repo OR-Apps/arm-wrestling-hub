@@ -12,6 +12,7 @@ import {
   Globe,
   UsersRound,
   SlidersHorizontal,
+  Archive,
 } from "lucide-react";
 import type { PublicPromoter } from "../contracts/promoters";
 import { usePost } from "./data-form";
@@ -119,15 +120,27 @@ export function FollowButton({
   profile,
   signedIn,
   onChange,
+  enabled = false,
 }: {
   profile: PublicPromoter;
   signedIn: boolean;
   onChange?: (following: boolean) => void;
+  enabled?: boolean;
 }) {
   const [following, setFollowing] = useState(profile.following),
     [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
     post = usePost();
+  if (!enabled)
+    return (
+      <Link
+        className="button quiet follow-backlog"
+        href="/roadmap?feature=promoter-follow-emails"
+      >
+        <Archive size={14} />
+        Follow emails · Backlog
+      </Link>
+    );
   if (!signedIn)
     return (
       <Link
@@ -172,9 +185,11 @@ export function FollowButton({
 export function PromoterDirectory({
   initial,
   signedIn,
+  followsEnabled = false,
 }: {
   initial: PublicPromoter[];
   signedIn: boolean;
+  followsEnabled?: boolean;
 }) {
   const [profiles, setProfiles] = useState(
       initial
@@ -210,11 +225,11 @@ export function PromoterDirectory({
           <h2>
             Find your community.
             <br />
-            <span>Follow your next match.</span>
+            <span>Find your next match.</span>
           </h2>
           <p>
             Meet the promoters bringing arm wrestling to life. Discover their
-            events, connect on social, and stay in the loop.
+            events and connect with the community.
           </p>
           <a className="button" href="#promoter-application">
             Become a promoter <ArrowUpRight size={16} />
@@ -224,13 +239,10 @@ export function PromoterDirectory({
           <div className="bell-orbit">
             <BellRing size={32} />
           </div>
-          <h3>
-            A little heads-up.
-            <br />A lot more arm wrestling.
-          </h3>
+          <h3>Built around the community.</h3>
           <p>
-            Follow a promoter for email updates when they publish a tournament,
-            event or announcement. Unfollow any time.
+            Explore social profiles and tournament announcements. Follow emails
+            are saved in the backlog for a later release.
           </p>
           <div className="directory-totals">
             <span>
@@ -263,7 +275,7 @@ export function PromoterDirectory({
           >
             All promoters <span>{profiles.length}</span>
           </button>
-          {signedIn && (
+          {signedIn && followsEnabled && (
             <button
               type="button"
               aria-pressed={followingOnly}
@@ -358,6 +370,7 @@ export function PromoterDirectory({
                 View profile <ArrowUpRight size={14} />
               </Link>
               <FollowButton
+                enabled={followsEnabled}
                 profile={profile}
                 signedIn={signedIn}
                 onChange={(following) =>

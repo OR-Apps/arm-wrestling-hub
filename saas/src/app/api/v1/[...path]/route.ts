@@ -11,6 +11,7 @@ import {
 import { apiError } from "@/server/api-errors";
 import { endSupport } from "@/server/support";
 import { promoterPost, promoterGet } from "@/server/promoter-api";
+import { roadmapPost, roadmapGet } from "@/server/roadmap-api";
 import { withActor } from "@/server/database";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
@@ -34,6 +35,7 @@ export async function POST(
   try {
     const path = (await context.params).path;
     let body = await requestBody(request);
+    if (path[0] === "roadmap") return await roadmapPost(path, request, body);
     if (path[0] === "promoters") return await promoterPost(path, request, body);
     if (isTournamentPath(path))
       return await tournamentPost(path, request, body);
@@ -238,6 +240,7 @@ export async function POST(
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {
+    if ((await context.params).path[0] === "roadmap") return apiError(error);
     if (
       isTournamentPath((await context.params).path) ||
       (await context.params).path[0] === "promoters"
@@ -272,6 +275,13 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path.join("/");
+  if (path.split("/")[0] === "roadmap") {
+    try {
+      return await roadmapGet(path.split("/"));
+    } catch (error) {
+      return apiError(error);
+    }
+  }
   if (path.split("/")[0] === "promoters") {
     try {
       return await promoterGet(path.split("/"));

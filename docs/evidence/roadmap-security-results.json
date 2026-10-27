@@ -1,0 +1,8 @@
+{
+  "checks": 11,
+  "passed": 11,
+  "realPostgreSQL": true,
+  "followEmails": "backlog-disabled",
+  "sourceFoldersRequired": false,
+  "scope": "Roadmap RBAC/private projections/concurrency/audit; read-only samples and import safety"
+}

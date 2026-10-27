@@ -6,6 +6,7 @@ import {
   UserRound,
   Trophy,
   ArrowUpRight,
+  Map,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Identity } from "@/server/identity";
@@ -29,6 +30,8 @@ export function Shell({
         { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
+        { href: "/pullers", label: "Pullers", icon: UserRound },
+        { href: "/roadmap", label: "Roadmap", icon: Map },
         { href: "/profile", label: "My profile", icon: UserRound },
         ...(actor.is_platform_admin
           ? [
@@ -40,8 +43,10 @@ export function Shell({
     : [
         { href: "/", label: "Welcome", icon: Trophy },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
-        { href: "/sign-in", label: "Sign in", icon: UserRound },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
+        { href: "/pullers", label: "Pullers", icon: UserRound },
+        { href: "/roadmap", label: "Roadmap", icon: Map },
+        { href: "/sign-in", label: "Sign in", icon: UserRound },
         { href: "/sign-up", label: "Create account", icon: UsersRound },
       ];
   return (

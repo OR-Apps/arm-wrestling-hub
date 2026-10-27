@@ -23,6 +23,9 @@ export default async function Tournaments({
     <Shell actor={actor} title="Tournaments" eyebrow="YOUR NEXT MATCH">
       <div className="stack">
         <div className="toolbar">
+          <Link className="button" href="/events">
+            Browse sample events
+          </Link>
           {promoters.length > 0 && (
             <Link
               className="button primary"

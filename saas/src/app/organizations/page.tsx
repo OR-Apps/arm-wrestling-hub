@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/forms";
 import { PromoterDirectory } from "@/components/promoter-directory";
 import { currentIdentity, withIdentity } from "@/server/identity";
 import { promoterDirectory } from "@/server/promoters";
+import { followEmailsEnabled } from "@/server/product-features";
 export const dynamic = "force-dynamic";
 
 // Public discovery and private applications/workspaces share a destination without exposing tenant membership data.
@@ -31,7 +32,11 @@ export default async function Promoters() {
   return (
     <Shell actor={actor} title="Promoters" eyebrow="EXPLORE THE COMMUNITY">
       <div className="stack">
-        <PromoterDirectory initial={profiles} signedIn={!!actor} />
+        <PromoterDirectory
+          initial={profiles}
+          signedIn={!!actor}
+          followsEnabled={await followEmailsEnabled()}
+        />
         {!!data?.organizations.length && (
           <section className="workspace-section">
             <h2>Promoter workspaces</h2>
