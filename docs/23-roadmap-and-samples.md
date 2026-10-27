@@ -1,5 +1,7 @@
 # Website roadmap, samples and deferred follow emails
 
+Current release is **v0.4.0**; [checkpoint 25](25-puller-profiles-and-tournament-acceptance.md) supersedes the release and migration counts below. This document retains v0.3.0 sample-import provenance. Pullers now opens real opt-in community profiles; choose **Reference samples** (`/pullers?view=samples`) for the separate 113 sample identities. Roadmap now has 29 public seeded items, including four completed v0.4.0 items and future supermatch scheduling/scoring. Follow emails remain disabled in Backlog.
+
 Requested 27 October 2026. Released **v0.3.0**, with the site and labeled samples verified locally and on Render. Implementation branch: `feat/site-roadmap-sample-catalog`. Follow emails are explicitly **Backlog**. This supersedes checkpoint 22's email activation/release gate: sender setup is no longer a prerequisite for releasing the rest of the site.
 
 ## Decisions and scope

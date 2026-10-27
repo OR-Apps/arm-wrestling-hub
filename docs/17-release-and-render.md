@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current recorded release: **v0.3.0**, exact commit `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`; all 14 migrations are applied and follow emails remain disabled. [Checkpoint 23](23-roadmap-and-samples.md) is authoritative. Earlier release references describe history. Agent-only changes follow the same branch/PR checks but require no application version bump or release; see [guide 24](24-agent-reliability-and-skills.md).
+Current verified release: **v0.4.0**, exact commit `bfdaa3d909d80c2516c37068ac346d32be9cadce`; all 17 migrations are applied locally and hosted. Release workflow `40597453957` succeeded and Render deployment `dep-dbgilm1srm7s73el24hg` is live with matching readiness. Both administrators passed online read-only browser checks. Auto-Deploy remains Off and follow emails remain disabled. [Checkpoint 25](25-puller-profiles-and-tournament-acceptance.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
 
 ## Development and release model
 
@@ -52,7 +52,7 @@ The tournament release **v0.2.0** was verified at exact commit `527f91f51f64faa5
 
 The existing Render service settings and private runtime connection are configured. Published `v0.1.1` passed release checks, deployed its exact commit, and passed online readiness and administrator browser verification; evidence is recorded in the connection checkpoint. `RENDER_DEPLOY_HOOK` is a repository secret and `RENDER_SERVICE_URL` a production environment variable. Auto-Deploy remains Off. A blueprint or workflow file alone does not prove deployment. Ordinary branch pushes do not deploy.
 
-The account-only foundation limit belongs to initial connection history. Current v0.3.0 includes tournament operations, event/table staff scope, user activation controls and support sessions as recorded in checkpoints 20/23. Invitations/accountless claims, complete implemented OpenAPI coverage, approved provider smoke, real-data reconciliation and event-day/load/restore rehearsals remain follow-up gates. Full applicable Flask parity remains required before a real tournament cutover; follow emails/MFA stay deferred.
+The account-only foundation limit belongs to initial connection history. Current v0.4.0 includes tournament operations, event/table staff scope, user activation controls, support sessions, opt-in puller profiles, challenge acceptance and approved promoter affiliations as recorded in checkpoints 20/23/25. Invitations/accountless claims, complete implemented OpenAPI coverage, approved provider smoke, real-data reconciliation and event-day/load/restore rehearsals remain follow-up gates. Full applicable Flask parity remains required before a real tournament cutover; follow emails/MFA stay deferred.
 
 ## References
 
