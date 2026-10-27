@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BracketView } from "./bracket-view";
 import { RegistrationShare } from "./registration-share";
 import { LegacyHistory } from "./legacy-history";
+import { ParticipantLink } from "./puller-identity";
 import {
   DivisionEditor,
   RegistrationForm,
@@ -590,7 +591,11 @@ export function TournamentWorkspace({
                           className={`roster-item${selectedPerson === entry.participant_id ? " highlighted" : ""}`}
                           key={entry.id}
                         >
-                          <strong>{names.get(entry.participant_id)}</strong>
+                          <strong>
+                            <ParticipantLink id={entry.participant_id}>
+                              {names.get(entry.participant_id)}
+                            </ParticipantLink>
+                          </strong>
                           <span className="tag">{entry.status}</span>
                           <span>
                             {entry.checked_in ? "Checked in" : "Not checked in"}{" "}
@@ -966,9 +971,17 @@ export function TournamentWorkspace({
                         }
                       </p>
                       <div className="versus">
-                        <strong>{names.get(call.p1) ?? "Competitor"}</strong>
+                        <strong>
+                          <ParticipantLink id={call.p1}>
+                            {names.get(call.p1) ?? "Competitor"}
+                          </ParticipantLink>
+                        </strong>
                         <span>VS</span>
-                        <strong>{names.get(call.p2) ?? "Competitor"}</strong>
+                        <strong>
+                          <ParticipantLink id={call.p2}>
+                            {names.get(call.p2) ?? "Competitor"}
+                          </ParticipantLink>
+                        </strong>
                       </div>
                       <div className="toolbar">
                         {can("table.manage") && (
@@ -1047,8 +1060,21 @@ export function TournamentWorkspace({
                   )
                   .map((node) => (
                     <li key={`${item.id}:${node.id}`}>
-                      {names.get(node.p1!) ?? "Competitor"} vs{" "}
-                      {names.get(node.p2!) ?? "Competitor"}
+                      {node.p1 ? (
+                        <ParticipantLink id={node.p1}>
+                          {names.get(node.p1) ?? "Competitor"}
+                        </ParticipantLink>
+                      ) : (
+                        "Awaiting opponent"
+                      )}{" "}
+                      vs{" "}
+                      {node.p2 ? (
+                        <ParticipantLink id={node.p2}>
+                          {names.get(node.p2) ?? "Competitor"}
+                        </ParticipantLink>
+                      ) : (
+                        "Awaiting opponent"
+                      )}
                       <small>
                         {
                           snapshot.divisions.find(

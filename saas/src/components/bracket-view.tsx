@@ -6,6 +6,7 @@ import type {
   TableCall,
 } from "../contracts/tournament-view";
 import type { MatchNode } from "../domain/bracket";
+import { ParticipantLink } from "./puller-identity";
 
 type Position = { x: number; y: number };
 // Persisted graph edges drive the drawing. Stage/round grouping never invents advancement from visual placement.
@@ -102,14 +103,21 @@ export function BracketView({
             key={index}
             className={`match-person${person === node.winner ? " match-winner" : ""}${trace && person === trace ? " match-traced" : ""}`}
           >
-            <button
-              type="button"
-              className="person-name"
-              onClick={() => setTrace(person === trace ? "" : (person ?? ""))}
-              disabled={!person}
-            >
-              {text(person)}
-            </button>
+            {person ? (
+              <ParticipantLink id={person}>{text(person)}</ParticipantLink>
+            ) : (
+              <span className="person-name">{text(person)}</span>
+            )}
+            {person && (
+              <button
+                type="button"
+                className="trace-person"
+                aria-label={`Highlight ${text(person)} through the bracket`}
+                onClick={() => setTrace(person === trace ? "" : person)}
+              >
+                Trace
+              </button>
+            )}
             {person &&
               node.state === "ready" &&
               onScore &&
@@ -266,7 +274,9 @@ export function BracketView({
               <li key={place.participantId}>
                 <strong>
                   {place.place === 1 ? "🏆 " : ""}
-                  {names.get(place.participantId) ?? "Competitor"}
+                  <ParticipantLink id={place.participantId}>
+                    {names.get(place.participantId) ?? "Competitor"}
+                  </ParticipantLink>
                 </strong>
                 <span>Place {place.place}</span>
               </li>
@@ -317,15 +327,9 @@ export function BracketView({
                   return (
                     <tr key={person}>
                       <td>
-                        <button
-                          type="button"
-                          className="button quiet"
-                          onClick={() =>
-                            setTrace(person === trace ? "" : person)
-                          }
-                        >
+                        <ParticipantLink id={person}>
                           {text(person)}
-                        </button>
+                        </ParticipantLink>
                       </td>
                       <td>{losses}</td>
                       <td>

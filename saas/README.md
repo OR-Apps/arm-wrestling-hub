@@ -6,6 +6,8 @@ Released **0.3.0** adds public promoter profiles/social links, a public Roadmap 
 
 ## Windows local setup
 
+Candidate **0.4.0** adds opt-in puller profiles, sanitized profile photographs, nickname/state/social links, navigable registration/bracket/result identities, in-app supermatch challenges and approved promoter affiliations. Signup collects starter profile preferences; My profile completes the public profile separately from private contact details. Promoter application approval creates an editable draft profile for its owner. See [checkpoint25](../docs/25-puller-profiles-and-tournament-acceptance.md) for actual validation and deployment state. Supermatch scheduling/scoring and follow emails remain deferred.
+
 For agent work, first follow [the reproducible skill setup](../docs/24-agent-reliability-and-skills.md). From the repository root with Node 24.22.1, run `node tooling/agent-skills/manage.mjs install` and `node tooling/agent-skills/manage.mjs verify`. The offline catalog is versioned; `.agents/skills/` is an ignored local installation. This setup does not start services or change application dependencies.
 
 Before changing Next.js code, read this installation's `node_modules/next/AGENTS.md` and relevant `node_modules/next/dist/docs/` guides (paths relative to `saas/`). Use newly installed docs after any approved framework update; generic React skills supplement them.

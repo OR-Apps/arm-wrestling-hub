@@ -1,0 +1,6 @@
+{
+  "checks": 7,
+  "passed": 7,
+  "remoteServices": false,
+  "scope": "Defaults, independent events, class/rule edits, assisted multi-arm roster operations, manual/automatic table safety and cancel/reset retention"
+}

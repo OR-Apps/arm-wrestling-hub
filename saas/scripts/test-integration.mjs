@@ -5,8 +5,10 @@ for (const [file, server] of [
   ["security.ts", false],
   ["tournaments.ts", true],
   ["legacy-import.ts", false],
+  ["legacy-workflows.ts", true],
   ["promoters.ts", true],
   ["roadmap.ts", true],
+  ["pullers.ts", true],
 ]) {
   const result = spawnSync(
     process.execPath,

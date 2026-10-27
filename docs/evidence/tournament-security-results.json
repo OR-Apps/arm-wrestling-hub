@@ -1,6 +1,6 @@
 {
-  "checks": 22,
-  "passed": 22,
+  "checks": 23,
+  "passed": 23,
   "failed": 0,
   "realPostgreSQL": true,
   "scope": "Local event permissions, registration, scoring concurrency, table reservations and support grants"

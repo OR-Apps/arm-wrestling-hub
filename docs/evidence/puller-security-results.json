@@ -1,0 +1,6 @@
+{
+  "checks": 18,
+  "passed": 18,
+  "scope": "Opt-in profiles, private projections/photos, revision/idempotency, challenge consent and promoter affiliation isolation",
+  "remoteServices": false
+}

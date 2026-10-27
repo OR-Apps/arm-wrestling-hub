@@ -91,3 +91,10 @@ Use events/outbox for optional integrations, stable athlete/event identifiers fo
 No need to choose every future feature now. The architectural boundaries support additions while the register keeps new commitments visible and prevents old functionality from being lost.
 
 N30, N32 and N33 are now released in v0.3.0 and verified locally/on Render; see23 for exact evidence. N31 remains Backlog and disabled at all delivery/opt-in boundaries.
+
+
+## Puller profiles and complete tournament acceptance, candidate0.4.0
+
+N06 gains opt-in user-configured public profiles, photographs, nickname/state/social links and explicit profile navigation from registration, brackets, tables and finalized results. Accountless identity claims remain deferred; walk-ins and samples stay separate. Athlete-to-promoter affiliations require both sides' consent and create no staff grants. Existing reviewed applications create an owner membership and a draft promoter profile. Supermatches include challenges and acceptance only, as the owner selected; scheduling/scoring remain future scope.
+
+L01–L20 remain implemented as described above. The expanded browser walkthrough completes both arms, a conditional reset final, finalized placements, event completion and anonymous results navigation. It found and fixed the public bracket draw-shape bug; real PostgreSQL regression23 now checks that projection. The original132 frozen Python scenarios still pass unchanged, with legacy fixed/wave import reconciliation retained. Automated acceptance is not an actual event-day/load/restore rehearsal or real customer-backup reconciliation. See25 for exact current evidence and remaining gates.

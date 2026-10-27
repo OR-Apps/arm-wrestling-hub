@@ -26,6 +26,14 @@ export function apiError(error: unknown) {
       { error: "This record changed. Refresh and review before trying again." },
       412,
     );
+  if (
+    code === "P0001" &&
+    [
+      "Profiles must be public and open to challenges.",
+      "Daily challenge limit reached.",
+    ].includes(message ?? "")
+  )
+    return json({ error: message }, 409);
   if (code === "23514") {
     const messages: Record<string, string> = {
       last_administrator: "Keep at least one active platform administrator.",

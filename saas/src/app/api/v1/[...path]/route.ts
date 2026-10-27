@@ -12,6 +12,7 @@ import { apiError } from "@/server/api-errors";
 import { endSupport } from "@/server/support";
 import { promoterPost, promoterGet } from "@/server/promoter-api";
 import { roadmapPost, roadmapGet } from "@/server/roadmap-api";
+import { pullerPost, pullerGet } from "@/server/puller-api";
 import { withActor } from "@/server/database";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
@@ -35,6 +36,8 @@ export async function POST(
   try {
     const path = (await context.params).path;
     let body = await requestBody(request);
+    if (["pullers", "challenges", "affiliations"].includes(path[0]))
+      return await pullerPost(path, request, body);
     if (path[0] === "roadmap") return await roadmapPost(path, request, body);
     if (path[0] === "promoters") return await promoterPost(path, request, body);
     if (isTournamentPath(path))
@@ -94,7 +97,15 @@ export async function POST(
         email: input.email,
         password: input.password,
         options: {
-          data: { display_name: input.displayName },
+          data: {
+            display_name: input.displayName,
+            puller_profile: {
+              nickname: input.nickname ?? "",
+              state: input.state ?? "",
+              country: input.country ?? "US",
+              visibility: input.visibility ?? "private",
+            },
+          },
           emailRedirectTo: `${origin}/auth/callback${destination === "/dashboard" ? "" : `?next=${encodeURIComponent(destination)}`}`,
         },
       });
@@ -240,6 +251,12 @@ export async function POST(
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {
+    if (
+      ["pullers", "challenges", "affiliations"].includes(
+        (await context.params).path[0],
+      )
+    )
+      return apiError(error);
     if ((await context.params).path[0] === "roadmap") return apiError(error);
     if (
       isTournamentPath((await context.params).path) ||
@@ -275,6 +292,13 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path.join("/");
+  if (["pullers", "challenges", "affiliations"].includes(path.split("/")[0])) {
+    try {
+      return await pullerGet(path.split("/"));
+    } catch (error) {
+      return apiError(error);
+    }
+  }
   if (path.split("/")[0] === "roadmap") {
     try {
       return await roadmapGet(path.split("/"));

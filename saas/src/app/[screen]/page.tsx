@@ -13,6 +13,10 @@ import { rows } from "@/server/database";
 import { authDestination } from "@/contracts/foundation";
 import { organizations as organizationTable } from "@/db/schema";
 import { orm } from "@/server/database";
+import { PullerEditor } from "@/components/puller-editor";
+import { PullerAffiliations } from "@/components/puller-affiliations";
+import { myPuller, myAffiliations } from "@/server/pullers";
+import { promoterDirectory } from "@/server/promoters";
 
 export const dynamic = "force-dynamic";
 const email: Field = {
@@ -174,7 +178,40 @@ export default async function Screen({
               endpoint={`/api/v1/auth/${signup ? "sign-up" : recovery ? "recover" : "sign-in"}`}
               fields={
                 signup
-                  ? [displayName, email, cell, newPassword, confirmation]
+                  ? [
+                      displayName,
+                      {
+                        name: "nickname",
+                        label: "Nickname / tag name",
+                        required: false,
+                        maxLength: 60,
+                      },
+                      {
+                        name: "state",
+                        label: "State / region",
+                        required: false,
+                        maxLength: 80,
+                        autoComplete: "address-level1",
+                      },
+                      {
+                        name: "country",
+                        label: "Country code",
+                        value: "US",
+                        maxLength: 2,
+                        autoComplete: "country",
+                      },
+                      {
+                        name: "visibility",
+                        label: "Puller profile visibility",
+                        value: "private",
+                        options: ["private", "public"],
+                        hint: "Public profiles show your name, nickname, state and public activity. Add your photograph and social links after confirming your email.",
+                      },
+                      email,
+                      cell,
+                      newPassword,
+                      confirmation,
+                    ]
                   : recovery
                     ? [email]
                     : [email, password]
@@ -233,6 +270,11 @@ export default async function Screen({
       </Shell>
     );
   if (screen === "profile") {
+    const [puller, affiliations, promoters] = await Promise.all([
+      myPuller(actor),
+      myAffiliations(actor),
+      promoterDirectory(actor),
+    ]);
     const contacts = await withIdentity(actor, null, (client) =>
       rows<{ cell_number: string }>(
         client,
@@ -242,21 +284,29 @@ export default async function Screen({
     );
     return (
       <Shell actor={actor} title="My profile" eyebrow="YOUR ACCOUNT">
-        <section className="card narrow">
-          <h2>Your details</h2>
-          <p className="muted">
-            Signed in as {actor.email}. Your cell number is private contact
-            information.
-          </p>
-          <ActionForm
-            endpoint="/api/v1/profile"
-            fields={[
-              { ...displayName, value: actor.display_name },
-              { ...cell, value: contacts[0]?.cell_number ?? "" },
-            ]}
-            label="Save profile"
+        <div className="stack">
+          <PullerEditor profile={puller} />
+          <PullerAffiliations
+            items={affiliations}
+            choices={promoters.filter((p) => p.listed && !p.is_sample)}
+            administrator={actor.is_platform_admin}
           />
-        </section>
+          <section className="card narrow">
+            <h2>Private account details</h2>
+            <p className="muted">
+              Signed in as {actor.email}. Your cell number is private contact
+              information.
+            </p>
+            <ActionForm
+              endpoint="/api/v1/profile"
+              fields={[
+                { ...displayName, value: actor.display_name },
+                { ...cell, value: contacts[0]?.cell_number ?? "" },
+              ]}
+              label="Save profile"
+            />
+          </section>
+        </div>
       </Shell>
     );
   }

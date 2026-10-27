@@ -47,9 +47,16 @@ async function check(name: string, fn: () => Promise<void>) {
     throw error;
   }
 }
+// Approved owners now receive a draft profile; preserve its stable address when exercising the first edit.
+const draftProfile = (
+  await db.query(
+    "select slug,revision from app.promoter_profiles where organization_id=$1",
+    [fixture.orgA],
+  )
+).rows[0];
 const profile = promoterProfileSchema.parse({
-  expectedRevision: 0,
-  slug: `local-promoter-${randomUUID().slice(0, 8)}`,
+  expectedRevision: draftProfile?.revision ?? 0,
+  slug: draftProfile?.slug ?? `local-promoter-${randomUUID().slice(0, 8)}`,
   contactName: "Public host",
   location: "Ozarks",
   description: "Local promoter profile acceptance data.",
