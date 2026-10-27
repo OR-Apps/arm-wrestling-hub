@@ -56,3 +56,11 @@ Read this file, `saas/README.md` and `docs/17-release-and-render.md` before cont
 ## Product decisions retained
 
 Dark appearance is default; first promoter is Ozark Mountain Arm Wrestling. Email/password login, private contact-only phone numbers, optional social providers shown first. MFA remains deferred. Full legacy parity, double-elimination brackets, event registration links, QR sharing and print flyers remain required later milestones.
+
+## Promoter terminology revision
+
+The user requested **Promoter / Promoters** for all customer-facing labels in place of Organizer / Organization / Organizations. Updated the working app's navigation, headings, application/admin forms, status messages and supporting copy, plus the design preview. Existing browser selectors use the revised labels. Internal database entities, request properties and routes retain their compatible organization identifiers; no migration is needed for this vocabulary change.
+
+The foundation from PR #1 is merged on `main`, with immutable tag `v0.1.0` and a draft release. The copy revision uses `fix/promoter-terminology` and must follow the PR/check workflow. Do not move the existing tag or publish a deployment automatically for this edit.
+
+Local verification for the vocabulary revision: formatting, lint, production build/type checking and all five existing browser acceptance flows passed. The local application was restarted with the new labels. No new tests or database migrations were added for this copy change.

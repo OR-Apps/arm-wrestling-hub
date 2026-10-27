@@ -171,7 +171,7 @@ export async function POST(
       );
       return json({
         message: input.approve
-          ? "Application approved and organization created."
+          ? "Application approved and promoter workspace created."
           : "Application declined.",
       });
     }
@@ -190,7 +190,7 @@ export async function POST(
           [actor.id, id, input.reason],
         );
       });
-      return json({ message: "Organization updated." });
+      return json({ message: "Promoter updated." });
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {

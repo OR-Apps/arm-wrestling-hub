@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Arm Wrestling Hub", template: "%s · Arm Wrestling Hub" },
   description:
-    "Accounts and organizer workspaces for the arm wrestling community.",
+    "Accounts and promoter workspaces for the arm wrestling community.",
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
