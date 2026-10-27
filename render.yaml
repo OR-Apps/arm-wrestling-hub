@@ -1,0 +1,27 @@
+# Reference blueprint. Existing services must also have Auto-Deploy turned off in Render Settings.
+services:
+  - type: web
+    name: arm-wrestling-hub
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: saas
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
+      - key: APP_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_PROVIDERS
+        value: ''

@@ -1,0 +1,39 @@
+# Publishing a versioned GitHub Release is the only automatic production deployment trigger.
+name: Release to Render
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: production-render
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.event.release.tag_name }}
+  deploy:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: saas
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: saas/.node-version
+      - name: Deploy and verify exact released commit
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          RENDER_SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+        run: node scripts/deploy-render.mjs

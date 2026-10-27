@@ -1,0 +1,53 @@
+# Git strategy, tagged releases and Render setup
+
+## Development and release model
+
+Use short feature/fix branches from `main`, test locally, push and open a pull request. Merge after checks pass. `main` is the reviewed integration branch, not an automatic production trigger. Publish a GitHub Release with a matching immutable SemVer tag when ready to update production: change → test → merge → publish `v0.1.0` → release checks → exact-commit Render deploy → health verification. Future patches use `v0.1.1` and later; version 1.0 is reserved for the applicable complete-product acceptance gate.
+
+The release workflow runs only for published, non-draft, non-prerelease GitHub Releases. It reruns Linux/Windows checks against that tag and deploys only after success. The deployment script rejects a tag that differs from `saas/package.json`, resolves the tag to its commit, verifies the commit belongs to `main`, passes that exact SHA to Render and checks the live version/SHA plus restricted-database/Auth readiness at `/api/ready`. Pushing an arbitrary tag without publishing a release does not deploy. Never move an existing release tag; make a new version instead. Rollback is an explicit deployment of a known compatible earlier release, with database compatibility checked first.
+
+Create a GitHub `production` environment. Store `RENDER_DEPLOY_HOOK` as its secret and `RENDER_SERVICE_URL` as its variable. The hook is a credential; enter it directly in GitHub settings, never in Markdown, source, issues, chat or logs. The workflow does not need a broad Render account API token. Restrict production environment deployment to version tags and add required reviewers if available on the organization plan. Protect `main` with PRs and the `foundation`/`windows` checks when GitHub supports the repository's protection settings.
+
+## Existing Render service
+
+Set **Settings → Build & Deploy → Auto-Deploy: Off** before merging application changes. A repository file cannot silently reconfigure an existing manually created Render service. This is essential to the user's requested release control. The blueprint also specifies `autoDeployTrigger: off` for newly created services.
+
+| Setting | Value |
+|---|---|
+| Service type / language | Web Service / Node |
+| Branch | `main` |
+| Root Directory | `saas` |
+| Build Command | `npm ci --no-audit --no-fund && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+| Node version | `24.22.1` |
+| Auto-Deploy | **Off** |
+
+The server binds `0.0.0.0` and Render's `PORT`. `render.yaml` is a reference blueprint with the free service plan; this work does not authorize a paid plan or create cloud infrastructure. A service can start its public landing/setup page before accounts are configured. Healthy/configured account operation additionally requires the hosted services below. No local keys, localhost database URLs or test administrator credentials belong in Render.
+
+## Hosted database and account configuration
+
+Use a separate hosted Supabase project for the Render test environment. Provisioning, ownership and any plan choice remain with the project owner; local services are not remotely reachable from Render. Configure Auth Site URL to the service's HTTPS origin and allow only its `/auth/callback` URL. Enable email confirmation and configure a real sender before testing signup/recovery. Google/Facebook/Microsoft remain disabled until their applications and callbacks are configured and tested.
+
+Run `npm run db:migrate` from a protected operator environment using that project's migration connection. The reviewed migration creates `app_runtime` without login credentials. Use a separately generated random password to enable that role's login, and use its restricted connection string in Render's `DATABASE_URL`. On a managed database/pooler, verify the exact role-aware connection format and TLS trust for that endpoint; do not disable TLS verification. Migration/owner credentials are not a substitute for the runtime connection.
+
+Set only these web-service variables in Render:
+
+- `APP_ORIGIN`: the exact public HTTPS origin.
+- `SUPABASE_URL`: the hosted project URL.
+- `SUPABASE_PUBLISHABLE_KEY`: the project's public/publishable key (still kept out of committed configuration).
+- `DATABASE_URL`: the restricted runtime-role connection.
+- `AUTH_PROVIDERS`: empty until configured; then comma-separated `google,facebook,azure` as applicable.
+- `NEXT_TELEMETRY_DISABLED=1`, `NODE_VERSION=24.22.1`.
+
+The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. Keep those only in an ignored operator environment. Run `admins:bootstrap` against the hosted project with two verified real admin email identities and `CONFIRM_HOSTED_BOOTSTRAP=yes`. The script refuses Ben's temporary `.invalid` address for hosted setup. It writes a new private hosted credential file and never sends those passwords to GitHub. Local and hosted users/databases are separate.
+
+## Actual status and limits
+
+The application is being validated locally. The GitHub Actions workflow and Render blueprint are code, not evidence that GitHub checks or hosted deployment have run. The existing Render Auto-Deploy setting and protected deploy secret/URL cannot be confirmed without access to that service. Do not claim tag-only production control is active until those settings are verified. No release is published automatically by the initial feature branch push.
+
+This foundation is for account/admin testing. Tenant/event staff assignment, invitations, deactivation/ownership transfer, full OpenAPI coverage, tournament operations, real provider smoke, shared-device session expiry, hosted load and restore drills remain recorded follow-up gates. Full Flask parity is still mandatory before a real tournament cutover.
+
+## References
+
+[Render deploy hooks](https://render.com/docs/deploy-hooks), [deploy settings](https://render.com/docs/deploys), [blueprint configuration](https://render.com/docs/blueprint-spec), [Supabase local development](https://supabase.com/docs/guides/local-development).

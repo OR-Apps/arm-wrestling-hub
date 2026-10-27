@@ -1,6 +1,6 @@
 # Arm wrestling SaaS discovery and design
 
-Phase 0 and Phase 1 deliverables, 26 October 2026. Both original source projects are preserved. No new SaaS application or cloud deployment has been implemented.
+Discovery/design deliverables and the first working foundation increment. Both original source projects are preserved. The application now lives in [`saas/`](../saas/README.md); current implementation and hosted deployment limits are recorded in 16 and 17. Earlier numbered documents retain their original audit/design context rather than serving as claims that every planned capability is implemented.
 
 | Document | Purpose |
 |---|---|
@@ -19,6 +19,8 @@ Phase 0 and Phase 1 deliverables, 26 October 2026. Both original source projects
 | [13 Feature coverage](13-feature-coverage.md) | Every legacy capability plus the original SaaS requirements and future expansion rules. |
 | [14 Bracket rules and references](14-bracket-rules-and-references.md) | Reviewed AERS/results references, the supplied IFA source/version and remaining rules acceptance work. |
 | [15 Registration sharing](15-registration-sharing.md) | Promoter/director registration links, phone sharing, downloadable QR codes and print flyers; [sharing preview](design-preview/index.html#share). |
+| [16 Implementation log](16-implementation-log.md) | Durable implementation checkpoint, actual verification and remaining work. |
+| [17 Releases and Render](17-release-and-render.md) | Branch/PR strategy, tagged production releases and safe hosted setup. |
 
 Start with 01, 02 and 08. Review architecture/migration decisions before Phase 2A implementation. Bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json). Reference full build/tests and current dependency advisories remain unverified for the reasons recorded in 10.
 

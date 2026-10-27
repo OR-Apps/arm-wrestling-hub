@@ -1,0 +1,12 @@
+# Dependency changes arrive as reviewable PRs and cannot directly trigger production deployment.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /saas
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

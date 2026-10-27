@@ -1,0 +1,72 @@
+'use client';
+import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+
+export type Field = { name: string; label: string; type?: string; value?: string; required?: boolean; hint?: string; minLength?: number; maxLength?: number; autoComplete?: string; options?: string[] };
+
+// Shared accessible forms keep pending, validation and server failures consistent across account/admin screens.
+export function ActionForm({ endpoint, fields, label, fixed = {}, refresh = false }: { endpoint: string; fields: Field[]; label: string; fixed?: Record<string,unknown>; refresh?: boolean }) {
+  const prefix = useId(); const [pending,setPending] = useState(false), [message,setMessage] = useState(''), [failed,setFailed] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setPending(true); setMessage(''); setFailed(false);
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    if (values.confirmPassword !== undefined && values.password !== values.confirmPassword) { setMessage('Passwords must match.'); setFailed(true); setPending(false); return; }
+    delete values.confirmPassword;
+    try {
+      const response = await fetch(endpoint,{ method: 'POST',headers: { 'Content-Type':'application/json' },body: JSON.stringify({ ...values,...fixed }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to complete this request.');
+      setMessage(result.message || 'Saved.');
+      if (result.redirect) window.location.assign(result.redirect);
+      else if (refresh) window.location.reload();
+    } catch (error) { setFailed(true); setMessage(error instanceof Error ? error.message : 'Connection failed. Please try again.'); }
+    finally { setPending(false); }
+  }
+  return <form onSubmit={submit} className="action-form">
+    {fields.map(field => <div className="field" key={field.name}>
+      <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
+      {field.type === 'textarea' ? <textarea id={`${prefix}-${field.name}`} name={field.name} defaultValue={field.value} required={field.required ?? true} minLength={field.minLength} maxLength={field.maxLength ?? 2000} rows={4}/> : field.options ? <select id={`${prefix}-${field.name}`} name={field.name} defaultValue={field.value}>{field.options.map(option => <option key={option} value={option}>{option}</option>)}</select> : <input id={`${prefix}-${field.name}`} name={field.name} type={field.type || 'text'} defaultValue={field.value} required={field.required ?? true} minLength={field.minLength} maxLength={field.maxLength ?? 254} autoComplete={field.autoComplete} aria-describedby={field.hint ? `${prefix}-${field.name}-hint` : undefined}/>}
+      {field.hint && <small id={`${prefix}-${field.name}-hint`}>{field.hint}</small>}
+    </div>)}
+    <button className="button primary" disabled={pending} type="submit">{pending ? 'Please wait…' : label}</button>
+    <p className={failed ? 'form-message error' : 'form-message'} role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
+  </form>;
+}
+
+// Token handling stays on the server; social redirects are obtained through the same origin-checked adapter.
+export function SocialButtons({ enabled }: { enabled: string[] }) {
+  const [error,setError] = useState('');
+  async function start(provider: string) {
+    setError('');
+    try {
+      const response = await fetch('/api/v1/auth/social',{ method:'POST',headers:{ 'Content-Type':'application/json' },body:JSON.stringify({ provider }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error);
+      window.location.assign(data.redirect);
+    } catch { setError('Unable to start social sign-in. Please try email sign-in.'); }
+  }
+  return <div className="social-options">{[
+    { code:'google',name:'Google',icon:'google.svg' },{ code:'facebook',name:'Facebook',icon:'facebook.svg' },{ code:'azure',name:'Microsoft',icon:'microsoft.svg' },
+  ].map(provider => <button key={provider.code} type="button" className="button social" disabled={!enabled.includes(provider.code)} onClick={() => start(provider.code)}><Image src={`/brands/${provider.icon}`} width={20} height={20} alt="" unoptimized/>Continue with {provider.name}{!enabled.includes(provider.code) && <small>Coming soon</small>}</button>)}{!enabled.length && <small>Social sign-in is coming soon. Continue with email below.</small>}{error && <p role="alert" className="error">{error}</p>}</div>;
+}
+
+// Explicit sign-out deletes the server session cookies and returns to the public sign-in page.
+export function SignOutButton() {
+  const [pending,setPending] = useState(false);
+  const router = useRouter();
+  return <button className="button quiet" disabled={pending} onClick={async () => {
+    setPending(true);
+    try { const response = await fetch('/api/v1/auth/sign-out',{ method:'POST',headers:{ 'Content-Type':'application/json' },body:'{}' }); if (!response.ok) throw new Error(); router.push('/sign-in'); router.refresh(); }
+    catch { setPending(false); window.alert('Unable to sign out. Please try again.'); }
+  }}>{pending ? 'Signing out…' : 'Sign out'}</button>;
+}
+
+// Appearance is the only browser-persisted preference; it contains no account or session data.
+export function ThemeToggle() {
+  return <button className="button icon-button" aria-label="Toggle light or dark appearance" onClick={() => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    try { localStorage.setItem('hub-appearance',light ? 'light' : 'dark'); } catch { /* Appearance works without browser storage. */ }
+  }}>◐</button>;
+}

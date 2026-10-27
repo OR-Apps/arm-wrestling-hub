@@ -1,0 +1,50 @@
+# Runnable foundation implementation log
+
+## Authorized scope
+
+The user approved implementation, local execution and pushing to GitHub on 26 October 2026. Render is the application host. Production must deploy published version releases rather than every branch push. Two platform administrators are required. Generated source includes explanatory comments; JSON files remain valid JSON and are explained in adjacent documentation.
+
+## Current checkpoint
+
+- Branch: `feat/runnable-foundation`; original source trees stay untouched and ignored.
+- Implementing Phase 2A: Next.js/TypeScript, Supabase Auth, PostgreSQL/Drizzle, tenant authorization and admin onboarding.
+- Local Node 21 is unsupported for this project. A verified portable Node 24 toolchain will live in ignored `.tools/`.
+- Docker Desktop is installed and is being started for the local Supabase stack.
+- Admin identities have been requested. Passwords, local keys, database credentials and deploy credentials must never enter tracked files.
+- Production tagging starts with a foundation version, not a claim of completed tournament parity.
+
+## Implemented checkpoint
+
+- Next.js 16.4.3/React 19.3.1, strict TypeScript, Tailwind, PostgreSQL driver and Drizzle projections created in `saas/`.
+- Portable Node 24.22.1 checksum verified; Docker Linux engine is running.
+- Local Supabase Auth, PostgreSQL and mail inbox running; migration applied; separate `app_runtime` login has no ownership/BYPASSRLS.
+- Two requested local platform administrators created. Identity/password material is only in ignored `.local/`. Ben uses a reserved `.invalid` address locally until a real email is supplied; hosted bootstrap refuses reserved addresses.
+- Local demo organizations created, including Ozark Mountain Arm Wrestling.
+- Signup, confirmation, login/logout, recovery, profile, promoter applications, admin approval, organization suspension/restoration and audit UI implemented.
+- Social choices are visible first but disabled until providers are actually configured. No MFA.
+- Nineteen real PostgreSQL security checks pass. Production compilation passed; remaining type/build/browser checks are underway.
+- Render blueprint and published-release deployment helper are written; existing Render service configuration and protected deploy-hook secret still require setup.
+
+## Verified local result
+
+- Lint: passed without warnings; strict TypeScript and production build: passed.
+- Unit contracts: 4/4 passed.
+- Real PostgreSQL runtime-role checks: 19/19 passed; safe summary in `evidence/foundation-security-results.json`.
+- Chromium acceptance: 5/5 passed, including public startup/readiness, admin login/HttpOnly cookies/CSRF, athlete privilege denial, signup confirmation/private profile/promoter approval/password recovery, and 430px mobile layout.
+- Passwords are generated randomly; two requested local admins are provisioned. Credentials are deliberately absent from Git and this log.
+- Candidate-file credential scan: passed; ignored runtime/key/admin files are excluded.
+- Database/Auth readiness is separate from liveness and is required by release verification.
+- Local browser screenshots are ignored under `.local/`, not public repository evidence containing private account details.
+- GitHub workflow permission was explicitly authorized through device sign-in. GitHub organization plan reports Free; protection/environment capabilities must be tested and any limitation reported rather than presumed enabled.
+
+## Next actions
+
+Push this branch, open a PR and inspect Linux/Windows CI. Keep the local production server running for the owner. Do not merge into the Render-linked branch until Auto-Deploy Off is confirmed. Record the PR/check outcome here. Hosted logins require separate Supabase configuration, a real email for the second admin, and protected Render deployment configuration. Publishing a production release remains a deliberate owner-controlled action after those prerequisites.
+
+## Resume instructions
+
+Read this file, `saas/README.md` and `docs/17-release-and-render.md` before continuing implementation. Inspect Git status before editing. Test with the project-pinned runtime. Update this log with completed work, exact checks, limitations and the next milestone. Never copy ignored credentials into this document.
+
+## Product decisions retained
+
+Dark appearance is default; first promoter is Ozark Mountain Arm Wrestling. Email/password login, private contact-only phone numbers, optional social providers shown first. MFA remains deferred. Full legacy parity, double-elimination brackets, event registration links, QR sharing and print flyers remain required later milestones.
