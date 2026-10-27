@@ -23,6 +23,11 @@ const config: NextConfig = {
           },
         ],
       },
+      // Unsubscribe capabilities must not travel in referrers when the reader leaves the confirmation page.
+      {
+        source: "/email-preferences/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
     ];
   },
 };

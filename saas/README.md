@@ -2,6 +2,8 @@
 
 Released version **0.2.0** adds real tournaments, self/assisted registration, shareable registration links, downloadable QR codes/print flyers, fixed double-elimination brackets, corrections, tables/live displays, user administration and action-enabled support sessions. Accounts, private profiles and promoter approval/suspension remain functional. See [the implementation checkpoint](../docs/20-tournament-implementation.md) for verified coverage and actual deployment state.
 
+The working **0.3.0 candidate** adds a redesigned public Promoters directory, public profiles/social links, saved follows, owner announcements and locally captured notification emails. The owner selected local email testing first; online production remains v0.2.0. Read [checkpoint22](../docs/22-promoter-directory.md) before continuing or releasing this candidate.
+
 ## Windows local setup
 
 Use Node **24.22.1**, npm 11 and Docker Desktop with Linux containers running. A verified portable Node is available in the original workspace under ignored `.tools/node-v24.22.1-win-x64/`; a fresh clone needs its own Node installation. Do not use the machine's old Node 21.
@@ -69,6 +71,8 @@ Open **Tournaments → Create tournament**. Administrators select any promoter; 
 **Users & roles** is administrator-only. It supports account activation, platform access, promoter memberships and support sessions. Support requires a recent sign-in and reason, lasts at most 15 minutes, uses the selected user's current permissions, shows a persistent exit banner and records both identities. Support cannot change passwords, account security or platform roles, target another administrator, or nest sessions. Deactivation revokes older application sessions even after restoration; sign in again to resume.
 
 Historical SQLite import is an operator tool with dry-run by default. Read [the API/operator guide](../docs/21-tournament-api-and-import.md) before applying a consistent backup. Original source files and databases are never edited.
+
+Run `npm run db:seed:promoters` for the owner's curated local sample directory and `npm run notifications:local -- --watch` for the local email pump. Captured mail appears in the existing inbox at port54324. Both commands reject hosted endpoints. Standard `package.json` scripts and `data/sample-promoters.json` are comment-free JSON; their behavior/provenance is explained here and in `data/README.md`. No new package dependency is needed: local delivery uses Mailpit's existing HTTP API. The outbox, current opt-in checks, retry bounds and hosted-provider gate are documented in checkpoint22.
 
 ## Hosting and releases
 

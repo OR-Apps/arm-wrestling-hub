@@ -25,6 +25,7 @@ Discovery/design deliverables and the first working foundation increment. Both o
 | [19 Online testing](19-online-testing.md) | Existing online foundation walkthrough and provider limits. |
 | [20 Tournament implementation](20-tournament-implementation.md) | Candidate tournament, registration, access/support and legacy compatibility evidence. |
 | [21 Implemented API and import](21-tournament-api-and-import.md) | Actual event/access endpoints, command boundaries and historical SQLite import. |
+| [22 Promoter directory](22-promoter-directory.md) | Candidate public profile design, social links, private follows and locally captured email notifications. |
 
 Start with 01, 02 and 08. Review architecture/migration decisions before Phase 2A implementation. Bracket invariants passed 132/132 temporary-copy simulations; source hashes and bounded checks are under [evidence](evidence/audit-results.json). Reference full build/tests and current dependency advisories remain unverified for the reasons recorded in 10.
 

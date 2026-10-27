@@ -41,6 +41,7 @@ export function Shell({
         { href: "/", label: "Welcome", icon: Trophy },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
         { href: "/sign-in", label: "Sign in", icon: UserRound },
+        { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/sign-up", label: "Create account", icon: UsersRound },
       ];
   return (
