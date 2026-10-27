@@ -8,7 +8,7 @@ The release workflow runs only for published, non-draft, non-prerelease GitHub R
 
 Create a GitHub `production` environment. Store `RENDER_DEPLOY_HOOK` as its secret and `RENDER_SERVICE_URL` as its variable. The hook is a credential; enter it directly in GitHub settings, never in Markdown, source, issues, chat or logs. The workflow does not need a broad Render account API token. Restrict production environment deployment to version tags and add required reviewers if available on the organization plan. Protect `main` with PRs and the `foundation`/`windows` checks when GitHub supports the repository's protection settings.
 
-Actual repository configuration: the `production` environment exists and accepts `v*` tags. GitHub rejected private-branch protection with HTTP 403 on the current Free plan. PR review/check discipline is used, but server-enforced main protection is not active. The owner confirmed Render Auto-Deploy is Off and selected local development first; the hosted Supabase project and production secret/URL are not configured yet.
+Actual repository configuration: the `production` environment exists and accepts `v*` tags. GitHub rejected private-branch protection with HTTP 403 on the current Free plan. PR review/check discipline is used, but server-enforced main protection is not active. Render Auto-Deploy is verified Off. Hosted Supabase and the public production URL are configured; see [the current connection checkpoint](18-hosted-connection-checkpoint.md) for deployment-secret and live verification status.
 
 ## Existing Render service
 
@@ -46,7 +46,7 @@ The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. 
 
 ## Actual status and limits
 
-The application is being validated locally. The GitHub Actions workflow and Render blueprint are code, not evidence that GitHub checks or hosted deployment have run. The existing Render Auto-Deploy setting and protected deploy secret/URL cannot be confirmed without access to that service. Do not claim tag-only production control is active until those settings are verified. No release is published automatically by the initial feature branch push.
+The existing Render service settings and private runtime connection are configured. Local checks and initial PR checks passed; final candidate/live verification is recorded in the connection checkpoint. A blueprint or workflow file alone does not prove deployment. Production requires the protected deploy hook and a published versioned release; ordinary branch pushes do not deploy. No release is published automatically by a feature branch push.
 
 This foundation is for account/admin testing. Tenant/event staff assignment, invitations, deactivation/ownership transfer, full OpenAPI coverage, tournament operations, real provider smoke, shared-device session expiry, hosted load and restore drills remain recorded follow-up gates. Full Flask parity is still mandatory before a real tournament cutover.
 

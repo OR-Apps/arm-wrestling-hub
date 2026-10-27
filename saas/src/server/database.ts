@@ -2,13 +2,14 @@ import "server-only";
 import pg, { type PoolClient, type QueryResultRow } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { configuration } from "./config";
+import { postgresOptions } from "./postgres-options";
 
 // A small pool fits initial Render instances; identity is always transaction-local.
 const globalDatabase = globalThis as unknown as { hubPool?: pg.Pool };
 export function pool() {
   if (!globalDatabase.hubPool)
     globalDatabase.hubPool = new pg.Pool({
-      connectionString: configuration().DATABASE_URL,
+      ...postgresOptions(configuration().DATABASE_URL),
       max: 5,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30000,

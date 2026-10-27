@@ -1,6 +1,6 @@
 # Working foundation
 
-This is the first runnable application, version 0.1.0. Accounts, private profiles, organizer applications, platform review, organization suspension/restoration and audit history are functional. Event registration, brackets, scoring, sharing links/QR and event-day tools remain later milestones; the old design preview demonstrates their intended appearance.
+This is the runnable account foundation, version 0.1.1. Accounts, private profiles, promoter applications, platform review, promoter suspension/restoration and audit history are functional. Event registration, brackets, scoring, sharing links/QR and event-day tools remain later milestones; the old design preview demonstrates their intended appearance.
 
 ## Windows local setup
 
@@ -62,3 +62,5 @@ The integration suite writes a safe summary under `docs/evidence/`. Passing loca
 ## Hosting and releases
 
 Read [release and Render setup](../docs/17-release-and-render.md). Production deployment is separate from development pushes. Social providers require actual Supabase provider setup; disabled provider buttons remain labeled coming soon. MFA is deferred.
+
+Hosted setup status is recorded in [the connection checkpoint](../docs/18-hosted-connection-checkpoint.md). The server uses the public certificate in `certs/` to verify Supabase database TLS; ship this directory with the application. Certificate and hostname verification stay enabled even if conflicting SSL options appear in the connection URI. Local loopback connections preserve the isolated development configuration.

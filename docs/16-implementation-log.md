@@ -64,3 +64,9 @@ The user requested **Promoter / Promoters** for all customer-facing labels in pl
 The foundation from PR #1 is merged on `main`, with immutable tag `v0.1.0` and a draft release. The copy revision uses `fix/promoter-terminology` and must follow the PR/check workflow. Do not move the existing tag or publish a deployment automatically for this edit.
 
 Local verification for the vocabulary revision: formatting, lint, production build/type checking and all five existing browser acceptance flows passed. The local application was restarted with the new labels. No new tests or database migrations were added for this copy change.
+
+## Hosted connection candidate v0.1.1
+
+Promoter terminology merged in PR #9. Hosted work is on `feat/hosted-supabase-render`, PR #10. The owner authorized the existing Supabase/Render connection for online testing and completed both CLI sign-ins. Hosted migrations, restricted runtime login/TLS, Auth HTTPS callbacks, Render build/start/runtime settings, the first real administrator and Ozark Mountain Arm Wrestling are configured. Full current state and remaining deployment-hook/live checks are in [checkpoint 18](18-hosted-connection-checkpoint.md); credentials remain ignored locally or in provider secret settings.
+
+Added public Supabase CA trust with explicit certificate/hostname verification and driver-parsing regression tests. Current local checks: 8 unit contracts, 19 real PostgreSQL security cases, lint, formatting, production build/type checking and 5 browser flows passed. An initially stale generated build cache caused compiler subprocess failure; a clean generated cache resolved it. Local services and fixture users remain separate from hosted data. The second hosted administrator awaits Ben's real email; social providers, external email sender validation and tournament operations remain follow-up work.
