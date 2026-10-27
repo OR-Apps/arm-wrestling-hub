@@ -369,6 +369,10 @@ test("create, share, register and operate an event across both arms", async ({
     ).toBeVisible();
     await expect(results.locator(".event-puller-summary")).toContainText(title);
     await results.goto(`/t/${id}/results`);
+    // The entrant registered for Right only; public division order is not a promise of the initially selected arm.
+    await results
+      .getByLabel("Class and arm", { exact: true })
+      .selectOption(right);
     await results
       .getByRole("link", { name: "Browser self entry", exact: true })
       .first()
