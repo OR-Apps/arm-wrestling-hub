@@ -19,6 +19,10 @@ Administrator access management is now tracked explicitly:
 | N29 | Action-enabled impersonation | Recent sign-in, required reason, 15-minute session-bound grant, banner/exit, both actors audited, no nested/admin targets or account-security/platform-role edits. |
 | N30 | Public promoter directory and social profiles | Candidate0.3.0: public logo cards/search/location filters, profile/editor pages, validated Facebook/Instagram/YouTube/website links, sample labels and preserved private account contacts. See22. |
 | N31 | Follow promoters for new tournaments/events/info | Candidate0.3.0: verified-user opt-in/out, atomic outbox, first-publication dedup, current eligibility checks, confirmation-only unsubscribe and actual local inbox tests. Owner chose local email first; hosted sender/worker configuration is a separate release gate. |
+| N32 | Public website roadmap and administrator tracking | Candidate0.3.0: collapsible milestones, status/search filters, honest active progress, live/local badges and versioned/audited administrator edits. |
+| N33 | Event and puller reference samples | Candidate0.3.0: explicitly labeled read-only catalogs and operator import; no invented accounts/results/relationships; raw source folders excluded from Git. Owner authorized local and Render samples. |
+
+Latest decision supersedes N31's activation plan: **follow emails are Backlog**. The tested code/history is preserved, but default UI/API/queue/worker guards are off and pending deliveries are cancelled. Sender setup no longer blocks releasing unrelated site features. See23.
 
 ## Legacy coverage
 

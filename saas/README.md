@@ -2,7 +2,7 @@
 
 Released version **0.2.0** adds real tournaments, self/assisted registration, shareable registration links, downloadable QR codes/print flyers, fixed double-elimination brackets, corrections, tables/live displays, user administration and action-enabled support sessions. Accounts, private profiles and promoter approval/suspension remain functional. See [the implementation checkpoint](../docs/20-tournament-implementation.md) for verified coverage and actual deployment state.
 
-The working **0.3.0 candidate** adds a redesigned public Promoters directory, public profiles/social links, saved follows, owner announcements and locally captured notification emails. The owner selected local email testing first; online production remains v0.2.0. Read [checkpoint22](../docs/22-promoter-directory.md) before continuing or releasing this candidate.
+The working **0.3.0 candidate** adds public promoter profiles/social links, a public Roadmap with administrator tracking tools, and clearly labeled event/puller sample catalogs. **Follow emails are in Backlog**: opt-in/queue/delivery gates default off and the worker stays stopped. Read [checkpoint23](../docs/23-roadmap-and-samples.md) for actual validation/release state and the owner's authorization to show labeled samples locally and on Render.
 
 ## Windows local setup
 
@@ -72,7 +72,9 @@ Open **Tournaments → Create tournament**. Administrators select any promoter; 
 
 Historical SQLite import is an operator tool with dry-run by default. Read [the API/operator guide](../docs/21-tournament-api-and-import.md) before applying a consistent backup. Original source files and databases are never edited.
 
-Run `npm run db:seed:promoters` for the owner's curated local sample directory and `npm run notifications:local -- --watch` for the local email pump. Captured mail appears in the existing inbox at port54324. Both commands reject hosted endpoints. Standard `package.json` scripts and `data/sample-promoters.json` are comment-free JSON; their behavior/provenance is explained here and in `data/README.md`. No new package dependency is needed: local delivery uses Mailpit's existing HTTP API. The outbox, current opt-in checks, retry bounds and hosted-provider gate are documented in checkpoint22.
+Run `npm run db:seed:promoters` for the curated local promoter directory, `npm run db:seed:roadmap` for initial tracking items (preserving edits), and `npm run db:import:samples` for the ignored event/puller JSON. Sample import defaults to `../additional_AW_data/events_2026.json` and `pullers_from_events.json`; `--events`/`--pullers` select other files. Remote import additionally requires `CONFIRM_HOSTED_SAMPLE_IMPORT=yes`; only use it with the owner's explicit sample-publication authorization. Standard JSON scripts contain no comments; this guide and `data/README.md` explain their behavior. The importer creates reference summaries only, with no accounts/rosters/results/ratings. Both raw source folders and screenshots stay ignored.
+
+Do not run a follow-email worker while the feature is backlogged. `notifications:local` exits paused when its database gate is off. Default integration/browser suites validate that disabled state; previous positive delivery tests are preserved under `tests/backlog/` for future explicit testing. Auth confirmation/recovery emails are separate and remain available.
 
 ## Hosting and releases
 

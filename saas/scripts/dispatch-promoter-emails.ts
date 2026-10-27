@@ -9,6 +9,10 @@ try {
   const watch = process.argv.includes("--watch");
   do {
     const totals = await dispatchLocalPromoterEmails();
+    if (totals.paused) {
+      console.log("Follow emails are in the backlog; no deliveries processed.");
+      break;
+    }
     if (!watch || Object.values(totals).some(Boolean))
       console.log(JSON.stringify({ localMailbox: true, ...totals }));
     if (watch) await new Promise((resolve) => setTimeout(resolve, 5000));

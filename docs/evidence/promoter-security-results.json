@@ -1,9 +1,8 @@
 {
-  "checks": 14,
-  "passed": 14,
+  "checks": 8,
+  "passed": 8,
   "realPostgreSQL": true,
-  "realLocalMailbox": true,
-  "sampleProfiles": 28,
-  "externalEmailsSent": 0,
-  "scope": "Local profile authority/privacy, opt-in/out, transactional publication, deduplication, concurrent delivery and retries"
+  "followEmails": "backlog-disabled",
+  "followEmailsSent": 0,
+  "scope": "Profiles/privacy/authority and default-off email service/SQL/worker guards"
 }

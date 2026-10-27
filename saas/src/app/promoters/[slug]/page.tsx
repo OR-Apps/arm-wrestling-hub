@@ -11,6 +11,7 @@ import { PromoterPublisher } from "@/components/promoter-editor";
 import { currentIdentity } from "@/server/identity";
 import { promoterDetail } from "@/server/promoters";
 import { HttpError } from "@/server/http-errors";
+import { followEmailsEnabled } from "@/server/product-features";
 export const dynamic = "force-dynamic";
 // Public event cards use the same visibility rules as tournament discovery; owner-only controls are separate.
 export default async function Promoter({
@@ -52,9 +53,13 @@ export default async function Promoter({
             <SocialLinks profile={p} />
           </div>
           <div className="profile-follow">
-            <FollowButton profile={p} signedIn={!!actor} />
+            <FollowButton
+              profile={p}
+              signedIn={!!actor}
+              enabled={await followEmailsEnabled()}
+            />
             <small>
-              <Bell size={13} /> Tournaments, events & updates
+              <Bell size={13} /> Email follows are in the backlog
             </small>
           </div>
         </section>
@@ -64,7 +69,7 @@ export default async function Promoter({
               <h2>About the promoter</h2>
               <p className="profile-body">
                 {p.description ||
-                  "Connect with this promoter and follow their next tournament announcement."}
+                  "Connect with this promoter and explore their tournament announcements."}
               </p>
             </section>
             <section className="card">
@@ -95,8 +100,7 @@ export default async function Promoter({
                 ))
               ) : (
                 <p className="muted">
-                  The next tournament starts with an announcement. Follow to
-                  hear when it’s published.
+                  New public tournaments will appear here when published.
                 </p>
               )}
             </section>
@@ -132,11 +136,10 @@ export default async function Promoter({
           </div>
           <aside className="stack">
             <section className="card">
-              <h3>Stay close to the action.</h3>
+              <h3>Connect with the community.</h3>
               <p className="muted">
-                Following sends new tournament, event and announcement updates
-                to the email on your account. You can stop updates here or from
-                any email.
+                Browse social links, events and announcements. Email follows are
+                planned for a later release.
               </p>
             </section>
             {p.can_manage && actor && (
@@ -161,7 +164,7 @@ export default async function Promoter({
                 <section className="card">
                   <h3>Share an update</h3>
                   <p className="muted">
-                    Publish an event or announcement for your followers.
+                    Publish an event or announcement on your public profile.
                   </p>
                   <PromoterPublisher
                     id={p.organization_id}

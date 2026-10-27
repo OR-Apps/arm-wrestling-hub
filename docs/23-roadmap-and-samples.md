@@ -1,0 +1,22 @@
+# Website roadmap, samples and deferred follow emails
+
+Requested27October2026. Branch `feat/site-roadmap-sample-catalog`; working candidate0.3.0; existing online releasev0.2.0. Follow emails are explicitly **Backlog**. This supersedes checkpoint22's email activation/release gate: sender setup is no longer a prerequisite for releasing the rest of the site.
+
+## Decisions and scope
+
+- `/roadmap` is public, with collapsible milestones, status filters, active-plan progress and distinct live/local delivery badges inspired by the owner's four screenshots. Administrators can add milestones/items, edit status/priority/availability and keep internal items private. Writes require reasons, current SQL authority, revisions, idempotency and audit attribution; ordinary and impersonated users cannot manage roadmap data.
+- Roadmap seed covers current app capabilities and retained future requirements; it never overwrites administrator edits. Backlog/future work is excluded from active-plan progress. Complete local work is labeled Local preview instead of claiming a hosted release. No screenshot product names, trading features or invented delivery dates become arm-wrestling requirements.
+- Follow-email controls point to the backlog. A default-off private database feature flag guards new follows, notification triggers and the delivery worker. Existing opt-ins/history are retained; pending deliveries are cancelled. The hidden local worker is stopped. Ordinary promoter announcements remain available without an email promise. Old mail tests are retained separately for future explicit testing, outside default CI.
+- Both `other_data/` and `additional_AW_data/` are ignored and must have zero tracked source files. Reference screenshots and new raw event/puller JSON/CSV are never copied into Git. The sample importer reads their local paths; CI uses generated synthetic inputs.
+- Supplied event data has293 rows, including one identical duplicate, giving292 distinct events. Supplied puller data has113 distinct reference IDs. Local import stores read-only summaries in separate sample tables, creates no Auth users/rosters/ratings and invents no event/puller associations or promoter affiliation. Only dates/counts/names supplied in the source are displayed. Conflicting duplicate IDs abort import; names alone never merge people.
+- Samples appear in `/events` (also linked from Tournaments) and `/pullers`, with search/pagination and explicit sample labels. Date-only source values retain calendar dates instead of inventing a time zone.
+
+## State and continuation
+
+Additive migration `20261027191606_site_roadmap_samples_and_email_backlog.sql` is applied locally only; never edit its applied contents. Roadmap seed and local owner-data import succeeded:292 events,113 pullers,0 accounts/rosters created. Local verification passed:155 unit cases;19 foundation,22 tournament,8 promoter/backlog and11 roadmap/sample real PostgreSQL cases; historical-import reconciliation checks;11 browser flows; production build/type/lint/format. Visual review covers desktop and mobile. The security advisor reports no issues. Credential scanning includes candidate files and generated browser bundles;196 original source hashes and25 supplied logo copies match. Both raw source folders have zero tracked files. Do not claim a hosted migration or new release yet.
+
+Owner explicitly selected **Local and Render, clearly labeled as samples**. Publication of the event/puller reference records is authorized, while both raw source folders remain excluded from Git. The importer requires `CONFIRM_HOSTED_SAMPLE_IMPORT=yes` for a remote destination. This authorization creates no Auth identities, real results or implied event affiliations.
+
+Commands: `npm run db:seed:roadmap` adds missing initial items without overwriting edits; `npm run db:import:samples` reads ignored event/puller JSON and performs an atomic, idempotent import with before/after hashes. Web runtime gets read-only sample access; import/migration connections stay operator-only. Data import logs only counts/hashes, never account secrets or source records. Roadmap edits track work and cannot activate the email feature flag.
+
+Next: complete meaningful authorization/concurrency/backlog/import tests, browser/visual/mobile review, credential/source/ignore checks, feature PR/CI, then a deliberate tagged site release with follow emails still disabled. Update exact validation/release outcomes here.

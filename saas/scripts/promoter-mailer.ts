@@ -41,6 +41,11 @@ export async function dispatchLocalPromoterEmails(
   await db.connect();
   const totals = { sent: 0, cancelled: 0, retried: 0, failed: 0 };
   try {
+    if (
+      !(await db.query("select private.follow_emails_enabled() enabled"))
+        .rows[0].enabled
+    )
+      return { ...totals, paused: true };
     for (let i = 0; i < Math.min(100, maximum); i++) {
       await db.query("begin");
       try {
@@ -147,5 +152,5 @@ export async function dispatchLocalPromoterEmails(
   } finally {
     await db.end();
   }
-  return totals;
+  return { ...totals, paused: false };
 }

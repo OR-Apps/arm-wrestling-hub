@@ -126,6 +126,15 @@ export async function followPromoter(
     actor,
     readReason(actor, following ? "follow promoter" : "unfollow promoter"),
     async (client) => {
+      if (
+        following &&
+        !(await client.query("select private.follow_emails_enabled() enabled"))
+          .rows[0].enabled
+      )
+        throw new HttpError(
+          409,
+          "Follow emails are in the backlog. See the Roadmap for updates.",
+        );
       await client.query("select private.follow_promoter($1,$2)", [
         id,
         following,
@@ -172,8 +181,11 @@ export async function publishPromoterUpdate(
         );
         return {
           id: result.rows[0].id,
-          message:
-            "Update published. Followers' email notifications are queued.",
+          message: (
+            await client.query("select private.follow_emails_enabled() enabled")
+          ).rows[0].enabled
+            ? "Update published. Followers' email notifications are queued."
+            : "Update published on the promoter profile.",
         };
       }),
   );

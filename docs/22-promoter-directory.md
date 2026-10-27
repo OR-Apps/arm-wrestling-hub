@@ -1,5 +1,7 @@
 # Promoter directory and follow notifications checkpoint
 
+**Latest direction:** Follow emails moved to Backlog after this increment. The worker is stopped and delivery/opt-in guards default off. [Checkpoint23](23-roadmap-and-samples.md) supersedes the activation/release instructions below; the non-email site update can release independently. The rest of this document records the earlier implementation/test history.
+
 Requested 27 October 2026. Branch `feat/promoter-directory-following`; candidate 0.3.0. Existing online version remains v0.2.0. Owner explicitly selected **build and test local email first**; no hosted sender, subscription service, cloud worker or external mail campaign is authorized/configured by this increment.
 
 Source and review history: [pull request15](https://github.com/OR-Apps/arm-wrestling-hub/pull/15); cross-platform validation is tracked in its Checks tab. Production release control remains unchanged; there is no v0.3.0 tag or hosted migration in this pass.
