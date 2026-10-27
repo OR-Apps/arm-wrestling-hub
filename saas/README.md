@@ -26,7 +26,7 @@ npm run build
 npm start
 ```
 
-Open <http://127.0.0.1:3000>. The two random administrator passwords are written only to ignored `../.local/admin-logins-local.md`. Bootstrap never replaces an existing password or promotes an existing ordinary account based on an email match. The local setup requested by the owner includes one temporary reserved address for the second admin; it must be replaced with that person's real email before hosted bootstrap. A Facebook profile URL is not proof of account ownership.
+Open <http://127.0.0.1:3000>. The two random administrator passwords are written only to ignored `../.local/admin-logins-local.md`. Bootstrap never replaces an existing password or promotes an existing ordinary account based on an email match. Both requested administrators now use owner-supplied real emails locally and on the hosted project. Ben's initial local placeholder was replaced with explicit approval while preserving his local password and grants. Hosted credentials are separate in ignored `../.local/admin-logins-hosted.md`. A social profile URL is not proof of account ownership.
 
 Local confirmation/recovery messages are available at <http://127.0.0.1:54324>. No real emails are sent by this local mail service. Standard users must confirm email. Admin bootstrap explicitly provisions confirmed operator-owned accounts.
 

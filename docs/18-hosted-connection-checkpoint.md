@@ -27,7 +27,7 @@ The owner completed phone-compatible sign-in approvals while away from the compu
 
 Supabase's security advisor initially flagged mutable lookup paths in `private.actor_id` and `private.elevated`. Added and applied the CLI-generated additive migration `20261027051726_pin_private_function_search_paths.sql` locally and remotely; subsequent hosted security advisories are empty. Anonymous and browser roles are confirmed unable to access the private app schema or signup-bootstrap function. The app runtime's intended function grant is present. This is an advisor result, not a full hosted penetration test.
 
-Ben's real email is still missing; do not invent a verified hosted identity from his Facebook profile or reuse the local reserved address. Keep the existing local `.env.local` and test services separate.
+The owner supplied Ben's real email on 27 October 2026. Both hosted administrators are provisioned; do not infer identities from social profiles. Keep the existing local `.env.local` and test services separate.
 
 Use immutable `v0.1.1` for the current Promoter wording and hosted setup; never move existing version tags. Verify Render reaches `live`, exact commit/version readiness succeeds and hosted sign-in works before claiming online testing is available.
 
@@ -43,7 +43,7 @@ Applied the prepared runtime-role credential file through authenticated CLI, wit
 
 Saved only required web runtime settings on Render; `AUTH_PROVIDERS` is absent and defaults to empty, keeping social providers disabled. Supabase secret/migration credentials are excluded. Auth Site URL and its only callback allowlist entry now use the Render HTTPS origin; email confirmation remains enabled.
 
-Created the authorized Orrin hosted administrator with a generated password, verified password sign-in, and confirmed one active administrator in the database. Created Ozark Mountain Arm Wrestling and its owner membership. Password/journal are only in ignored `.local/admin-logins-hosted.md` and `.local/hosted-admin-bootstrap.json`. Bootstrap persists its private journal before account creation and refuses elevation of an unrelated existing email identity. Ben remains pending a real email. No local fixture identities were copied to the hosted project.
+Created the authorized Orrin hosted administrator, then Ben after the owner supplied his real email. Both have generated passwords and active full platform administrator grants; a database query confirms exactly two active confirmed platform administrators. Created Ozark Mountain Arm Wrestling and its owner membership. Passwords/journals are only in ignored `.local/admin-logins-hosted.md`, `.local/hosted-admin-bootstrap.json` and `.local/hosted-admin-ben.json`. Bootstrap persists its private journal before account creation and refuses elevation of an unrelated existing email identity. No local fixture identities were copied to the hosted project.
 
 GitHub production variable `RENDER_SERVICE_URL` is set. The owner saved `RENDER_DEPLOY_HOOK` as a **repository secret**, verified by name only. The existing production job can read repository secrets; no duplicate environment secret is required. Render CLI/public API/MCP do not expose hook retrieval. The hook value stays outside source/chat. Do not replace this narrow secret with a broad account API token.
 
@@ -59,4 +59,6 @@ Render deployment `dep-dbgamc0m7kps73btb6s0` reached **live** at 08:47 Central o
 
 A private browser smoke against the public HTTPS site passed real administrator sign-in, administration access, Ozark Mountain Arm Wrestling visibility and sign-out. Auth cookies were Secure, HttpOnly and SameSite=Lax; no traces, screenshots, passwords or cookies were recorded. Render Auto-Deploy was reconfirmed Off after deployment. The ordinary local app remains separate at http://127.0.0.1:3000 .
 
-See [online testing](19-online-testing.md) for the first walkthrough and the private credential-file location. The verified scope is account/admin testing. Real external email delivery, provider sign-in, the second hosted administrator and tournament operations remain the limits listed above; no claim of full legacy parity is made.
+Ben's public-browser sign-in, administration access, promoter visibility, Secure/HttpOnly/SameSite cookies and sign-out also passed. With separate explicit owner approval, replaced his reserved local email while preserving his user ID, password, administrator grant and memberships; local sign-in with the existing password passed. Updated ignored identity and credential records. No email was sent and no application release was needed for account provisioning.
+
+See [online testing](19-online-testing.md) for the first walkthrough and private credential-file locations. The verified scope is account/admin testing. Real external email delivery, provider sign-in and tournament operations remain the limits listed above; no claim of full legacy parity is made.
