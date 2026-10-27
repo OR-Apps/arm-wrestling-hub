@@ -46,7 +46,7 @@ The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. 
 
 ## Actual status and limits
 
-The existing Render service settings and private runtime connection are configured. Local checks and initial PR checks passed; final candidate/live verification is recorded in the connection checkpoint. A blueprint or workflow file alone does not prove deployment. Production requires the protected deploy hook and a published versioned release; ordinary branch pushes do not deploy. No release is published automatically by a feature branch push.
+The existing Render service settings and private runtime connection are configured. Published `v0.1.1` passed release checks, deployed its exact commit, and passed online readiness and administrator browser verification; evidence is recorded in the connection checkpoint. `RENDER_DEPLOY_HOOK` is a repository secret and `RENDER_SERVICE_URL` a production environment variable. Auto-Deploy remains Off. A blueprint or workflow file alone does not prove deployment. Ordinary branch pushes do not deploy.
 
 This foundation is for account/admin testing. Tenant/event staff assignment, invitations, deactivation/ownership transfer, full OpenAPI coverage, tournament operations, real provider smoke, shared-device session expiry, hosted load and restore drills remain recorded follow-up gates. Full Flask parity is still mandatory before a real tournament cutover.
 
