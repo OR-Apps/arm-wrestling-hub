@@ -39,7 +39,7 @@ export default function Home() {
           },
           {
             title: "For promoters",
-            text: "Apply for an organizer workspace with clear organization boundaries.",
+            text: "Apply for a promoter workspace with clear access boundaries.",
             icon: Trophy,
           },
           {

@@ -121,7 +121,7 @@ export default async function Screen({
               {
                 icon: ShieldCheck,
                 title: "Clear roles. Safe access.",
-                text: "Dedicated workspaces for organizers and administrators.",
+                text: "Dedicated workspaces for promoters and administrators.",
               },
             ].map((item) => (
               <div className="benefit" key={item.title}>
@@ -280,12 +280,12 @@ export default async function Screen({
           </span>
           <h2 style={{ marginTop: 18 }}>Ready for what’s next.</h2>
           <p>
-            Your account and organizer workspaces are ready. Tournament
+            Your account and promoter workspaces are ready. Tournament
             operations are the next step.
           </p>
           <div className="hero-actions">
             <Link className="button primary" href="/organizations">
-              Open organizations →
+              Open promoters →
             </Link>
             <Link className="button" href="/profile">
               Complete your profile
@@ -300,7 +300,7 @@ export default async function Screen({
         <div className="grid">
           <section className="card">
             <Trophy className="stat-icon" />
-            <small>YOUR ORGANIZATIONS</small>
+            <small>YOUR PROMOTERS</small>
             <div className="stat">{data.organizations.length}</div>
             <p className="muted">
               {actor.is_platform_admin
@@ -319,7 +319,7 @@ export default async function Screen({
             </div>
             <p className="muted">
               {actor.is_platform_admin
-                ? "Organizer requests awaiting a decision."
+                ? "Promoter requests awaiting a decision."
                 : "Your requests awaiting review."}
             </p>
           </section>
@@ -336,7 +336,7 @@ export default async function Screen({
     );
   if (screen === "organizations")
     return (
-      <Shell actor={actor} title="Organizations" eyebrow="ORGANIZER WORKSPACES">
+      <Shell actor={actor} title="Promoters" eyebrow="PROMOTER WORKSPACES">
         <div className="stack">
           <div className="grid two">
             {data.organizations.map((org) => (
@@ -344,17 +344,17 @@ export default async function Screen({
                 <span className="tag">{org.status}</span>
                 <h2 style={{ marginTop: 18 }}>{org.name}</h2>
                 <p className="muted">
-                  Organization workspace · Tournament setup is coming in the
-                  next milestone.
+                  Promoter workspace · Tournament setup is coming in the next
+                  milestone.
                 </p>
               </section>
             ))}
             {!data.organizations.length && (
               <section className="card">
-                <h2>Your organizer journey starts here.</h2>
+                <h2>Your promoter journey starts here.</h2>
                 <p className="muted">
-                  Apply below to create a promoter organization. An
-                  administrator reviews each request.
+                  Apply below to create a promoter workspace. An administrator
+                  reviews each request.
                 </p>
               </section>
             )}
@@ -366,7 +366,7 @@ export default async function Screen({
               fields={[
                 {
                   name: "organizationName",
-                  label: "Organization name",
+                  label: "Promoter name",
                   minLength: 2,
                   maxLength: 150,
                 },
@@ -389,7 +389,7 @@ export default async function Screen({
                 <table>
                   <thead>
                     <tr>
-                      <th>Organization</th>
+                      <th>Promoter</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -427,7 +427,7 @@ export default async function Screen({
       eyebrow="FULL-ACCESS ADMINISTRATOR"
     >
       <p className="notice">
-        Administrative reads and changes are recorded. Organization suspension
+        Administrative reads and changes are recorded. Promoter suspension
         immediately removes ordinary staff access.
       </p>
       <div className="stack">
@@ -451,7 +451,7 @@ export default async function Screen({
                       },
                     ]}
                     fixed={{ approve: true }}
-                    label="Approve organization"
+                    label="Approve promoter"
                     refresh
                   />
                   <ActionForm
@@ -484,14 +484,14 @@ export default async function Screen({
                 fields={[
                   {
                     name: "name",
-                    label: "Organization name",
+                    label: "Promoter name",
                     value: org.name,
                     minLength: 2,
                     maxLength: 150,
                   },
                   {
                     name: "status",
-                    label: "Organization status",
+                    label: "Promoter status",
                     value: org.status,
                     options: ["active", "suspended"],
                   },
@@ -502,7 +502,7 @@ export default async function Screen({
                     maxLength: 500,
                   },
                 ]}
-                label="Save organization"
+                label="Save promoter"
                 refresh
               />
             </section>

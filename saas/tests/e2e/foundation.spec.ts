@@ -184,12 +184,12 @@ test("email confirmation, private profile, application approval and recovery wor
     .fill("Updated browser athlete");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toContainText("Profile saved");
-  const orgName = `Browser organization ${randomUUID().slice(0, 8)}`;
+  const orgName = `Browser promoter ${randomUUID().slice(0, 8)}`;
   await page.goto("/organizations");
-  await page.getByLabel("Organization name", { exact: true }).fill(orgName);
+  await page.getByLabel("Promoter name", { exact: true }).fill(orgName);
   await page
     .getByLabel("Tell us about your events")
-    .fill("Local tournament organizer browser acceptance test.");
+    .fill("Local tournament promoter browser acceptance test.");
   await page.getByRole("button", { name: "Submit application" }).click();
   await expect(page.locator("table")).toContainText("pending");
   const adminContext = await browser.newContext();
@@ -200,9 +200,7 @@ test("email confirmation, private profile, application approval and recovery wor
   await application
     .getByLabel("Approval reason")
     .fill("Verified local browser acceptance fixture");
-  await application
-    .getByRole("button", { name: "Approve organization" })
-    .click();
+  await application.getByRole("button", { name: "Approve promoter" }).click();
   await expect(
     adminPage.locator("article").filter({ hasText: orgName }),
   ).toHaveCount(0);

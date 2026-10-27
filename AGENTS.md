@@ -12,5 +12,6 @@ Read `docs/16-implementation-log.md`, `docs/17-release-and-render.md` and `saas/
 - Local admin passwords are randomly generated and stored only in ignored files. The second administrator has a reserved temporary local address; do not infer identity or email from a Facebook profile.
 - Apply additive migrations as an operator. Never edit an applied migration or use owner/service credentials for ordinary app queries. Integration tests refuse remote data services.
 - Keep dark mode as default, the Ozark Mountain Arm Wrestling demo name, email/password login, private contact-only phone numbers and optional social buttons first. MFA is deferred.
+- Product copy uses **Promoter / Promoters**, including navigation, headings, form labels and messages. Internal organization identifiers remain compatible.
 - Full tournament/Flask parity, bracket operations, registration sharing and QR codes remain required future milestones. Do not present the foundation as a complete competition application.
 - Update the implementation log with material changes, exact validation, limits and the next milestone. Keep secrets out of those records.

@@ -26,7 +26,7 @@ export function Shell({
   const links = actor
     ? [
         { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-        { href: "/organizations", label: "Organizations", icon: UsersRound },
+        { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/profile", label: "My profile", icon: UserRound },
         ...(actor.is_platform_admin
           ? [{ href: "/admin", label: "Administration", icon: ShieldCheck }]
@@ -59,7 +59,7 @@ export function Shell({
               {actor?.is_platform_admin
                 ? "Platform administrator"
                 : actor
-                  ? "Athlete & organizer workspace"
+                  ? "Athlete & promoter workspace"
                   : "Every pull. One place."}
             </small>
           </div>
