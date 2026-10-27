@@ -1,0 +1,8 @@
+{
+  "encryption_roundtrip_name_binding_and_tamper_rejection": "passed",
+  "one_instance_serializes_100_updates": "passed",
+  "keyless_encryption_downgrade_rejected": "passed",
+  "local_host_origin_and_json_guards": "passed",
+  "current_node": "v21.5.0",
+  "required_reference_node": ">=24; full build/tests not run on this Node 21 environment"
+}

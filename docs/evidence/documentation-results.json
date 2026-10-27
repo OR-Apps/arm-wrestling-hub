@@ -1,0 +1,54 @@
+{
+  "numbered_documents": 15,
+  "markdown_links_and_fences": "passed",
+  "openapi_json_and_internal_references": "passed",
+  "original_source_file_counts": {
+    "primary": 17,
+    "reference": 179
+  },
+  "original_sources_unchanged": true,
+  "preview_checks": {
+    "default_appearance": "dark",
+    "demo_promoter": "Ozark Mountain Arm Wrestling",
+    "navigation_and_demo_winner": "passed",
+    "theme_toggle": "passed",
+    "double_elimination_fixture": {
+      "scenarios": 4,
+      "edge_routing": "passed",
+      "match_and_loss_counts": "passed"
+    },
+    "bracket_views_trace_filters_and_podium": "passed",
+    "social_signin_first_with_local_icons": "passed",
+    "signup_confirmation_and_discard": "passed",
+    "registration_sharing": {
+      "independent_qr_decode": "passed: default, custom, PNG and SVG",
+      "copy_and_native_share": "passed with stubs; nothing sent",
+      "no_native_share_fallback": "passed",
+      "downloads": "PNG and SVG actions passed",
+      "unsafe_urls": "rejected",
+      "print_layout": "passed; example warning visible; staff UI excluded",
+      "live_endpoint": "not provisioned; example URL clearly labeled"
+    },
+    "mobile_layout": {
+      "viewport": 430,
+      "page": 430,
+      "mobileNavigation": "flex"
+    },
+    "mobile_sharing": {
+      "viewport": 430,
+      "page": 430
+    },
+    "mobile_bracket": {
+      "viewport": 430,
+      "page": 430,
+      "canvas": 1280,
+      "scrollArea": 394
+    },
+    "javascript_exceptions": [],
+    "external_requests": []
+  },
+  "ifa_source_hash": "verified; source marked October 2023, not a latest-version or rules-compliance claim",
+  "issues": [],
+  "limits": "Local design prototype; production identity, competition engine and hosted registration-link integration remain planned.",
+  "screenshot_references_reviewed": 3
+}

@@ -1,0 +1,60 @@
+{
+  "review_date": "2026-10-26",
+  "ifa": {
+    "supplied_url": "https://img1.wsimg.com/blobby/go/cc001070-f441-44c1-983b-b84d3b1e5591/International%20Federation%20of%20Armwrestling%20rules.pdf",
+    "local_source": "ifa-user-rules.pdf",
+    "sha256": "d093f8308d2a076bc4b46e622d9386fdd2de262511cec2a5efa0f5bdd857d0ea",
+    "revision_marking": "October 2023; February 2022 and old printed page labels also remain",
+    "physical_pages": 10,
+    "visual_review_physical_pages": [
+      3,
+      4
+    ],
+    "latest_version_claim": false
+  },
+  "aers": {
+    "url": "https://www.aersarm.com/tournament/2026-10-24-2026-arizona-state-fair-armwrestling-championship",
+    "rendered_review": true,
+    "filter_reviewed": "Right / Pro / 176",
+    "observed_design": [
+      "separate winners/losers round bands",
+      "shared finals",
+      "top finishers",
+      "arm/division/weight filters",
+      "bracket/list presentation",
+      "horizontal scroll/full screen"
+    ],
+    "provenance_note": "Reference explicitly labels its draw reconstructed from match records with estimated positions."
+  },
+  "usarm": {
+    "url": "https://usarmwrestling.com/tournament-results",
+    "observation": "Results landing page points to aersarm.com; no second structured bracket was adopted."
+  },
+  "private_information_uploaded": false,
+  "remote_changes_submitted": false,
+  "user_screenshots": [
+    {
+      "file": "bracket-screenshots/Screenshot 2026-10-26 212032.png",
+      "sha256": "c5806e0aa7683074fbaefbf10149f9ca97c0536c15fb10daa18bec7a59504771",
+      "visually_reviewed": true
+    },
+    {
+      "file": "bracket-screenshots/Screenshot 2026-10-26 212130.png",
+      "sha256": "ccd0c204cfe771f5be597e7c85c985e0ea4f003fa154175ddace068e5e34bc08",
+      "visually_reviewed": true
+    },
+    {
+      "file": "bracket-screenshots/Screenshot 2026-10-26 212226.png",
+      "sha256": "e71eeeb148839aa90b7490ebbeb946971cd0b51b510d71c808656ca58ef6b09a",
+      "visually_reviewed": true
+    }
+  ],
+  "screenshot_design_update": [
+    "compact name bars",
+    "gold winner highlights",
+    "thin orthogonal connectors",
+    "champion strip and terminal",
+    "win-loss podium records",
+    "staged losers-round entry provenance"
+  ]
+}

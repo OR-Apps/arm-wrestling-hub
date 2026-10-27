@@ -1,0 +1,29 @@
+.signup-card .social-buttons{display:grid;grid-template-columns:1fr;gap:9px;margin-top:19px}
+.signup-card .social-buttons .btn{height:43px;justify-content:center;position:relative;font-size:12px;font-weight:550;padding:0 42px;background:var(--surface);border-color:var(--line)}
+.signup-card .social-buttons img{position:absolute;left:13px;width:20px;height:20px;object-fit:contain}
+.signup-card .social-buttons .google-provider{background:#fff;color:#1f1f1f;border-color:#747775}
+.signup-card .social-buttons .google-provider img{width:36px;height:36px;left:5px}
+.signup-card .social-buttons .google-provider img{clip-path:inset(8px)}
+.signup-card .social-buttons [data-provider="facebook"] img{background:#fff;border-radius:50%}
+.signup-card .divider{margin:21px 0 15px}.page-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.share-panel{padding:25px}.share-intro{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}.share-intro h2{font-size:20px;margin-bottom:5px}.share-intro p{color:var(--muted);font-size:12px;margin:0}
+.share-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:35px}.share-link-label{display:block;color:var(--muted);font-size:11px;margin:0 0 8px}.copy-link-box{display:flex;gap:8px;align-items:center;padding:8px;background:var(--canvas);border:1px solid var(--line);border-radius:10px}.copy-link-box input{width:100%;min-width:0;background:none;border:0;color:var(--text);font-size:12px;padding:5px}.copy-link-box .btn{padding:8px 12px;flex:none}.share-link-warning{font-size:10px;color:var(--amber);line-height:1.7;margin:10px 0 0}.share-primary-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}.share-primary-actions .btn{min-height:39px}.share-guide{display:grid;gap:18px;margin:25px 0}.share-guide-item{display:flex;gap:11px;font-size:12px;align-items:flex-start}.share-guide-number{background:var(--tint);color:var(--brand);border-radius:7px;height:25px;width:25px;display:grid;place-items:center;flex:none;font-size:11px;font-weight:650}.dark .share-guide-number{color:#c6c1ff}.share-guide-item strong{font-size:11px;font-weight:600;display:block}.share-guide-item p{font-size:10px;color:var(--muted);margin:3px 0 0}.share-customize{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}.share-customize summary{font-size:11px;font-weight:600;cursor:pointer;color:var(--text)}.share-customize>p{font-size:10px;color:var(--muted);line-height:1.7}.share-customize .field{margin:12px 0}.share-customize .field input{width:100%;padding:9px 10px;font-size:11px;border:1px solid var(--line);background:var(--canvas);color:var(--text);border-radius:7px}.share-form-error{color:#dc6767;font-size:11px;line-height:1.6;margin:10px 0}.share-qr-card{background:var(--canvas);border:1px solid var(--line);border-radius:13px;padding:22px;text-align:center;align-self:start}.share-qr-card h3{font-size:13px}.share-qr-card>p{font-size:10px;color:var(--muted);margin:5px 0 16px}.share-qr-image{background:#fff;border-radius:9px;padding:10px;margin:auto;width:244px;max-width:100%;aspect-ratio:1;display:grid;place-items:center}.share-qr-image svg{width:100%;height:auto;display:block}.share-qr-description{font-size:10px;line-height:1.7;color:var(--muted);margin:14px 0 0}.qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.qr-actions .btn{font-size:10px;padding:9px 6px}.qr-actions .print-flyer{grid-column:1/-1;min-height:38px}.share-panel-note{margin-top:25px;padding:13px 15px;border:1px solid var(--line);border-radius:8px;font-size:10px;color:var(--muted);line-height:1.8}.registration-poster{display:none}
+@media(max-width:950px){.share-grid{grid-template-columns:1fr;gap:24px}.share-qr-card{width:100%;max-width:400px;justify-self:center}}
+@media(max-width:760px){.share-panel{padding:19px 15px}.share-intro{margin-bottom:20px}.share-intro h2{font-size:19px}.share-intro p{font-size:11px}.copy-link-box{flex-wrap:wrap}.copy-link-box input{flex:1 1 220px;font-size:11px}.share-primary-actions .btn{flex:1}.share-qr-card{padding:19px}.share-qr-image{width:240px}.signup-card .social-buttons .btn{height:44px}.share-customize .field input{font-size:12px}}
+@page{size:letter;margin:.65in}
+@media print{
+  html,body,body.dark{color-scheme:light!important;background:#fff!important;color:#111!important;margin:0!important}
+  .layout,.mobile-nav,.toast,dialog{display:none!important}
+  .registration-poster{display:block!important;text-align:center;font-family:Arial,sans-serif;max-width:6.9in;margin:0 auto;padding:.2in 0;break-inside:avoid}
+  .registration-poster .poster-kicker{font-size:11pt;letter-spacing:2pt;font-weight:700;color:#4b45a1!important;margin:0 0 .25in}
+  .registration-poster h1{font-size:32pt;line-height:1.15;margin:0 0 .13in;overflow-wrap:anywhere}
+  .registration-poster .poster-organizer{font-size:14pt;color:#333!important;margin:0 0 .08in;overflow-wrap:anywhere}
+  .registration-poster .poster-details{font-size:12pt;color:#444!important;margin:0 0 .32in;overflow-wrap:anywhere}
+  .registration-poster .poster-call{font-size:24pt;font-weight:700;margin:.2in 0}
+  .registration-poster .poster-qr{width:3in;max-width:100%;margin:0 auto;background:#fff!important}
+  .registration-poster .poster-qr svg{display:block;width:100%;height:auto}
+  .registration-poster .poster-url{font-size:11pt;overflow-wrap:anywhere;margin:.23in 0;line-height:1.6}
+  .registration-poster .poster-hint{font-size:11pt;color:#444!important;line-height:1.7;margin:.2in 0}
+  .registration-poster .poster-warning{border:2px solid #111;padding:10pt;font-size:12pt;font-weight:700;margin:0 0 .22in}
+  .registration-poster .poster-warning[hidden]{display:none!important}
+}

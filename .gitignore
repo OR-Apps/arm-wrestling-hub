@@ -1,0 +1,38 @@
+# Supplied source snapshots and archives remain local and unchanged.
+/Armwrestling_V34_1_Fixed_Download/
+/example-project-tsm-manager-hub-main/
+/*.zip
+
+# Credentials, personal configuration and local event data.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+.session_secret
+.aws/
+.codex/
+.agents/
+*.sqlite
+*.sqlite3
+*.db
+
+# Dependency caches and generated runtime/build files.
+node_modules/
+.next/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+# Temporary local audit and browser workspaces.
+.cdp-*/
+/docs/evidence/armwrestling-audit-*/
+/docs/evidence/reference-check-*/

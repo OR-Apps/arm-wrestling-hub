@@ -1,0 +1,12 @@
+{
+  "status": "unverified",
+  "packages": ["root", "client", "server"],
+  "method": "npm audit --package-lock-only --ignore-scripts against temporary copies",
+  "initial_attempt": "All three failed with ENOTFOUND registry.npmjs.org; no advisory results returned.",
+  "network_retry": "Rejected by automatic approval review before execution.",
+  "rejection_reason": "The scan sends potentially private dependency metadata to the public npm registry; explicit user approval is required.",
+  "approval": "Requested; pending at documentation time.",
+  "dependency_installation": false,
+  "original_source_modification": false,
+  "vulnerability_status": "Unknown; no clean-scan claim."
+}
