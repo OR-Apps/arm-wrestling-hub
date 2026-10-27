@@ -1,6 +1,6 @@
-# Working foundation
+# Arm Wrestling Hub
 
-This is the runnable account foundation, version 0.1.1. Accounts, private profiles, promoter applications, platform review, promoter suspension/restoration and audit history are functional. Event registration, brackets, scoring, sharing links/QR and event-day tools remain later milestones; the old design preview demonstrates their intended appearance.
+Candidate version **0.2.0** adds real tournaments, self/assisted registration, shareable registration links, downloadable QR codes/print flyers, fixed double-elimination brackets, corrections, tables/live displays, user administration and action-enabled support sessions. Accounts, private profiles and promoter approval/suspension remain functional. See [the implementation checkpoint](../docs/20-tournament-implementation.md) for verified coverage and actual deployment state.
 
 ## Windows local setup
 
@@ -38,6 +38,7 @@ Local confirmation/recovery messages are available at <http://127.0.0.1:54324>. 
 
 - `src/server/`: verified Auth, current activation/role checks, private transactions and HTTP boundaries.
 - `src/contracts/`: strict input schemas; user requests cannot specify admin roles.
+- `src/domain/`: deterministic bracket graph, eligibility/time-zone rules, QR encoding and safe CSV cells. The bracket engine is independent of page rendering.
 - `src/db/schema.ts`: typed Drizzle projections. `db/migrations/` is authoritative for constraints, RLS and grants.
 - `src/app/`: public/account/workspace/admin screens, callback and API routes.
 - `scripts/`: cross-platform local setup, operator bootstrap, migrations, credential scanning and exact-commit release deployment.
@@ -58,6 +59,16 @@ node scripts/scan-secrets.mjs
 Integration tests require local services and refuse remote database/Auth URLs. They use the actual `app_runtime` login and write synthetic browser-test identities to ignored `../.local/e2e-fixture.json`. They never read the two real administrator passwords. The browser suite normally needs `npx playwright install chromium`; on the original Windows machine, set `PLAYWRIGHT_CHROME_PATH` to the installed Chrome executable to reuse it. Browser traces/HAR are disabled to avoid recording session cookies and form payloads. Local fixture users are retained for inspection; reinitializing local services is a deliberate operator task, not an automatic destructive test step.
 
 The integration suite writes a safe summary under `docs/evidence/`. Passing local checks does not claim a production penetration test, disaster-recovery rehearsal or full Phase 2A completion.
+
+The integration runner executes the foundation, tournament/security and historical-import suites sequentially against local services. Browser tests cover registration return paths, actual SVG/PNG decoding, print/mobile layout, the reset final, user deactivation, support actions/attribution/stale tabs and expiry. The new pinned `qrcode-generator` dependency encodes QR codes locally; development-only `jsqr` independently decodes their output. Both use the MIT license. Standard JSON dependency/fixture files deliberately contain no comments.
+
+## Tournaments and support
+
+Open **Tournaments → Create tournament**. Administrators select any promoter; promoter owners/admins select their own. Configure divisions, publish and open registration. **Share & QR** provides the official link, native phone sharing, SVG/PNG downloads and a public-only print flyer. **Registration**, **Bracket management** and **Announcer & tables** retain the old competition workflows with separate event identifiers, bounded roles and concurrent-update protection.
+
+**Users & roles** is administrator-only. It supports account activation, platform access, promoter memberships and support sessions. Support requires a recent sign-in and reason, lasts at most 15 minutes, uses the selected user's current permissions, shows a persistent exit banner and records both identities. Support cannot change passwords, account security or platform roles, target another administrator, or nest sessions. Deactivation revokes older application sessions even after restoration; sign in again to resume.
+
+Historical SQLite import is an operator tool with dry-run by default. Read [the API/operator guide](../docs/21-tournament-api-and-import.md) before applying a consistent backup. Original source files and databases are never edited.
 
 ## Hosting and releases
 

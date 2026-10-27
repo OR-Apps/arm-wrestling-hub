@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldCheck, UsersRound, Trophy } from "lucide-react";
 import { Shell } from "@/components/shell";
 
-// The public landing page describes the foundation truthfully without seeded tournament claims.
+// Public discovery leads to actual published events rather than invented sample tournament data.
 export default function Home() {
   return (
     <Shell
@@ -18,10 +18,12 @@ export default function Home() {
         </h2>
         <p>
           A home for athletes and the people who make tournament day happen.
-          Create your account, keep your profile together and apply to organize
-          your community.
+          Create your account, register for an event and follow every round.
         </p>
         <div className="hero-actions">
+          <Link className="button primary" href="/discover">
+            Find a tournament →
+          </Link>
           <Link className="button primary" href="/sign-up">
             Create your account →
           </Link>
@@ -34,7 +36,7 @@ export default function Home() {
         {[
           {
             title: "For athletes",
-            text: "Keep a private account and contact profile ready for future tournament registration.",
+            text: "Register across classes and arms, then follow brackets and live results.",
             icon: UsersRound,
           },
           {
@@ -56,8 +58,8 @@ export default function Home() {
         ))}
       </div>
       <p className="notice" style={{ marginTop: 24 }}>
-        This is the first working foundation release. Tournament registration,
-        brackets and live scoring are being built in the next milestones.
+        One event link for registration, brackets and live tables. Promoters and
+        tournament staff work with clear permissions.
       </p>
     </Shell>
   );

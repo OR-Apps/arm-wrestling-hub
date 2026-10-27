@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useIdentityHeaders } from "./session-context";
 
 export type Field = {
   name: string;
@@ -32,6 +33,7 @@ export function ActionForm({
   refresh?: boolean;
 }) {
   const prefix = useId();
+  const identityHeaders = useIdentityHeaders();
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
     [failed, setFailed] = useState(false);
@@ -54,7 +56,7 @@ export function ActionForm({
     try {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...identityHeaders },
         body: JSON.stringify({ ...values, ...fixed }),
       });
       const result = await response.json();
@@ -136,7 +138,13 @@ export function ActionForm({
 }
 
 // Token handling stays on the server; social redirects are obtained through the same origin-checked adapter.
-export function SocialButtons({ enabled }: { enabled: string[] }) {
+export function SocialButtons({
+  enabled,
+  nextDestination = "/dashboard",
+}: {
+  enabled: string[];
+  nextDestination?: string;
+}) {
   const [error, setError] = useState("");
   async function start(provider: string) {
     setError("");
@@ -144,7 +152,7 @@ export function SocialButtons({ enabled }: { enabled: string[] }) {
       const response = await fetch("/api/v1/auth/social", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider }),
+        body: JSON.stringify({ provider, next: nextDestination }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);

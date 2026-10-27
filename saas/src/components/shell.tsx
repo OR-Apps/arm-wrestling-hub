@@ -12,7 +12,7 @@ import type { Identity } from "@/server/identity";
 import { ThemeToggle, SignOutButton } from "./forms";
 import project from "../../package.json";
 
-// Navigation exposes only working foundation routes; tournament tools will arrive as verified milestones.
+// Named destinations preserve the legacy operational areas while each event remains selected in its URL.
 export function Shell({
   actor,
   title,
@@ -27,14 +27,19 @@ export function Shell({
   const links = actor
     ? [
         { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+        { href: "/tournaments", label: "Tournaments", icon: Trophy },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/profile", label: "My profile", icon: UserRound },
         ...(actor.is_platform_admin
-          ? [{ href: "/admin", label: "Administration", icon: ShieldCheck }]
+          ? [
+              { href: "/admin", label: "Administration", icon: ShieldCheck },
+              { href: "/users", label: "Users & roles", icon: UsersRound },
+            ]
           : []),
       ]
     : [
         { href: "/", label: "Welcome", icon: Trophy },
+        { href: "/tournaments", label: "Tournaments", icon: Trophy },
         { href: "/sign-in", label: "Sign in", icon: UserRound },
         { href: "/sign-up", label: "Create account", icon: UsersRound },
       ];
@@ -93,9 +98,7 @@ export function Shell({
             Workspace <span>›</span> {title}
           </span>
           <div className="topbar-actions">
-            <span className="version-badge">
-              FOUNDATION · v{project.version}
-            </span>
+            <span className="version-badge">v{project.version}</span>
             <ThemeToggle />
           </div>
         </header>
@@ -115,9 +118,7 @@ export function Shell({
         </main>
         <footer>
           Arm Wrestling Hub{" "}
-          <span>
-            Foundation release · Tournament operations are in development
-          </span>
+          <span>Tournament registration & competition management</span>
         </footer>
       </div>
       <nav className="mobile-navigation" aria-label="Mobile navigation">
