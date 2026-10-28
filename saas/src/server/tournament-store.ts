@@ -34,7 +34,7 @@ export async function permission(
 export async function audit(
   client: PoolClient,
   actor: Identity,
-  event: Tournament,
+  event: Pick<Tournament, "id" | "organization_id">,
   action: string,
   details: Record<string, unknown> = {},
 ) {
@@ -151,7 +151,7 @@ export async function eventList(actor: Identity | null, discovery = false) {
         );
       return rows<Tournament>(
         client,
-        "select t.*,private.promoter_label(t.id) promoter from app.tournaments t where private.can_tournament(t.id,'tournament.read') or exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) order by t.starts_at desc,t.id limit 100",
+        "select t.*,private.promoter_label(t.id) promoter,private.can_tournament(t.id,'tournament.read') viewer_is_staff,exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) viewer_has_registration,(select count(*)::int from app.registration_entries e join app.event_participants p on p.id=e.participant_id where e.tournament_id=t.id and p.user_id=$1 and e.status<>'cancelled') viewer_entry_count from app.tournaments t where private.can_tournament(t.id,'tournament.read') or exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) order by (t.starts_at<now()),case when t.starts_at>=now() then t.starts_at end asc,case when t.starts_at<now() then t.starts_at end desc,t.id limit 100",
         [actor.id],
       );
     },
@@ -199,7 +199,7 @@ export async function eventSnapshot(
           );
           const participants = await rows<Participant>(
             client,
-            "select * from private.event_names($1)",
+            "select n.id,n.display_name,case when p.id is null then null else p.user_id is not null end account_linked from private.event_names($1) n left join app.event_participants p on p.id=n.id and p.tournament_id=$1",
             [eventId],
           );
           const entries = await rows<Entry>(
@@ -263,6 +263,15 @@ export async function eventSnapshot(
             permissions: permissionRows.map((row) => row.capability),
             legacy,
           };
+        }
+        if (!publicOnly) {
+          const owned = (
+            await client.query(
+              "select private.owned_registration_snapshot($1) snapshot",
+              [eventId],
+            )
+          ).rows[0]?.snapshot;
+          if (owned) return owned as EventSnapshot;
         }
         return publicSnapshot(client, eventId, actor.id);
       },

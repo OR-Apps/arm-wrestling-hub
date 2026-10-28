@@ -1,0 +1,7 @@
+{
+  "checks": 18,
+  "passed": 18,
+  "failed": 0,
+  "realPostgreSQL": true,
+  "scope": "Local registration publication, scoped account names/links, own private summaries, concurrency and unchanged permissions"
+}

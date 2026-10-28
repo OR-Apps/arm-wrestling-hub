@@ -129,6 +129,9 @@ test("create, share, register and operate an event across both arms", async ({
       .toBe(status);
   }
   await page.getByRole("button", { name: "Registration", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Walk-in / guest", exact: true })
+    .click();
   for (const name of ["Browser One", "Browser Two"]) {
     await page
       .getByLabel("Competitor identity", { exact: true })

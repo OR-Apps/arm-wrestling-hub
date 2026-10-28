@@ -1,0 +1,632 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Arm Wrestling Hub — registration workflow additions",
+    "version": "0.5.0",
+    "description": "Implemented slice, not the complete tournament API. Schemas show canonical validated JSON including defaults; runtime also accepts legacy boolean strings and numeric form values. Current SQL authority and support-session checks apply on every request."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SupabaseCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-{project-ref}-auth-token",
+        "description": "Provider-managed HttpOnly cookie family; project name and optional .0/.1 chunks vary. Caller-supplied account/role headers grant no authority."
+      }
+    }
+  },
+  "paths": {
+    "/tournaments/{eventId}/registration-accounts/search": {
+      "post": {
+        "operationId": "searchRegistrationAccounts",
+        "description": "Requires registration.manage for this event. Searches eligible active account names, 20 results per page plus hasMore and offset; each result contains selectionId, displayName, public-only nickname/state/country and nullable existing participantId/participantName. No contact or Auth IDs. No-store; 60 searches/minute/effective actor. Query text is excluded from audit logs. Idempotency-Key is not required.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Must equal APP_ORIGIN. Use the current browser session.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "offset": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "query",
+                  "offset"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized data or committed command receipt."
+          },
+          "400": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure; private diagnostics suppressed."
+          }
+        }
+      }
+    },
+    "/tournaments/{eventId}/commands": {
+      "post": {
+        "operationId": "registrationWorkflowCommand",
+        "description": "This slice documents registration.open and registration.account only. Opening requires tournament.publish, an allowed lifecycle, active class and unexpired configured deadline; publishes and opens once. Account entry requires registration.manage, explicit eligible opaque selection, consent/current waiver and class eligibility; participantId cannot accompany account selection. Uses existing capacity, waitlist and roster locks. No name-based walk-in linking or staff grant. Refresh after a receipt; never auto-retry stale work with a new key.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "description": "Must equal APP_ORIGIN. Use the current browser session.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Reuse the exact key and payload after uncertain delivery."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "command": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "registration.open"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "registration.account"
+                          },
+                          "accountProfileId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "registration": {
+                            "type": "object",
+                            "properties": {
+                              "displayName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              },
+                              "divisionIds": {
+                                "minItems": 1,
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "participantId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "publicDisplay": {
+                                "type": "boolean"
+                              },
+                              "waiverAccepted": {
+                                "default": false,
+                                "type": "boolean"
+                              },
+                              "waiverVersion": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "guardianConfirmed": {
+                                "default": false,
+                                "type": "boolean"
+                              },
+                              "guardianName": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 150
+                              },
+                              "birthDate": {
+                                "default": "",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": ""
+                                  }
+                                ]
+                              },
+                              "weight": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "weightUnit": {
+                                "default": "lb",
+                                "type": "string",
+                                "enum": [
+                                  "lb",
+                                  "kg"
+                                ]
+                              },
+                              "category": {
+                                "default": "Open",
+                                "type": "string",
+                                "enum": [
+                                  "Men",
+                                  "Women",
+                                  "Open"
+                                ]
+                              },
+                              "allowWaitlist": {
+                                "default": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "displayName",
+                              "divisionIds",
+                              "publicDisplay",
+                              "waiverAccepted",
+                              "guardianConfirmed",
+                              "guardianName",
+                              "birthDate",
+                              "weightUnit",
+                              "category",
+                              "allowWaitlist"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "accountProfileId",
+                          "registration"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "command"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized data or committed command receipt."
+          },
+          "400": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Validation, authentication, permission, state, stale revision, request size/type or rate-limit failure. Private diagnostics are suppressed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure; private diagnostics suppressed."
+          }
+        }
+      }
+    }
+  }
+}

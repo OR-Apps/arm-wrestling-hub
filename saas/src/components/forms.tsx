@@ -1,5 +1,6 @@
 "use client";
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
+import { useFormReady } from "./use-form-ready";
 import type { FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -21,11 +22,6 @@ export type Field = {
   options?: (string | { value: string; label: string })[];
 };
 
-// Keep server-rendered submits disabled until handlers attach; never fall back to credentials in a GET query.
-const subscribeToReadiness = () => () => {};
-const clientReady = () => true;
-const serverReady = () => false;
-
 // Shared accessible forms keep pending, validation and server failures consistent across account/admin screens.
 export function ActionForm({
   endpoint,
@@ -41,11 +37,7 @@ export function ActionForm({
   refresh?: boolean;
 }) {
   const prefix = useId();
-  const ready = useSyncExternalStore(
-    subscribeToReadiness,
-    clientReady,
-    serverReady,
-  );
+  const ready = useFormReady();
   const identityHeaders = useIdentityHeaders();
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),

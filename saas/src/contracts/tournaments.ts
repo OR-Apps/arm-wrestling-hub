@@ -123,7 +123,19 @@ export const registrationSchema = z
   );
 const bracketId = uuidSchema,
   nodeKey = text.regex(/^(W|L|GF1|GF2):[0-9]+:[0-9]+$/);
+// Share these exact closed contracts with the implemented registration API documentation.
+export const registrationOpenAction = z
+  .object({ type: z.literal("registration.open"), reason })
+  .strict();
+export const registrationAccountAction = z
+  .object({
+    type: z.literal("registration.account"),
+    accountProfileId: uuidSchema,
+    registration: registrationSchema,
+  })
+  .strict();
 const action = z.discriminatedUnion("type", [
+  registrationOpenAction,
   z.object({ type: z.literal("configure"), settings: eventFields, reason }),
   z.object({
     type: z.literal("status"),
@@ -155,6 +167,7 @@ const action = z.discriminatedUnion("type", [
     type: z.literal("registration.assisted"),
     registration: registrationSchema,
   }),
+  registrationAccountAction,
   z.object({
     type: z.literal("registration.cancel"),
     entryId: uuidSchema,

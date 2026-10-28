@@ -40,7 +40,13 @@ export async function registerEntries(
   event: Tournament,
   input: RegistrationInput,
   assisted: boolean,
+  accountProfileId?: string,
 ) {
+  if (accountProfileId && (!assisted || input.participantId))
+    throw new HttpError(
+      400,
+      "Choose an account or an existing tournament competitor, not both.",
+    );
   if (
     !["registration_open", "check_in", "running"].includes(event.status) ||
     (!assisted && event.status !== "registration_open")
@@ -95,11 +101,20 @@ export async function registerEntries(
     divisions.push(division);
   }
   let person: { id: string; display_name: string } | undefined;
-  if (input.participantId)
+  // The selected account is revalidated/locked inside this transaction before its stable event identity is created or reused.
+  const selectedParticipant = accountProfileId
+    ? ((
+        await client.query(
+          "select private.registration_account_identity($1,$2,$3,$4) id",
+          [event.id, accountProfileId, input.displayName, input.publicDisplay],
+        )
+      ).rows[0].id as string)
+    : input.participantId;
+  if (selectedParticipant)
     person = (
       await client.query(
         "select id,display_name from app.event_participants where id=$1 and tournament_id=$2",
-        [input.participantId, event.id],
+        [selectedParticipant, event.id],
       )
     ).rows[0];
   else if (!assisted)
@@ -109,7 +124,7 @@ export async function registerEntries(
         [event.id, actor.id],
       )
     ).rows[0];
-  if (input.participantId && !person)
+  if (selectedParticipant && !person)
     throw new HttpError(404, "Competitor not found in this tournament.");
   if (person) {
     // Stable identity links both arms; never merge two walk-ins merely because their names match.
@@ -253,7 +268,11 @@ export async function registerEntries(
     client,
     actor,
     event,
-    assisted ? "registration.assisted" : "registration.self",
+    accountProfileId
+      ? "registration.account"
+      : assisted
+        ? "registration.assisted"
+        : "registration.self",
     {
       participantId: person.id,
       entries: acknowledgement.map((entry) => entry.entryId),

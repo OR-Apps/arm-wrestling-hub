@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 for (const [file, server] of [
   ["security.ts", false],
   ["tournaments.ts", true],
+  ["registration-workflow.ts", true],
   ["legacy-import.ts", false],
   ["legacy-workflows.ts", true],
   ["promoters.ts", true],

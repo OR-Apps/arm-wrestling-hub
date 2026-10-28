@@ -23,6 +23,8 @@ import {
 import { createTournament } from "./tournaments";
 import { runTournamentCommand } from "./tournament-commands";
 import { selfRegister } from "./registration";
+import { searchRegistrationAccounts } from "./registration-accounts";
+import { registrationAccountSearchSchema } from "../contracts/registration-workflow";
 import {
   requireRecentAdministrator,
   startSupport,
@@ -74,6 +76,19 @@ export async function tournamentPost(
     await startSupport(input.userId, input.reason);
     return json({ redirect: "/dashboard" });
   }
+  if (
+    path[0] === "tournaments" &&
+    path.length === 4 &&
+    path[2] === "registration-accounts" &&
+    path[3] === "search"
+  )
+    return json(
+      await searchRegistrationAccounts(
+        actor,
+        uuidSchema.parse(path[1]),
+        registrationAccountSearchSchema.parse(body),
+      ),
+    );
   if (path.join("/") === "users/search") {
     if (!actor.is_platform_admin || actor.support)
       throw new HttpError(404, "Not found.");
