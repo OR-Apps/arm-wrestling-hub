@@ -1,4 +1,5 @@
 import type { BracketGraph } from "../domain/bracket";
+import type { ScheduleBlock } from "./event-setup";
 
 // Public and staff screens share typed display data; private eligibility/contact records never enter this projection.
 export type Tournament = {
@@ -19,6 +20,8 @@ export type Tournament = {
   waiver_text: string;
   waiver_version: number;
   revision: number;
+  rules_text?: string;
+  agenda?: ScheduleBlock[];
   promoter?: string;
   viewer_is_staff?: boolean;
   viewer_has_registration?: boolean;
@@ -26,6 +29,7 @@ export type Tournament = {
 };
 export type Division = {
   id: string;
+  division_name?: string;
   name: string;
   arm: "Right" | "Left";
   category: "Men" | "Women" | "Masters" | "Kids" | "Open" | "Custom";
@@ -84,6 +88,12 @@ export type EventUpdate = {
   created_at: string;
 };
 export type EventSnapshot = {
+  competitionStarted?: boolean;
+  publicRoster?: {
+    participant_id: string;
+    division_id: string;
+    status: "registered";
+  }[];
   tournament: Tournament;
   divisions: Division[];
   participants: Participant[];

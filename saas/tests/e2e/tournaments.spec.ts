@@ -1,3 +1,4 @@
+import { finishEmptyDraft, selectBracketClass } from "./tournament-ui";
 import {
   test,
   expect,
@@ -95,17 +96,16 @@ test("create, share, register and operate an event across both arms", async ({
   const title = `Browser tournament ${randomUUID().slice(0, 8)}`;
   await page.getByLabel("Promoter", { exact: true }).selectOption(data.orgB);
   await page.getByLabel("Tournament name", { exact: true }).fill(title);
-  await page
-    .getByLabel("Add the legacy starter classes for both arms")
-    .uncheck();
+
   await page
     .getByLabel("Reason for this action", { exact: true })
     .fill("Create across promoters for browser acceptance");
+  await finishEmptyDraft(page);
   await page
     .getByRole("button", { name: "Create tournament", exact: true })
     .click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
-  const id = page.url().split("/").at(-1)!;
+  const id = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.getByRole("button", { name: "Classes", exact: true }).click();
   await page.getByLabel("Class name", { exact: true }).fill("Browser Open");
   await page.getByRole("button", { name: "Add class", exact: true }).click();
@@ -228,7 +228,10 @@ test("create, share, register and operate an event across both arms", async ({
   await page
     .getByRole("button", { name: "Bracket management", exact: true })
     .click();
-  await page.getByLabel("Class and arm", { exact: true }).selectOption(right);
+  await selectBracketClass(
+    page,
+    state.divisions.find((d) => d.id === right)!,
+  );
   await page
     .getByLabel("Reason for this action", { exact: true })
     .fill("Freeze browser test draw");
@@ -294,7 +297,10 @@ test("create, share, register and operate an event across both arms", async ({
   await page
     .getByRole("button", { name: "Bracket management", exact: true })
     .click();
-  await page.getByLabel("Class and arm", { exact: true }).selectOption(right);
+  await selectBracketClass(
+    page,
+    state.divisions.find((d) => d.id === right)!,
+  );
   await expect(
     page.getByRole("heading", { name: "Placements", exact: true }),
   ).toBeVisible();
@@ -373,9 +379,10 @@ test("create, share, register and operate an event across both arms", async ({
     await expect(results.locator(".event-puller-summary")).toContainText(title);
     await results.goto(`/t/${id}/results`);
     // The entrant registered for Right only; public division order is not a promise of the initially selected arm.
-    await results
-      .getByLabel("Class and arm", { exact: true })
-      .selectOption(right);
+    await selectBracketClass(
+      results,
+      state.divisions.find((d) => d.id === right)!,
+    );
     await results
       .getByRole("link", { name: "Browser self entry", exact: true })
       .first()
@@ -457,9 +464,8 @@ test("administrator can manage users and perform audited support actions", async
   const supportName = `Support-created ${randomUUID().slice(0, 8)}`;
   await page.getByLabel("Promoter", { exact: true }).selectOption(data.orgA);
   await page.getByLabel("Tournament name", { exact: true }).fill(supportName);
-  await page
-    .getByLabel("Add the legacy starter classes for both arms")
-    .uncheck();
+  await finishEmptyDraft(page);
+
   await page
     .getByRole("button", { name: "Create tournament", exact: true })
     .click();
@@ -487,6 +493,7 @@ test("administrator can manage users and perform audited support actions", async
   await stale
     .getByLabel("Reason for this action", { exact: true })
     .fill("Stale support boundary test");
+  await finishEmptyDraft(stale);
   await page
     .getByRole("button", { name: "End support session", exact: true })
     .click();

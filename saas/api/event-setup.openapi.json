@@ -1,0 +1,789 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Arm Wrestling Hub — tournament setup",
+    "version": "0.6.0",
+    "description": "Implemented setup slice only. Schemas show canonical validated JSON; runtime retains compatible form coercions. New optional fields omitted by older clients preserve existing settings. Default competitive divisions are separate from compatible legacy category/skill eligibility."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SupabaseCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-{project-ref}-auth-token",
+        "description": "Provider-managed HttpOnly cookie family; actual name/chunks vary by configured project. Caller account/role fields are not authority."
+      }
+    }
+  },
+  "paths": {
+    "/tournaments": {
+      "post": {
+        "operationId": "createTournamentWithPresets",
+        "description": "Current promoter owner/admin or platform administrator creates an atomic draft. Explicit classPresets override seedDefaults; empty selections create no classes. No omitted setup defaults are seeded again on rename/open. Presets enforce supplied upper weight ceilings, Masters40+, Woman eligibility and promoter-configured Youth ages. Rules text is separate from waiver/engine rules. Up to20 schedule blocks use validated event-local times (prior-day blocks allowed), stored as UTC instants. Platform administrators require a reason.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Retry identical uncertain delivery with the exact original key/payload; never silently reissue stale commands."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 150
+                  },
+                  "description": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "venue": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 40
+                  },
+                  "endsAt": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "registrationClosesAt": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "visibility": {
+                    "default": "public",
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "unlisted",
+                      "private"
+                    ]
+                  },
+                  "tableCount": {
+                    "default": 4,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "autoAssign": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "waiverText": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "rulesText": {
+                    "type": "string",
+                    "maxLength": 8000
+                  },
+                  "schedule": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 120
+                        },
+                        "startsAt": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 40
+                        },
+                        "endsAt": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "startsAt",
+                        "endsAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "organizationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "seedDefaults": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 500
+                  },
+                  "classPresets": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "divisionName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "presetId": {
+                          "type": "string",
+                          "enum": [
+                            "standard-154",
+                            "standard-155",
+                            "detailed",
+                            "semi-pro",
+                            "masters-two",
+                            "masters-three",
+                            "woman-two",
+                            "youth-open"
+                          ]
+                        },
+                        "arms": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "Right",
+                              "Left"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "divisionName",
+                        "presetId",
+                        "arms"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "description",
+                  "venue",
+                  "startsAt",
+                  "endsAt",
+                  "timeZone",
+                  "registrationClosesAt",
+                  "visibility",
+                  "tableCount",
+                  "autoAssign",
+                  "waiverText",
+                  "organizationId",
+                  "seedDefaults"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed draft or command receipt."
+          },
+          "400": {
+            "description": "Invalid body, presets, rules or event-local schedule."
+          },
+          "401": {
+            "description": "Missing verified current session."
+          },
+          "404": {
+            "description": "Event/promoter unavailable or current authority denied."
+          },
+          "409": {
+            "description": "Conflicting class rules, begun competition, locked roster or uncertain actor/support context."
+          },
+          "412": {
+            "description": "Stale revision; review current committed state."
+          },
+          "413": {
+            "description": "Body exceeds32KiB."
+          },
+          "415": {
+            "description": "JSON required."
+          },
+          "500": {
+            "description": "Private diagnostics suppressed."
+          }
+        }
+      }
+    },
+    "/tournaments/{eventId}/commands": {
+      "post": {
+        "operationId": "tournamentSetupCommand",
+        "description": "This slice covers configure, custom division create/update, division.presets and bracket.reshuffle. Capabilities, event lock, reasons, revision/idempotency/audit, existing eligibility, capacity and roster locks apply. Presets insert once/preserve identical classes and roll back all conflicting batches. Reshuffle requires no recorded match start/score anywhere in immutable tournament history, preserves the previous draw/version, creates a changed unplayed draw and reschedules tables safely. Undo does not restore reshuffle permission. Omitted rulesText/schedule/divisionName preserve configured values; explicit empty rules/schedule clear them.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Retry identical uncertain delivery with the exact original key/payload; never silently reissue stale commands."
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "command": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "configure"
+                          },
+                          "settings": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 150
+                              },
+                              "description": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              "venue": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "minLength": 10,
+                                "maxLength": 40
+                              },
+                              "endsAt": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "timeZone": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "registrationClosesAt": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              "visibility": {
+                                "default": "public",
+                                "type": "string",
+                                "enum": [
+                                  "public",
+                                  "unlisted",
+                                  "private"
+                                ]
+                              },
+                              "tableCount": {
+                                "default": 4,
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "autoAssign": {
+                                "default": true,
+                                "type": "boolean"
+                              },
+                              "waiverText": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              "rulesText": {
+                                "type": "string",
+                                "maxLength": 8000
+                              },
+                              "schedule": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 120
+                                    },
+                                    "startsAt": {
+                                      "type": "string",
+                                      "minLength": 10,
+                                      "maxLength": 40
+                                    },
+                                    "endsAt": {
+                                      "type": "string",
+                                      "minLength": 10,
+                                      "maxLength": 40
+                                    }
+                                  },
+                                  "required": [
+                                    "title",
+                                    "startsAt",
+                                    "endsAt"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "description",
+                              "venue",
+                              "startsAt",
+                              "endsAt",
+                              "timeZone",
+                              "registrationClosesAt",
+                              "visibility",
+                              "tableCount",
+                              "autoAssign",
+                              "waiverText"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "reason": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "settings",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "division.presets"
+                          },
+                          "selections": {
+                            "minItems": 1,
+                            "maxItems": 12,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "divisionName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "presetId": {
+                                  "type": "string",
+                                  "enum": [
+                                    "standard-154",
+                                    "standard-155",
+                                    "detailed",
+                                    "semi-pro",
+                                    "masters-two",
+                                    "masters-three",
+                                    "woman-two",
+                                    "youth-open"
+                                  ]
+                                },
+                                "arms": {
+                                  "minItems": 1,
+                                  "maxItems": 2,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Right",
+                                      "Left"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "divisionName",
+                                "presetId",
+                                "arms"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "reason": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "selections",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "division.create"
+                          },
+                          "division": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              },
+                              "divisionName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "category": {
+                                "default": "Open",
+                                "type": "string",
+                                "enum": [
+                                  "Men",
+                                  "Women",
+                                  "Masters",
+                                  "Kids",
+                                  "Open",
+                                  "Custom"
+                                ]
+                              },
+                              "skill": {
+                                "default": "Open",
+                                "type": "string",
+                                "enum": [
+                                  "Amateur",
+                                  "Pro",
+                                  "Open"
+                                ]
+                              },
+                              "minAge": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "maxAge": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "minWeight": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "maxWeight": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "weightUnit": {
+                                "default": "lb",
+                                "type": "string",
+                                "enum": [
+                                  "lb",
+                                  "kg"
+                                ]
+                              },
+                              "capacity": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "category",
+                              "skill",
+                              "weightUnit"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "arms": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Right",
+                                "Left"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "division",
+                          "arms"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "division.update"
+                          },
+                          "divisionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "division": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 150
+                              },
+                              "divisionName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "category": {
+                                "default": "Open",
+                                "type": "string",
+                                "enum": [
+                                  "Men",
+                                  "Women",
+                                  "Masters",
+                                  "Kids",
+                                  "Open",
+                                  "Custom"
+                                ]
+                              },
+                              "skill": {
+                                "default": "Open",
+                                "type": "string",
+                                "enum": [
+                                  "Amateur",
+                                  "Pro",
+                                  "Open"
+                                ]
+                              },
+                              "minAge": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "maxAge": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "minWeight": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "maxWeight": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "weightUnit": {
+                                "default": "lb",
+                                "type": "string",
+                                "enum": [
+                                  "lb",
+                                  "kg"
+                                ]
+                              },
+                              "capacity": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "category",
+                              "skill",
+                              "weightUnit"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "bothArms": {
+                            "default": true,
+                            "type": "boolean"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "divisionId",
+                          "division",
+                          "bothArms",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "bracket.reshuffle"
+                          },
+                          "bracketId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 500
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "bracketId",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "command"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed draft or command receipt."
+          },
+          "400": {
+            "description": "Invalid body, presets, rules or event-local schedule."
+          },
+          "401": {
+            "description": "Missing verified current session."
+          },
+          "404": {
+            "description": "Event/promoter unavailable or current authority denied."
+          },
+          "409": {
+            "description": "Conflicting class rules, begun competition, locked roster or uncertain actor/support context."
+          },
+          "412": {
+            "description": "Stale revision; review current committed state."
+          },
+          "413": {
+            "description": "Body exceeds32KiB."
+          },
+          "415": {
+            "description": "JSON required."
+          },
+          "500": {
+            "description": "Private diagnostics suppressed."
+          }
+        }
+      }
+    }
+  }
+}

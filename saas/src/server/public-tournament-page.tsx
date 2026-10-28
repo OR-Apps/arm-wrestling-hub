@@ -9,10 +9,19 @@ import { HttpError } from "./http-errors";
 export async function PublicTournamentPage({
   id,
   view = "overview",
+  requestedView,
 }: {
   id: string;
   view?: string;
+  requestedView?: string;
 }) {
+  const selectedView =
+    requestedView &&
+    ["overview", "registration", "entrants", "brackets", "tables"].includes(
+      requestedView,
+    )
+      ? requestedView
+      : undefined;
   const actor = await currentIdentity(),
     parsed = uuidSchema.safeParse(id);
   if (!parsed.success) notFound();
@@ -31,13 +40,16 @@ export async function PublicTournamentPage({
       <TournamentWorkspace
         initial={snapshot}
         publicView
-        registrationPage={view === "register"}
+        registrationPage={view === "register" && !selectedView}
         initialView={
-          view === "live" || view === "display"
+          selectedView ??
+          (view === "live" || view === "display"
             ? "tables"
             : view === "results" || view === "bracket"
               ? "brackets"
-              : "overview"
+              : view === "entrants"
+                ? "entrants"
+                : "overview")
         }
         actorId={actor?.id}
         actorName={actor?.display_name}

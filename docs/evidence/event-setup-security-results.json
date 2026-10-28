@@ -1,0 +1,21 @@
+{
+  "checks": 14,
+  "scenarios": [
+    "explicit presets override legacy defaults once and store real eligible bounds",
+    "public rules/schedule enrichment and group labels exclude private roster fields",
+    "legacy settings omissions preserve rules/schedule; explicit empty values clear them",
+    "reapplying identical presets preserves edits and creates no duplicate classes",
+    "conflicting preset rules roll back the whole batch and receipt",
+    "cross-promoter preset/metadata access and forged administrator flags cannot grant authority",
+    "old direct/import insert paths derive competitive groups without replacing category/skill",
+    "public flat roster publishes only confirmed consented entries and keeps waitlists private",
+    "pre-start reshuffle retains original version, changes the actual draw and remains idempotent",
+    "cross-promoter reshuffle fails and generated rosters stay locked",
+    "the first table start permanently closes reshuffling across both arms",
+    "a score followed by undo cannot restore reshuffle permission",
+    "private own-registration setup exposes no other classes, people or public roster",
+    "new private projection/start helpers have no browser execution grants and retain fixed search paths"
+  ],
+  "localOnly": true,
+  "hostedMutation": false
+}

@@ -64,11 +64,13 @@ export function DataForm({
   label,
   onSubmit,
   children,
+  onFieldChange,
 }: {
   fields: InputField[];
   label: string;
   onSubmit: (values: Record<string, string | boolean>) => Promise<Reply | void>;
   children?: React.ReactNode;
+  onFieldChange?: (name: string, value: string | boolean) => void;
 }) {
   const ready = useFormReady();
   const id = useId(),
@@ -110,6 +112,9 @@ export function DataForm({
                   type="checkbox"
                   name={field.name}
                   defaultChecked={Boolean(field.value)}
+                  onChange={(event) =>
+                    onFieldChange?.(field.name, event.target.checked)
+                  }
                   required={field.required ?? false}
                 />
                 {field.label}
@@ -122,6 +127,9 @@ export function DataForm({
                     id={`${id}-${field.name}`}
                     name={field.name}
                     defaultValue={String(field.value ?? "")}
+                    onChange={(event) =>
+                      onFieldChange?.(field.name, event.target.value)
+                    }
                     required={field.required ?? true}
                   >
                     {field.options.map((option) => (
@@ -136,6 +144,9 @@ export function DataForm({
                     name={field.name}
                     defaultValue={String(field.value ?? "")}
                     rows={4}
+                    onChange={(event) =>
+                      onFieldChange?.(field.name, event.target.value)
+                    }
                     maxLength={field.maxLength ?? 4000}
                     required={field.required ?? true}
                   />
@@ -145,6 +156,9 @@ export function DataForm({
                     name={field.name}
                     type={field.type ?? "text"}
                     readOnly={field.readOnly}
+                    onChange={(event) =>
+                      onFieldChange?.(field.name, event.target.value)
+                    }
                     defaultValue={String(field.value ?? "")}
                     required={field.required ?? true}
                     min={field.min}
