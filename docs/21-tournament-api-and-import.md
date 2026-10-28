@@ -1,6 +1,8 @@
-# Tournament API and historical import, version 0.2.0
+# Tournament API and historical import
 
 This documents implemented routes. Earlier architecture/OpenAPI proposals retain future capabilities and are not a promise that every proposed endpoint exists. Runtime input schemas in `saas/src/contracts/tournaments.ts` are authoritative. Domain services live outside route/page handlers; future features extend explicit permissions, schemas, migrations and versioned engine/ruleset snapshots.
+
+The v0.5.0 registration additions and actual rollout evidence are in [guide 27](27-tournament-registration-workflow.md); the generated implemented slice is `saas/api/registration.openapi.json`. Earlier import/engine behavior below remains preserved.
 
 ## Request boundaries
 
@@ -16,9 +18,10 @@ All paths below are relative to `/api/v1`.
 |---|---|
 | GET `/tournaments` | Current user's accessible staff/participant events; administrators see all. |
 | POST `/tournaments` | Owner/admin creates for their promoter; platform admin creates for any promoter with a reason. Draft first. |
-| GET `/tournaments/{id}` | Authorized snapshot; participant fallback is public-safe plus their own entries. |
+| GET `/tournaments/{id}` | Authorized staff snapshot; public participant fallback is public-safe plus own entries. Private entrants receive an own-registration-only summary, with no other competitors/staff/graphs. |
 | POST `/tournaments/{id}/commands` | Closed command union, revision, idempotency, current permission, event/actor locks and audit. |
 | POST `/tournaments/{id}/register` | Verified self-registration; atomic multi-class/arm input, consent/waiver version, configured eligibility/capacity/waitlist checks. |
+| POST `/tournaments/{id}/registration-accounts/search` | Current event registration managers search eligible active names, including unlisted accounts. Bounded/paginated/throttled; no contact or Auth IDs, no-store, no raw query in audit. No idempotency key required. |
 | GET `/public/tournaments` | Public discovery; excludes drafts, private and unlisted events. |
 | GET `/public/tournaments/{id}` | Published public/unlisted projection, including privacy-filtered committed updates. Staff/account/eligibility details excluded. |
 | GET `/tournaments/{id}/participants/{participantId}` | Explicit private eligibility read, owned participant or registration manager; audited. |

@@ -2,6 +2,8 @@
 
 Updated 27 October 2026. The user requires every supported Flask workflow plus the original SaaS scope, with room for future features. The tables retain the complete requirements. Candidate 0.2.0 implements the legacy workflows and core SaaS event/access increment described below; future scope is not silently removed. MFA remains explicitly deferred.
 
+Current v0.5.0 registration implementation/rollout evidence is in [guide 27](27-tournament-registration-workflow.md): connected setup/open/share/entry controls, approved eligible-account name search, stable account-linked entries and private own-entry summaries. Local acceptance passes 188 unit cases (including the same 132 Flask scenarios), 104 database checks plus historical imports and 18 browser flows. Historical candidate counts below describe the original increment. Signup phone is now optional and email confirmation deferred as recorded in [26](26-signup-phone-and-email-deferral.md).
+
 ## Candidate implementation evidence
 
 L01–L20 now have application modules: independent persisted event IDs; defaults seeded once; custom classes and both arms; stable accountless/self identities; guarded rosters; fixed double elimination/finals/placements; descendant-aware corrections; reset/cancel history; graph/list/path/loss views; automatic/manual conflict-safe tables; announcer/live displays and polling; archived fixed/wave import. The engine matches **132 frozen original-Python scenarios**. The real tournament/security suite passes **22 cases**, the foundation suite **19**, and browser acceptance **7 flows** (including QR decoding, print/mobile, conditional reset final, user access changes, support actions/attribution/stale tabs). Explicit support expiry also passes browser verification.
@@ -55,7 +57,7 @@ Name autocapitalization, shared admin credentials and global event selection are
 
 | ID | Original/new requirement | Module / milestone | Scope and acceptance |
 |---|---|---|---|
-| N01 | Email/private-cell/password registration | Identity / 2A | Email/password sign-in/recovery; required private cell contact, no phone uniqueness/login/MFA. |
+| N01 | Email/private-cell/password registration | Identity / 2A | Email/password sign-in/recovery; optional private cell contact with US-default country selector. Signup confirmation deferred; no phone uniqueness/login/MFA. |
 | N02 | Google/Facebook/Microsoft alternatives, identity linking | Identity / 2A adapters, 2B real tests | Social optional to users; all requested providers retain scope; do not claim unconfigured buttons work. |
 | N03 | Profile updates, verification, recovery, deactivation | Identity / 2A–2B | Current account status and sessions enforce changes. |
 | N04 | Organizations, differing cross-org roles and controlled onboarding | Organizations/authorization / 2A–2B | Pending requests grant nothing; approval/invitations/suspension audited. |

@@ -149,9 +149,10 @@ export async function eventList(actor: Identity | null, discovery = false) {
           "insert into app.audit_events(actor_id,action,reason) values($1,'platform.tournaments.read',current_setting('app.reason',true))",
           [actor.id],
         );
+      // List responses are shared with entrants: enumerate display fields so internal creator/account columns never escape.
       return rows<Tournament>(
         client,
-        "select t.*,private.promoter_label(t.id) promoter,private.can_tournament(t.id,'tournament.read') viewer_is_staff,exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) viewer_has_registration,(select count(*)::int from app.registration_entries e join app.event_participants p on p.id=e.participant_id where e.tournament_id=t.id and p.user_id=$1 and e.status<>'cancelled') viewer_entry_count from app.tournaments t where private.can_tournament(t.id,'tournament.read') or exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) order by (t.starts_at<now()),case when t.starts_at>=now() then t.starts_at end asc,case when t.starts_at<now() then t.starts_at end desc,t.id limit 100",
+        "select t.id,t.organization_id,t.name,t.description,t.venue,t.starts_at,t.ends_at,t.time_zone,t.registration_closes_at,t.visibility,t.status,t.published_at,t.table_count,t.auto_assign,t.waiver_text,t.waiver_version,t.revision,private.promoter_label(t.id) promoter,private.can_tournament(t.id,'tournament.read') viewer_is_staff,exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) viewer_has_registration,(select count(*)::int from app.registration_entries e join app.event_participants p on p.id=e.participant_id where e.tournament_id=t.id and p.user_id=$1 and e.status<>'cancelled') viewer_entry_count from app.tournaments t where private.can_tournament(t.id,'tournament.read') or exists(select 1 from app.event_participants p where p.tournament_id=t.id and p.user_id=$1) order by (t.starts_at<now()),case when t.starts_at>=now() then t.starts_at end asc,case when t.starts_at<now() then t.starts_at end desc,t.id limit 100",
         [actor.id],
       );
     },

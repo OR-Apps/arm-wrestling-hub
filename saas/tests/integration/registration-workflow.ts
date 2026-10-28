@@ -409,6 +409,20 @@ try {
     },
   );
   await check(
+    "entrant tournament lists omit creator account identifiers",
+    async () => {
+      const listed = await eventList(identity(target)),
+        item = listed.find((t) => t.id === event.id)!;
+      assert.ok(item);
+      assert.equal(item.viewer_has_registration, true);
+      assert.equal(item.viewer_is_staff, false);
+      assert.equal(item.viewer_entry_count, 2);
+      // The event's creator is another account; entrants need display fields, not that person's global Auth identifier.
+      assert.ok(!("created_by" in item));
+      assert.ok(!JSON.stringify(listed).includes(a.id));
+    },
+  );
+  await check(
     "a same-name guest stays separate and waitlist statuses appear in the linked user's own view",
     async () => {
       const guest = await command(event.id, a, {
