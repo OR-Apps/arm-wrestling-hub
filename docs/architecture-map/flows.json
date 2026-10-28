@@ -1,0 +1,3070 @@
+{
+  "flows": [
+    {
+      "id": "auth-sign-in-sign-up",
+      "group": "Accounts & sessions",
+      "name": "Sign-in and sign-up with email/password",
+      "desc": "A visitor submits the sign-in or sign-up form. The router checks the configured Origin and rate limits, calls Supabase Auth, then verifies the resulting identity is an active app user before returning a redirect. Sign-up auto-confirms (email confirmation is deferred) and may store an optional private cell number.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/auth/sign-in · /auth/sign-up · /auth/recover",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Password flow",
+          "value": "Supabase signInWithPassword / signUp; the browser only ever receives HttpOnly cookies."
+        },
+        {
+          "label": "Abuse control",
+          "value": "Rate limits: 100/15 min per source and 12/15 min per account, hashed keys."
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-auth-forms",
+          "label": "Auth forms (browser)\nsign-in · sign-up · recover",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "ActionForm / SocialButtons client components POST JSON to /api/v1/auth/*; the server answers with a redirect target.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/forms.tsx#L26",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Refreshes Supabase session cookies before rendering and marks matched responses private/no-store; authorization is never decided from a cookie alone.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L31",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Append-only audit events, request receipts, hashed rate-limit counters, session validity and support grants.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/0001_foundation.sql#L62",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "ext-supabase-auth",
+          "label": "Supabase Auth\n(GoTrue)",
+          "kind": "external",
+          "type": "external",
+          "desc": "Password/OAuth sign-in, sessions, JWT claims, recovery and confirmation. Hosted project in production, local stack in development.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/supabase.ts#L7",
+          "ns": "Supabase"
+        },
+        {
+          "comp": "identity",
+          "label": "Identity resolver\ncurrentIdentity()",
+          "kind": "service",
+          "type": "service",
+          "desc": "Verifies the Supabase user and JWT claims, checks the live app.users activation and auth session, then applies any support grant.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L13",
+          "ns": "server/identity.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/database.ts#L22",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-accounts",
+          "label": "Postgres: accounts\napp.users · organizations · memberships",
+          "kind": "store",
+          "type": "store",
+          "desc": "Profiles, platform-admin flag, private contacts, promoter applications, organizations and memberships (RLS-protected).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/0001_foundation.sql#L12",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST /api/v1/auth/sign-in | sign-up | recover",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/[screen]/page.tsx#L178"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "authRateLimit → consume_rate_limit(key, max, 900)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L76"
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "signInWithPassword / signUp / resetPasswordForEmail",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L78",
+          "emphasis": true
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "label": "currentIdentity() — active-user gate",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L84"
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "label": "getUser() / getClaims()",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L16"
+        },
+        {
+          "from": 2,
+          "to": 7,
+          "label": "withIdentity(): store signup contact",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L126"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "select private.collect_signup_contact($1,$2)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L127",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "auth-oauth-email-link",
+      "group": "Accounts & sessions",
+      "name": "Social sign-in and email-link return (PKCE)",
+      "desc": "Social sign-in starts at the API router, which asks Supabase for a provider URL (only for providers in AUTH_PROVIDERS). After the provider and Supabase redirect back, /auth/callback exchanges the single-use code for session cookies and redirects only to an allow-listed local destination. Email confirmation and password-recovery links return through the same route.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/auth/social → GET /auth/callback?code=…",
+      "steps": [
+        {
+          "comp": "ui-auth-forms",
+          "label": "Auth forms (browser)\nsign-in · sign-up · recover",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "SocialButtons POSTs the chosen provider and navigates to the returned provider URL.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/forms.tsx#L195",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L152",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "ext-supabase-auth",
+          "label": "Supabase Auth\n(GoTrue)",
+          "kind": "external",
+          "type": "external",
+          "desc": "Builds the provider authorization URL and later exchanges the PKCE code.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L159",
+          "ns": "Supabase"
+        },
+        {
+          "comp": "ext-social-idp",
+          "label": "Social identity providers\nGoogle · Facebook · Microsoft",
+          "kind": "external",
+          "type": "external",
+          "desc": "Provider consent screen; returns the user to Supabase, which redirects to the app.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L154",
+          "ns": "OAuth"
+        },
+        {
+          "comp": "auth-callback",
+          "label": "Auth callback route\napp/auth/callback",
+          "kind": "service",
+          "type": "service",
+          "desc": "Exchanges the PKCE code on the server and redirects only to an allow-listed local path.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L14",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "rsc-pages",
+          "label": "Server-rendered pages\nApp Router RSC",
+          "kind": "service",
+          "type": "service",
+          "desc": "Server components call server modules directly (no HTTP hop) after requireIdentity()/currentIdentity().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/layout.tsx#L19",
+          "ns": "Next.js App Router"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST /api/v1/auth/social {provider}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/forms.tsx#L195"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 7,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "signInWithOAuth({provider, redirectTo: /auth/callback})",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L159",
+          "emphasis": true
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "302 to provider authorize URL (returned as {redirect})",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L168"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "provider → Supabase → 302 GET /auth/callback?code=",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L11"
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "label": "exchangeCodeForSession(code)",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L14",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "302 → authDestination(next | hub-return)",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L21"
+        }
+      ]
+    },
+    {
+      "id": "session-identity",
+      "group": "Accounts & sessions",
+      "name": "Session refresh and identity resolution on every private page",
+      "desc": "Each protected navigation passes through the proxy (cookie refresh), then a server component calls requireIdentity(). Identity is never trusted from a cookie: the Supabase user is verified, the JWT claims are verified, the app.users row must exist and be active, the Auth session must still be valid, and an optional support-grant cookie is resolved server-side.",
+      "entryType": "browser",
+      "entryLabel": "GET /dashboard, /tournaments, /t/… (any page with sb-* cookies)",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Layers",
+          "value": "proxy refresh → getUser → getClaims → app.users → valid_auth_session → resolve_support"
+        },
+        {
+          "label": "Cache policy",
+          "value": "Responses are private, no-store; React cache() dedupes identity per request only."
+        }
+      ],
+      "steps": [
+        {
+          "comp": "browser-page",
+          "label": "Signed-in page request (browser)\n/dashboard · /tournaments · /t/…",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Any navigation carrying Supabase session cookies.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L37",
+          "ns": "Browser"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "ext-supabase-auth",
+          "label": "Supabase Auth\n(GoTrue)",
+          "kind": "external",
+          "type": "external",
+          "desc": "Password/OAuth sign-in, sessions, JWT claims, recovery and confirmation. Hosted project in production, local stack in development.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L32",
+          "ns": "Supabase"
+        },
+        {
+          "comp": "rsc-pages",
+          "label": "Server-rendered pages\nApp Router RSC",
+          "kind": "service",
+          "type": "service",
+          "desc": "Root layout and each page call currentIdentity()/requireIdentity(); a missing identity redirects to /sign-in.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/layout.tsx#L19",
+          "ns": "Next.js App Router"
+        },
+        {
+          "comp": "identity",
+          "label": "Identity resolver\ncurrentIdentity()",
+          "kind": "service",
+          "type": "service",
+          "desc": "Verifies the Supabase user and JWT claims, checks the live app.users activation and auth session, then applies any support grant.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L13",
+          "ns": "server/identity.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/database.ts#L22",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-accounts",
+          "label": "Postgres: accounts\napp.users · organizations · memberships",
+          "kind": "store",
+          "type": "store",
+          "desc": "app.users supplies display name, platform-admin flag and activation status.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L21",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.valid_auth_session and private.resolve_support check live session validity and any active support grant.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L31",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "matched route (sb-* cookies present)",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L37"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "auth.getUser() — refresh tokens, rewrite cookies",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L32"
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "NextResponse.next() with refreshed cookies, private/no-store",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L33"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "currentIdentity() / requireIdentity()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/layout.tsx#L19"
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "label": "getUser() then getClaims() — must match, session_id required",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L26",
+          "emphasis": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "withActor(userId): read profile, validate session, resolve support",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L18"
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "select … from app.users where id=$1",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L21"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "private.valid_auth_session($1,$2) · private.resolve_support($1,$2)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L65"
+        }
+      ]
+    },
+    {
+      "id": "admin-support-session",
+      "group": "Accounts & sessions",
+      "name": "Administrator support session (acting as a user)",
+      "desc": "A platform administrator with a recent primary sign-in starts a reason-bound support session for a user. The server stores only the hash of an opaque token bound to the Auth session and sets an HttpOnly cookie; later requests resolve the grant live, and every support query is audited.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/support/start",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Re-auth window",
+          "value": "requireRecentAdministrator: primary sign-in within 15 minutes"
+        },
+        {
+          "label": "Never from cookie",
+          "value": "The cookie is an opaque token; the acting-as user is resolved from the database grant."
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-admin-directory",
+          "label": "User directory (admin browser)\n/users",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Platform-administrator user search, role edits and support-session launch.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/user-directory.tsx#L217",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Dispatches support/* to the tournament adapter (isTournamentPath).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L66",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "support-svc",
+          "label": "Support sessions\nserver/support.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Administrator-initiated, reason-bound, time-limited acting-as grants bound to the Auth session via an opaque hashed cookie token.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L26",
+          "ns": "server/support.ts"
+        },
+        {
+          "comp": "identity",
+          "label": "Identity resolver\ncurrentIdentity()",
+          "kind": "service",
+          "type": "service",
+          "desc": "realIdentity() ignores any existing support cookie so grants cannot chain.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L27",
+          "ns": "server/identity.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L34",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.start_support stores the hashed token, subject, reason and expiry; audit_events records support.access.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L35",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST /api/v1/support/start {userId, reason}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/user-directory.tsx#L217"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost(path, request, body)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "requireRecentAdministrator → startSupport(userId, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L79",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "realIdentity()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L27"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "withIdentity(admin, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L34"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "select private.start_support($1,$2,$3)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/support.ts#L35",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "promoter-application-review",
+      "group": "Accounts & sessions",
+      "name": "Promoter application and administrator review",
+      "desc": "A signed-in user applies for a promoter workspace; the application row and an audit event are written in one actor transaction. A platform administrator approves or declines through private.review_application, which creates the organization on approval.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/promoter-applications · /promoter-applications/{id}/review",
+      "steps": [
+        {
+          "comp": "ui-account-screens",
+          "label": "Account screens (browser)\n/dashboard · /profile · /organizations",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Dashboard, profile and promoter-application forms rendered by the [screen] route and submitted through ActionForm.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/[screen]/page.tsx#L438",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L211",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "identity",
+          "label": "Identity resolver\ncurrentIdentity()",
+          "kind": "service",
+          "type": "service",
+          "desc": "Requires an active signed-in actor; review additionally requires is_platform_admin.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L175",
+          "ns": "server/identity.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L213",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-accounts",
+          "label": "Postgres: accounts\napp.users · organizations · memberships",
+          "kind": "store",
+          "type": "store",
+          "desc": "Pending application insert, then private.review_application(approve) creates app.organizations and an owner membership.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L215",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "audit_events: application.submitted / review reasons.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L219",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST application (and admin review)",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/[screen]/page.tsx#L438"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "currentIdentity()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L175"
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "label": "withIdentity(actor, reason, …)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L213"
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "insert promoter_applications · select private.review_application($1,$2)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L234",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "insert audit_events(application.submitted)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L219"
+        }
+      ]
+    },
+    {
+      "id": "tournament-create-open",
+      "group": "Tournaments",
+      "name": "Create a tournament (optionally publish and open registration)",
+      "desc": "The wizard posts one request with an Idempotency-Key. Creation, class-preset seeding, the optional publish-and-open transition and the audit event commit together or not at all; a repeated key returns the original receipt.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/tournaments",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Atomicity",
+          "value": "create + presets + registration_open in one transaction; failed deadline/class check leaves no partial event"
+        },
+        {
+          "label": "Idempotency",
+          "value": "once(): advisory lock + receipt hash on actor, payload and Idempotency-Key"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-tournament-wizard",
+          "label": "Tournament wizard (browser)\n/tournaments/new",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Promoter setup wizard: details, classes, schedule and optional open-registration, posted once with an Idempotency-Key.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-wizard.tsx#L135",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L180",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "tournament-create",
+          "label": "createTournament()\ntournaments.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Atomic create (and optional publish/open) with creation lock, class presets and audit.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L29",
+          "ns": "server/tournaments.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L48",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L40",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "Tournaments, divisions, participants, registration entries, private eligibility details, brackets, table assignments, competition events and legacy archives.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/20261027141320_tournament_registration_access.sql#L6",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Receipt row plus tournament.created / registration.open audit events.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L126",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {organizationId, name, dates, classPresets, openRegistration}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-wizard.tsx#L135"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost(path, request, body)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "createTournament(actor, createTournamentSchema.parse(body), Idempotency-Key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L182",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "withIdentity(actor, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L40"
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "once(client, actor, requestId, input, work)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L44"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "lock_creation · insert tournaments/divisions · promote to registration_open",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L55",
+          "emphasis": true
+        },
+        {
+          "from": 6,
+          "to": 9,
+          "label": "receipt_read / receipt_write · audit insert",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L79"
+        }
+      ]
+    },
+    {
+      "id": "registration-self-service",
+      "group": "Tournaments",
+      "name": "Athlete self-registration for classes and arms",
+      "desc": "A signed-in athlete registers from the public event link. The request must be for a published event, present the current revision and waiver, and pass eligibility for every selected class; capacity/waitlist, the participant identity and the private eligibility details are written under the event lock, then the revision is bumped.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/tournaments/{id}/register",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Duplicate guard",
+          "value": "unique (division, participant); an existing active entry returns 409"
+        },
+        {
+          "label": "Concurrency",
+          "value": "private.lock_event + expectedRevision (412 on stale revision)"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "TournamentWorkspace client: renders the event snapshot, polls for changes and posts commands/registrations through usePost().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L43",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L213",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "registration-svc",
+          "label": "Registration service\nregisterEntries · selfRegister",
+          "kind": "service",
+          "type": "service",
+          "desc": "Validates deadline, waiver, eligibility, capacity/waitlist and creates participant, entries and private eligibility details in one transaction.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L38",
+          "ns": "server/registration.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L86",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "eligibility-domain",
+          "label": "Eligibility rules\ndomain/eligibility.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Pure age/weight/guardian/date validation applied to every registration.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/domain/eligibility.ts#L84",
+          "ns": "domain"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L291",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "event_participants, registration_entries (registered/waitlisted) and participant_private are upserted together.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L240",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Receipt plus registration.self audit event.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L276",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {expectedRevision, registration}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L490"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "selfRegister(actor, eventId, expectedRevision, registration, key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L216",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "once() · lockedEvent(eventId, revision)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L298"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "validateEligibility(input, divisionRules, eventDate)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L98"
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "label": "withIdentity(actor, 'self registration')",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L291"
+        },
+        {
+          "from": 8,
+          "to": 9,
+          "label": "insert entries (registered | waitlisted) + participant_private",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L240",
+          "emphasis": true
+        },
+        {
+          "from": 6,
+          "to": 10,
+          "label": "private.lock_event · receipt_write",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L92"
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "label": "audit(registration.self)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L276"
+        }
+      ]
+    },
+    {
+      "id": "registration-desk-assisted",
+      "group": "Tournaments",
+      "name": "Registration desk: account search and assisted entry",
+      "desc": "Staff search eligible account names (rate-limited and audited), then register the athlete — as a linked account or a walk-in — through the same tournament command pipeline and the same registerEntries() rules as self-registration.",
+      "entryType": "browser",
+      "entryLabel": "POST …/registration-accounts/search → POST …/commands (registration.account | registration.assisted)",
+      "steps": [
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "TournamentWorkspace client: renders the event snapshot, polls for changes and posts commands/registrations through usePost().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/registration-account-picker.tsx#L42",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L86",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "registration-accounts",
+          "label": "Registration account search\nregistration-accounts.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Staff search of eligible account names with a per-actor rate limit and audit.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L12",
+          "ns": "server/registration-accounts.ts"
+        },
+        {
+          "comp": "tournament-commands",
+          "label": "runTournamentCommand()\ntournament-commands.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "One aggregate transaction per command: event lock, expected revision, capability check, mutation, revision bump, audit and competition event.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L217",
+          "ns": "server/tournament-commands.ts"
+        },
+        {
+          "comp": "registration-svc",
+          "label": "Registration service\nregisterEntries · selfRegister",
+          "kind": "service",
+          "type": "service",
+          "desc": "Validates deadline, waiver, eligibility, capacity/waitlist and creates participant, entries and private eligibility details in one transaction.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L550",
+          "ns": "server/registration.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L17",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.search_registration_accounts returns display fields only; registration_account_identity links or creates the event participant.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L39",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Per-actor rate limit counter and audit events.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L53",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST search {query, offset} · POST commands",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/registration-account-picker.tsx#L42"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "searchRegistrationAccounts(actor, eventId, query)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L89"
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "label": "runTournamentCommand(actor, id, revision, command, key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L204",
+          "emphasis": true
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "label": "registerEntries(…, assisted=true, accountProfileId?)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L550",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "label": "withIdentity + permission(registration.manage)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L21"
+        },
+        {
+          "from": 8,
+          "to": 9,
+          "label": "search_registration_accounts · registration_account_identity · insert registration_entries",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L39",
+          "emphasis": true
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "label": "consume_rate_limit(60/min) · audit(registration.accounts.searched)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration-accounts.ts#L31"
+        },
+        {
+          "from": 6,
+          "to": 8,
+          "label": "withIdentity(actor, reason) — command transaction",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L226"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "queries run on the command transaction client (registration_account_identity, entries)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L109"
+        }
+      ]
+    },
+    {
+      "id": "bracket-start-score-finalize",
+      "group": "Tournaments",
+      "name": "Run a bracket: start, call tables, score and finalize",
+      "desc": "Every competition change is a tournament command. After the event lock and expected-revision check and a capability re-check, the command mutates brackets/table assignments/results, bumps the revision, writes an audit row and a competition event, and stores the receipt — all in one transaction. The bracket math itself is a pure domain module.",
+      "entryType": "browser",
+      "entryLabel": "POST /api/v1/tournaments/{id}/commands (bracket.start · table.assign · match.score · bracket.finalize)",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Command capability map",
+          "value": "bracket.manage / table.manage / match.record / results.publish / match.correct"
+        },
+        {
+          "label": "Draw",
+          "value": "createDraw(roster, random 256-bit seed) then generateGraph(draw)"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "TournamentWorkspace client: renders the event snapshot, polls for changes and posts commands/registrations through usePost().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L192",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L201",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "tournament-commands",
+          "label": "runTournamentCommand()\ntournament-commands.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "One aggregate transaction per command: event lock, expected revision, capability check, mutation, revision bump, audit and competition event.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L217",
+          "ns": "server/tournament-commands.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L86",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "bracket-domain",
+          "label": "Bracket engine\ndomain/bracket.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "createDraw/generateGraph on bracket.start, recordWinner on match.score, correction on match.undo.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/domain/bracket.ts#L245",
+          "ns": "domain"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L226",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "brackets (draw + graph + ruleset snapshot), table_assignments, participant_reservations and competition_events.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L697",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Receipt and per-command audit row.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L969",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {expectedRevision, command}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L192"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "runTournamentCommand(actor, eventId, expectedRevision, command, key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L204",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "once() · lockedEvent() · permission(capability(command))",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L236"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "createDraw / generateGraph / recordWinner / correction",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L845",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "label": "withIdentity(actor, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L226"
+        },
+        {
+          "from": 8,
+          "to": 9,
+          "label": "insert brackets · save_scored_graph · set finalized · table_assignments",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L851",
+          "emphasis": true
+        },
+        {
+          "from": 6,
+          "to": 10,
+          "label": "receipt_write · bump_event",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L107"
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "label": "audit(command.type) · competition_events insert",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L969"
+        }
+      ]
+    },
+    {
+      "id": "public-event-view-polling",
+      "group": "Tournaments",
+      "name": "Public event page load and live polling with ETag",
+      "desc": "A printed/QR link renders the public projection on the server; the hydrated client then polls the (public or staff) snapshot endpoint with If-None-Match. The ETag combines revision, current capability string and actor/support identity so stale authority is never served from cache; unchanged data answers 304.",
+      "entryType": "browser",
+      "entryLabel": "GET /t/{id}/live · /results · /register  then  GET /api/v1/public/tournaments/{id}",
+      "annotations": [
+        {
+          "label": "Privacy",
+          "value": "Unpublished events return 404 to the public projection; entrants see only their own registration"
+        },
+        {
+          "label": "Cache",
+          "value": "private, no-store plus ETag conditional requests"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-public-event",
+          "label": "Public event pages (browser)\n/t/[id] · /t/[id]/[view]",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Printable/QR public links for registration, entrants, brackets and live tables; always rendered from the public projection.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/t/[id]/[view]/page.tsx#L5",
+          "ns": "Next.js App Router"
+        },
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Polls the snapshot while the tab is visible and merges only newer revisions.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L112",
+          "ns": "React client"
+        },
+        {
+          "comp": "public-event-page",
+          "label": "PublicTournamentPage\npublic projection only",
+          "kind": "service",
+          "type": "service",
+          "desc": "Renders the whitelisted public snapshot even for signed-in administrators.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/public-tournament-page.tsx#L9",
+          "ns": "server/public-tournament-page.tsx"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L300",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L229",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L173",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L281",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.public_snapshot returns a whitelisted public/live projection; event_setup_projection adds rules, agenda and visibility.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L289",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 2,
+          "label": "<PublicTournamentPage id view/>",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/t/[id]/[view]/page.tsx#L20"
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "label": "eventSnapshot(id, actor, publicOnly=true)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/public-tournament-page.tsx#L28",
+          "emphasis": true
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "label": "GET snapshot (If-None-Match)",
+          "transport": "poll",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-workspace.tsx#L112"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "request continues",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "tournamentGet(path, request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L328"
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "eventSnapshot() after ETag check",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L266",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "revision + can_tournament ETag probe (withIdentity / withActor)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L238"
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "label": "withActor(null) for guests · withIdentity for signed-in",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L281"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "select private.public_snapshot($1)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L289",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "staff-export-share-qr",
+      "group": "Tournaments",
+      "name": "Staff export (CSV/JSON) and registration QR/flyer",
+      "desc": "Staff with the matching capability download the roster export or the registration QR. Each read re-checks capability inside the actor transaction and writes an audit event; the QR is generated server-side from the configured APP_ORIGIN, never a Host header.",
+      "entryType": "browser",
+      "entryLabel": "GET /api/v1/tournaments/{id}/export?format= · /registration-share · /qr.svg",
+      "steps": [
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "TournamentWorkspace client: renders the event snapshot, polls for changes and posts commands/registrations through usePost().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/registration-share.tsx#L22",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L300",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L421",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L427",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.export_event / private.public_snapshot projections used for download and flyer.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L431",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Audit rows: tournament.export, registration.share.read.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L441",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "app-config",
+          "label": "Configuration\nconfig.ts (zod env)",
+          "kind": "service",
+          "type": "service",
+          "desc": "Lazy validation of APP_ORIGIN, SUPABASE_*, DATABASE_URL and AUTH_PROVIDERS; HTTPS enforced in production.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/config.ts#L12",
+          "ns": "server/config.ts"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "GET export / registration-share",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/registration-share.tsx#L22"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "tournamentGet(path, request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L328"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "withIdentity + permission(tournament.export | registration.share)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L429"
+        },
+        {
+          "from": 3,
+          "to": 7,
+          "label": "registrationUrl(APP_ORIGIN, eventId) → QR SVG",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L369"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "select private.export_event($1)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L431",
+          "emphasis": true
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "label": "audit(tournament.export)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L441"
+        }
+      ]
+    },
+    {
+      "id": "tournament-trash-restore",
+      "group": "Tournaments",
+      "name": "Move a tournament to Trash and restore it",
+      "desc": "Owners/administrators trash or restore an event with a typed confirmation, the expected revision and an Idempotency-Key. Cleanup is an aggregate-locked SQL mutation under the same receipt protocol; entries and results are preserved.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/tournaments/{id}/trash · /restore",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Recoverable",
+          "value": "Trash hides but never deletes entries, brackets or results"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-tournament-workspace",
+          "label": "Tournament workspace (browser)\nstaff + entrant client",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "TournamentWorkspace client: renders the event snapshot, polls for changes and posts commands/registrations through usePost().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-trash.tsx#L47",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "tournament-api",
+          "label": "Tournament API adapter\ntournament-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Parses ids/schemas and routes tournaments, public, users, support, memberships and user-lookup resources.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L191",
+          "ns": "server/tournament-api.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L48",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-trash.ts#L27",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "private.change_tournament_trash locks the aggregate, checks owner/admin authority and the confirmation, then flips the trashed state and bumps the revision.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-trash.ts#L31",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Receipt (and audit inside the SQL function).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L79",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {expectedRevision, confirmation, reason}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/tournament-trash.tsx#L47"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "tournamentPost()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L43"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L42"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "changeTournamentTrash(actor, id, input, restore, key) → once()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-api.ts#L193",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "withIdentity(actor, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-trash.ts#L27"
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "label": "select private.change_tournament_trash($1,$2,$3,$4)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-trash.ts#L31",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "label": "receipt_read / receipt_write",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L79"
+        }
+      ]
+    },
+    {
+      "id": "puller-profile-photo-challenge",
+      "group": "Pullers & promoters",
+      "name": "Puller profile, photo upload and supermatch challenge",
+      "desc": "Owned writes always target the caller's own profile. Photos are base64-decoded, size/format checked, decoded with a pixel limit and re-encoded to a 192px JPEG with sharp before the private function stores the bytes. Challenges follow a request/accept lifecycle with revision checks.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/pullers/me · /pullers/me/photo · /challenges",
+      "annotations": [
+        {
+          "label": "Photo pipeline",
+          "value": "≤21 KB upload, JPEG/PNG/WebP only, 1 MP decode limit, EXIF stripped by re-encode"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-puller-screens",
+          "label": "Puller & challenge screens (browser)\n/pullers · /challenges",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Puller profile editor, photo upload, affiliation and supermatch challenge forms.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/puller-editor.tsx#L115",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L38",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "puller-api",
+          "label": "Puller adapter\npuller-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Routes pullers, challenges and affiliations; owned writes always use the caller's identity, never a posted id.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/puller-api.ts#L25",
+          "ns": "server/puller-api.ts"
+        },
+        {
+          "comp": "puller-svc",
+          "label": "Puller service\npullers.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Profile/photo/challenge/affiliation transactions and public projections; photos are re-encoded with sharp.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L108",
+          "ns": "server/pullers.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L48",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L190",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-pullers",
+          "label": "Postgres: pullers\nprofiles · photos · challenges · affiliations",
+          "kind": "store",
+          "type": "store",
+          "desc": "Public puller profiles (optional JPEG photo), supermatch challenges and approved affiliations.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/20261027214717_puller_profiles_challenges_affiliations.sql#L14",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Idempotency receipt rows; profile saves also append puller.profile.updated audit events.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L79",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {expectedRevision, data (base64)}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/puller-editor.tsx#L115"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "pullerPost(path, request, body)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L39"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L38"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "savePuller / savePhoto / sendChallenge (Idempotency-Key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/puller-api.ts#L36",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "once(c, actor, key, {scope, input})",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L192"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "withIdentity(actor, 'update own puller photograph')",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L190"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "select private.save_puller_photo(bytes, expectedRevision)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L193",
+          "emphasis": true
+        },
+        {
+          "from": 6,
+          "to": 9,
+          "label": "receipt_write",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L79"
+        }
+      ]
+    },
+    {
+      "id": "promoter-update-follow-email",
+      "group": "Pullers & promoters",
+      "name": "Promoter announcement → notification outbox → local mailbox",
+      "desc": "A promoter owner (or administrator, with a reason) publishes an update. A database trigger enqueues a notification event and per-follower deliveries. Follow emails are currently in the roadmap backlog, so follow endpoints return 409 and the operator mail pump refuses to process deliveries; when enabled, the pump re-checks eligibility and sends to the local Mailpit mailbox only.",
+      "entryType": "browser form",
+      "entryLabel": "POST /api/v1/promoters/{id}/updates  →  npm run notifications:local",
+      "annotations": [
+        {
+          "label": "Current state",
+          "value": "Backlog: private.follow_emails_enabled() is false; worker is not run"
+        },
+        {
+          "label": "Delivery",
+          "value": "FOR UPDATE SKIP LOCKED, bounded retries, stable Message-ID, List-Unsubscribe token"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-promoter-editor",
+          "label": "Promoter editor (browser)\n/promoters/[slug]",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Promoter profile editor and announcement publisher for owners and administrators.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/promoter-editor.tsx#L119",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L41",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "promoter-api",
+          "label": "Promoter adapter\npromoter-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Routes promoter directory, follow, profile and update endpoints.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoter-api.ts#L20",
+          "ns": "server/promoter-api.ts"
+        },
+        {
+          "comp": "promoter-svc",
+          "label": "Promoter service\npromoters.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Profile and announcement transactions; follow endpoints are gated by the follow-email feature flag.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L151",
+          "ns": "server/promoters.ts"
+        },
+        {
+          "comp": "tournament-store",
+          "label": "tournament-store\nonce · audit · snapshots",
+          "kind": "service",
+          "type": "service",
+          "desc": "Idempotency receipts, audit writer, event lock/revision helpers and the staff/entrant/public snapshot projections.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-store.ts#L48",
+          "ns": "server/tournament-store.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L161",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-promoters",
+          "label": "Postgres: promoters\nprofiles · follows · updates · email outbox",
+          "kind": "store",
+          "type": "store",
+          "desc": "promoter_updates insert fires trigger promoter_update_email → private.enqueue_promoter_event → promoter_email_deliveries (one per active follower).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L171",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "op-mail-dispatch",
+          "label": "Operator: npm run notifications:local",
+          "kind": "entry",
+          "type": "cron",
+          "desc": "Local mailbox pump for queued promoter notification deliveries (paused while follow emails are in the backlog).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/dispatch-promoter-emails.ts#L11",
+          "ns": "scripts/dispatch-promoter-emails.ts"
+        },
+        {
+          "comp": "promoter-mailer",
+          "label": "promoter-mailer.ts\ndispatchLocalPromoterEmails",
+          "kind": "worker",
+          "type": "worker",
+          "desc": "SKIP LOCKED delivery loop with eligibility re-check, opt-out token creation and bounded retries.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L35",
+          "ns": "scripts"
+        },
+        {
+          "comp": "ext-mailpit",
+          "label": "Local mailbox (Mailpit)\n/api/v1/send",
+          "kind": "egress",
+          "type": "egress",
+          "desc": "Local-only message store; this path never releases mail to an external SMTP relay.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L103",
+          "ns": "local development"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "POST {kind, title, body, reason?}",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/promoter-editor.tsx#L119"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "request continues with refreshed cookies",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "promoterPost(path, request, body)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L41"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "label": "body parsed",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L41"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "publishPromoterUpdate(actor, id, input, key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoter-api.ts#L52",
+          "emphasis": true
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "once()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L163"
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "label": "withIdentity(actor, reason)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L161"
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "label": "lock_creation · insert promoter_updates → trigger enqueues deliveries",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L171",
+          "emphasis": true
+        },
+        {
+          "from": 9,
+          "to": 10,
+          "label": "dispatchLocalPromoterEmails()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/dispatch-promoter-emails.ts#L11"
+        },
+        {
+          "from": 10,
+          "to": 8,
+          "label": "follow_emails_enabled · claim pending delivery FOR UPDATE SKIP LOCKED · mark sent",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L54"
+        },
+        {
+          "from": 10,
+          "to": 11,
+          "label": "POST /api/v1/send (local mailbox only)",
+          "transport": "email",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L103",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "public-browse-directories",
+      "group": "Public discovery",
+      "name": "Public browse: events, pullers, promoters and roadmap",
+      "desc": "Public pages render on the server by calling service modules directly — no API hop. Sample events/pullers come from a fixed-allowlist, paginated query; the roadmap and promoter directory use the actor-aware projections (guest reads run as withActor(null)). Administrators can additionally edit the roadmap through the API with revision checks.",
+      "entryType": "browser",
+      "entryLabel": "GET /events · /pullers · /promoters · /roadmap  (+ POST /api/v1/roadmap/items for admins)",
+      "annotations": [
+        {
+          "label": "No private fields",
+          "value": "Projections enumerate display fields; contact details are never selected"
+        },
+        {
+          "label": "Roadmap writes",
+          "value": "Administrators only, Idempotency-Key and expectedRevision"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "ui-browse-pages",
+          "label": "Browse pages (browser)\n/events · /pullers · /promoters",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Public directory pages for imported sample events/pullers, puller profiles and promoters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/pullers/page.tsx#L11",
+          "ns": "Next.js App Router"
+        },
+        {
+          "comp": "ui-roadmap",
+          "label": "Roadmap board (browser)\n/roadmap",
+          "kind": "entry",
+          "type": "entry",
+          "desc": "Public roadmap; administrators edit phases and items.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/roadmap-board.tsx#L299",
+          "ns": "React client"
+        },
+        {
+          "comp": "next-proxy",
+          "label": "proxy.ts\nsession refresh",
+          "kind": "service",
+          "type": "service",
+          "desc": "Matches /api/v1/*, refreshes the Supabase session if sb-* cookies exist, and sets Cache-Control: private, no-store.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5",
+          "ns": "Next.js proxy"
+        },
+        {
+          "comp": "rsc-pages",
+          "label": "Server-rendered pages\nApp Router RSC",
+          "kind": "service",
+          "type": "service",
+          "desc": "Server components call server modules directly (no HTTP hop) after requireIdentity()/currentIdentity().",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/roadmap/page.tsx#L13",
+          "ns": "Next.js App Router"
+        },
+        {
+          "comp": "api-router",
+          "label": "API router\n/api/v1/[...path]",
+          "kind": "service",
+          "type": "hub",
+          "desc": "Single catch-all adapter: account/auth endpoints inline, other resources dispatched to puller/roadmap/promoter/tournament adapters.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L40",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "http-guard",
+          "label": "Request guard\norigin · size · rate limit",
+          "kind": "service",
+          "type": "service",
+          "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11",
+          "ns": "server/http.ts"
+        },
+        {
+          "comp": "roadmap-api",
+          "label": "Roadmap adapter\nroadmap-api.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Public read; administrator-only writes with an Idempotency-Key.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap-api.ts#L8",
+          "ns": "server/roadmap-api.ts"
+        },
+        {
+          "comp": "roadmap-svc",
+          "label": "Roadmap service\nroadmap.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Revision-checked roadmap phase/item writes behind a current-admin SQL check.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap.ts#L31",
+          "ns": "server/roadmap.ts"
+        },
+        {
+          "comp": "sample-catalog",
+          "label": "Sample catalog\nsample-catalog.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Fixed-allowlist, paginated reads of imported sample events and pullers.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/sample-catalog.ts#L5",
+          "ns": "server/sample-catalog.ts"
+        },
+        {
+          "comp": "puller-svc",
+          "label": "Puller service\npullers.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "pullerDirectory/pullerProfile project public puller fields with a fresh actor transaction.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L31",
+          "ns": "server/pullers.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/database.ts#L22",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-site",
+          "label": "Postgres: roadmap & samples\nroadmap · sample catalog",
+          "kind": "store",
+          "type": "store",
+          "desc": "Public roadmap phases/items and imported sample events/pullers.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/20261027191606_site_roadmap_samples_and_email_backlog.sql#L43",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-pullers",
+          "label": "Postgres: pullers\nprofiles · photos · challenges · affiliations",
+          "kind": "store",
+          "type": "store",
+          "desc": "Public puller directory projection (private.puller_directory).",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L37",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 3,
+          "label": "server component render (no API hop)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/pullers/page.tsx#L26"
+        },
+        {
+          "from": 3,
+          "to": 8,
+          "label": "sampleCatalog(kind, q, page)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/events/page.tsx#L17"
+        },
+        {
+          "from": 3,
+          "to": 9,
+          "label": "pullerDirectory(q, page)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/pullers/page.tsx#L47"
+        },
+        {
+          "from": 3,
+          "to": 7,
+          "label": "readRoadmap(actor)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/roadmap/page.tsx#L13"
+        },
+        {
+          "from": 8,
+          "to": 10,
+          "label": "withActor(null, null)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/sample-catalog.ts#L12"
+        },
+        {
+          "from": 9,
+          "to": 10,
+          "label": "context(actor): withIdentity | withActor(null)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L29"
+        },
+        {
+          "from": 7,
+          "to": 10,
+          "label": "withIdentity | withActor(null)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap.ts#L29"
+        },
+        {
+          "from": 10,
+          "to": 11,
+          "label": "select … from app.sample_events / roadmap_items",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/sample-catalog.ts#L28",
+          "emphasis": true
+        },
+        {
+          "from": 10,
+          "to": 12,
+          "label": "select private.puller_directory($1,$2)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/pullers.ts#L37"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "POST /api/v1/roadmap/items (admin)",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/roadmap-board.tsx#L299"
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "request continues",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "requestBody(request)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L37"
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "label": "roadmapPost(path, request, body)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L40"
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "label": "saveRoadmapItem(actor, id, input, key)",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap-api.ts#L22",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "sample-data-import",
+      "group": "Operations & delivery",
+      "name": "Operator import of labeled sample data",
+      "desc": "An operator imports owner-supplied sample event/puller JSON from ignored local files. Hosted targets require explicit confirmation; files are size-capped, normalised, written in one advisory-locked transaction and re-checked for source changes. No accounts, ratings or registrations are created.",
+      "entryType": "operator CLI",
+      "entryLabel": "npm run db:import:samples (CONFIRM_HOSTED_SAMPLE_IMPORT=yes for hosted)",
+      "annotations": [
+        {
+          "label": "Safety",
+          "value": "4 MB cap, hash re-check, explicit confirmation for non-local hosts"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "op-import-samples",
+          "label": "Operator: npm run db:import:samples",
+          "kind": "entry",
+          "type": "cron",
+          "desc": "Imports owner-supplied sample event/puller JSON as clearly labeled catalog rows.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-sample-data.ts#L9",
+          "ns": "scripts/import-sample-data.ts"
+        },
+        {
+          "comp": "db-site",
+          "label": "Postgres: roadmap & samples\nroadmap · sample catalog",
+          "kind": "store",
+          "type": "store",
+          "desc": "Public roadmap phases/items and imported sample events/pullers.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-sample-data.ts#L44",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "sample-catalog",
+          "label": "Sample catalog\nsample-catalog.ts",
+          "kind": "service",
+          "type": "service",
+          "desc": "Later served to /events and /pullers by the catalog reader.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/sample-catalog.ts#L5",
+          "ns": "server/sample-catalog.ts"
+        },
+        {
+          "comp": "rsc-pages",
+          "label": "Server-rendered pages\nApp Router RSC",
+          "kind": "service",
+          "type": "service",
+          "desc": "Public /events page renders the imported rows.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/events/page.tsx#L17",
+          "ns": "Next.js App Router"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "advisory lock · upsert sample_events / sample_pullers · commit",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-sample-data.ts#L44",
+          "emphasis": true
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "ilike search · 24 rows per page",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/sample-catalog.ts#L28"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "{rows, count, page}",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/events/page.tsx#L17"
+        }
+      ]
+    },
+    {
+      "id": "db-migrate",
+      "group": "Operations & delivery",
+      "name": "Operator database migration",
+      "desc": "Operators apply additive SQL migrations with a migration-only connection string. A session advisory lock serialises runners; each applied file's SHA-256 (CRLF-normalised) is recorded and a changed applied migration aborts the run.",
+      "entryType": "operator CLI",
+      "entryLabel": "npm run db:migrate (MIGRATION_DATABASE_URL)",
+      "annotations": [
+        {
+          "label": "Immutability",
+          "value": "private.schema_migrations stores each file's SHA-256; edits to applied files are refused"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "op-migrate",
+          "label": "Operator: npm run db:migrate",
+          "kind": "entry",
+          "type": "cron",
+          "desc": "Applies immutable SQL migrations with an owner-level connection that the web runtime never holds.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/migrate.ts#L10",
+          "ns": "scripts/migrate.ts"
+        },
+        {
+          "comp": "db-migrations",
+          "label": "Postgres: schema + migrations\nprivate.schema_migrations",
+          "kind": "store",
+          "type": "store",
+          "desc": "DDL, RLS policies, SECURITY DEFINER functions and the SHA-256 migration ledger.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/migrate.ts#L25",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "advisory lock · verify hashes · BEGIN; run SQL; insert ledger row; COMMIT",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/migrate.ts#L45",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "id": "legacy-import",
+      "group": "Operations & delivery",
+      "name": "Operator import of legacy Flask tournament data",
+      "desc": "An explicit operator import reads the legacy source, creates an archived, private tournament with divisions, participants, entries and bracket graphs, stores the source hash/snapshot in app.legacy_archives, and records an audit event, all in one transaction; an identical source hash is not imported twice.",
+      "entryType": "operator CLI",
+      "entryLabel": "scripts/import-legacy.ts (applyLegacy)",
+      "steps": [
+        {
+          "comp": "op-import-legacy",
+          "label": "Operator: legacy import",
+          "kind": "entry",
+          "type": "cron",
+          "desc": "Reads the original Flask data and creates an archived, private tournament with reconciled counts.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L15",
+          "ns": "scripts/import-legacy.ts"
+        },
+        {
+          "comp": "db-tournaments",
+          "label": "Postgres: tournaments\nevents · entries · brackets · tables",
+          "kind": "store",
+          "type": "store",
+          "desc": "Tournaments, divisions, participants, registration entries, private eligibility details, brackets, table assignments, competition events and legacy archives.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L55",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "db-audit",
+          "label": "Postgres: audit, receipts & sessions\naudit_events · idempotency · rate limits · support",
+          "kind": "store",
+          "type": "store",
+          "desc": "Audit event legacy.imported with the explicit read-only reason.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L118",
+          "ns": "Supabase Postgres"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "insert archived tournament · divisions · participants · entries · brackets · legacy_archives",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L96",
+          "emphasis": true
+        },
+        {
+          "from": 0,
+          "to": 2,
+          "label": "insert audit_events(legacy.imported)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L118"
+        }
+      ]
+    },
+    {
+      "id": "release-deploy-readiness",
+      "group": "Operations & delivery",
+      "name": "Versioned release → CI → Render deploy → readiness verification",
+      "desc": "Publishing a versioned GitHub Release runs the full CI workflow on the tag, then a deploy job validates tag/version/ancestry, triggers the protected Render deploy hook for the exact commit, and polls /api/ready until the running service reports that commit as healthy and configured. Ordinary branch pushes never deploy.",
+      "entryType": "release event",
+      "entryLabel": "release: published (v*.*.*) → .github/workflows/release.yml",
+      "emphasis": true,
+      "annotations": [
+        {
+          "label": "Auto-Deploy",
+          "value": "Render Auto-Deploy is Off; this release hook is the only production trigger"
+        },
+        {
+          "label": "Readiness",
+          "value": "restricted app_runtime role + reachable Supabase Auth + exact commit"
+        }
+      ],
+      "steps": [
+        {
+          "comp": "gh-release",
+          "label": "GitHub Release published\nv*.*.* tag",
+          "kind": "entry",
+          "type": "webhook",
+          "desc": "The only production deployment trigger: a non-draft, non-prerelease versioned release.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/.github/workflows/release.yml#L5",
+          "ns": "GitHub"
+        },
+        {
+          "comp": "ci-checks",
+          "label": "CI checks\n.github/workflows/ci.yml",
+          "kind": "worker",
+          "type": "worker",
+          "desc": "Reusable workflow run on the release tag: lint, unit, real-PostgreSQL security checks, build, browser acceptance.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/.github/workflows/release.yml#L14",
+          "ns": "GitHub Actions"
+        },
+        {
+          "comp": "deploy-script",
+          "label": "deploy-render.mjs\nrelease → Render",
+          "kind": "worker",
+          "type": "worker",
+          "desc": "Validates tag==package.json version and ancestry on main, triggers the Render hook, then polls /api/ready for the exact commit.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L44",
+          "ns": "GitHub Actions"
+        },
+        {
+          "comp": "ext-render",
+          "label": "Render\nhosting + deploy hook",
+          "kind": "egress",
+          "type": "egress",
+          "desc": "Hosts the Node web service; a protected deploy hook starts a build of the exact released commit.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L47",
+          "ns": "Render"
+        },
+        {
+          "comp": "api-ready",
+          "label": "Readiness route\n/api/ready",
+          "kind": "service",
+          "type": "service",
+          "desc": "Proves a restricted (non-owner, non-superuser) DB role and a reachable Supabase Auth.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L9",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "app-config",
+          "label": "Configuration\nconfig.ts (zod env)",
+          "kind": "service",
+          "type": "service",
+          "desc": "Lazy validation of APP_ORIGIN, SUPABASE_*, DATABASE_URL and AUTH_PROVIDERS; HTTPS enforced in production.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L18",
+          "ns": "server/config.ts"
+        },
+        {
+          "comp": "actor-tx",
+          "label": "withActor transaction\nactor context + RLS",
+          "kind": "service",
+          "type": "service",
+          "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L13",
+          "ns": "server/database.ts"
+        },
+        {
+          "comp": "db-accounts",
+          "label": "Postgres: accounts\napp.users · organizations · memberships",
+          "kind": "store",
+          "type": "store",
+          "desc": "Readiness query confirms the runtime role is not a superuser, bypassrls role or owner of app.users.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L15",
+          "ns": "Supabase Postgres"
+        },
+        {
+          "comp": "ext-supabase-auth",
+          "label": "Supabase Auth\n(GoTrue)",
+          "kind": "external",
+          "type": "external",
+          "desc": "Password/OAuth sign-in, sessions, JWT claims, recovery and confirmation. Hosted project in production, local stack in development.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L19",
+          "ns": "Supabase"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "workflow_call with ref = tag_name",
+          "transport": "ci",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/.github/workflows/release.yml#L14"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "needs: checks → deploy job (environment: production)",
+          "transport": "ci",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/.github/workflows/release.yml#L18"
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "label": "POST deploy hook ?ref=<commit>",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L47",
+          "emphasis": true
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "label": "poll GET /api/ready (≤20 min): ready ∧ version ∧ commit ∧ configured",
+          "transport": "poll",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L65",
+          "emphasis": true
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "label": "isConfigured() / configuration()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L18"
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "label": "withActor(null): runtime-role safety query",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L13"
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "label": "select … from pg_roles join pg_class (app.users)",
+          "transport": "sql",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L15"
+        },
+        {
+          "from": 4,
+          "to": 8,
+          "label": "GET /auth/v1/health (3 s timeout)",
+          "transport": "https",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L19"
+        }
+      ]
+    },
+    {
+      "id": "liveness-health",
+      "group": "Operations & delivery",
+      "name": "Platform liveness probe",
+      "desc": "Render probes /api/health. The route starts without any infrastructure secret and reports only version, commit and whether configuration is complete (it does not touch the database or Auth).",
+      "entryType": "platform probe",
+      "entryLabel": "GET /api/health (healthCheckPath)",
+      "steps": [
+        {
+          "comp": "render-probe",
+          "label": "Render health check\nGET /api/health",
+          "kind": "entry",
+          "type": "cron",
+          "desc": "Platform liveness probe configured as healthCheckPath.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/render.yaml#L11",
+          "ns": "Render"
+        },
+        {
+          "comp": "api-health",
+          "label": "Health route\n/api/health",
+          "kind": "service",
+          "type": "service",
+          "desc": "Liveness: version, commit and whether configuration is complete; no secrets.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/health/route.ts#L8",
+          "ns": "Next.js route handler"
+        },
+        {
+          "comp": "app-config",
+          "label": "Configuration\nconfig.ts (zod env)",
+          "kind": "service",
+          "type": "service",
+          "desc": "Lazy validation of APP_ORIGIN, SUPABASE_*, DATABASE_URL and AUTH_PROVIDERS; HTTPS enforced in production.",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/health/route.ts#L15",
+          "ns": "server/config.ts"
+        }
+      ],
+      "edges": [
+        {
+          "from": 0,
+          "to": 1,
+          "label": "GET /api/health",
+          "transport": "http",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/render.yaml#L11"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "label": "isConfigured()",
+          "transport": "in-process",
+          "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/health/route.ts#L15"
+        }
+      ]
+    }
+  ]
+}

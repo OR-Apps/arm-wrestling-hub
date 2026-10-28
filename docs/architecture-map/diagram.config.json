@@ -1,0 +1,45 @@
+{
+  "title": "Arm Wrestling Hub — request & data flow map",
+  "subtitle": "How UI pages, API routes, operator CLIs and release automation reach Supabase Postgres, Supabase Auth and Render (traced at the pinned commit)",
+  "flowNoun": "flow",
+  "emphasisLabel": "audited write / identity-sensitive path",
+  "hubLabel": "API HUB",
+  "noteLabel": "Note",
+  "docsIntro": "Traced from the real code of OR-Apps/arm-wrestling-hub (Next.js 16 App Router app under saas/, Supabase Auth + Postgres, deployed to Render). Every step and hop links to the exact source line at the pinned commit. 'Entry' nodes are real user/operator/platform entry points; the single Postgres database is split into logical store nodes (accounts, tournaments, audit/receipts/sessions, pullers, promoters, site content, migrations) for readability. All SQL runs through the withActor transaction on the restricted app_runtime role, except operator CLIs, which use their own connections.",
+  "alignEntriesLeft": true,
+
+  "repoOrg": "OR-Apps",
+
+  "colors": {
+    "gateway": "#3B7DD8",
+    "cron": "#8957E5",
+    "webhook": "#1F9E8F",
+    "entry": "#3B7DD8",
+    "hub": "#C9A227",
+    "service": "#2D7D46",
+    "worker": "#D2588A",
+    "agent": "#B45309",
+    "store": "#6D28D9",
+    "queue": "#7D6608",
+    "external": "#6E7681",
+    "egress": "#6E7681"
+  },
+
+  "edgeColors": {
+    "http": "#58A6FF",
+    "https": "#39C5CF",
+    "sql": "#A371F7",
+    "in-process": "#8B949E",
+    "poll": "#F0883E",
+    "email": "#E3B341",
+    "ci": "#3FB950"
+  },
+
+  "dashed": ["poll", "email", "ci"],
+
+  "icons": {},
+
+  "workers": [],
+
+  "canonRules": []
+}
