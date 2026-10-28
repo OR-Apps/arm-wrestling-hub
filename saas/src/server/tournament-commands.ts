@@ -1,3 +1,4 @@
+import { tournamentTransitions } from "../domain/tournament-lifecycle";
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
@@ -40,40 +41,7 @@ import type {
 
 const closed = (event: Tournament) =>
   ["completed", "archived", "cancelled", "postponed"].includes(event.status);
-const transitions: Record<string, string[]> = {
-  draft: ["published", "cancelled"],
-  published: ["draft", "registration_open", "cancelled", "postponed"],
-  registration_open: [
-    "registration_closed",
-    "check_in",
-    "cancelled",
-    "postponed",
-  ],
-  registration_closed: [
-    "registration_open",
-    "check_in",
-    "running",
-    "cancelled",
-    "postponed",
-  ],
-  check_in: [
-    "registration_open",
-    "registration_closed",
-    "running",
-    "cancelled",
-    "postponed",
-  ],
-  running: ["completed", "cancelled", "postponed"],
-  completed: ["archived", "running"],
-  postponed: [
-    "published",
-    "registration_open",
-    "registration_closed",
-    "cancelled",
-  ],
-  cancelled: ["archived"],
-  archived: [],
-};
+
 function capability(command: TournamentCommand) {
   if (command.type === "configure") return "tournament.details";
   if (command.type === "status" || command.type === "registration.open")
@@ -398,7 +366,7 @@ export function runTournamentCommand(
             );
             rebalance = true;
           } else if (command.type === "status") {
-            if (!transitions[event.status]?.includes(command.status))
+            if (!tournamentTransitions[event.status]?.includes(command.status))
               throw new HttpError(
                 409,
                 "That tournament status transition is not available.",

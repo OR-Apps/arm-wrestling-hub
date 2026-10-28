@@ -7,6 +7,11 @@ import { LegacyHistory } from "./legacy-history";
 import { ParticipantLink } from "./puller-identity";
 import { RegistrationDesk } from "./registration-desk";
 import {
+  TournamentAvailability,
+  TournamentStatusControls,
+} from "./tournament-status";
+import { DeleteTournament } from "./tournament-trash";
+import {
   DivisionEditor,
   RegistrationForm,
   TournamentSettings,
@@ -324,11 +329,12 @@ export function TournamentWorkspace({
             </>
           )}
           <span className={`connection-badge${connected ? "" : " offline"}`}>
-            {connected ? "Live updates" : "Connection lost · read only"} ·
-            revision {event.revision}
+            {connected ? "Connected" : "Connection lost · read only"} · revision{" "}
+            {event.revision}
           </span>
         </div>
       </section>
+      <TournamentAvailability event={event} now={clock} staff={!publicView} />
       {!connected && (
         <p className="notice error" role="alert">
           The last received state is shown. Reconnect before registering or
@@ -449,43 +455,13 @@ export function TournamentWorkspace({
             )}
           </section>
           {can("tournament.publish") && (
-            <section className="card">
-              <h2>Tournament status</h2>
-              <DataForm
-                fields={[
-                  {
-                    name: "status",
-                    label: "New status",
-                    options: options([
-                      "published",
-                      "registration_open",
-                      "registration_closed",
-                      "check_in",
-                      "running",
-                      "completed",
-                      "archived",
-                      "postponed",
-                      "cancelled",
-                      "draft",
-                    ]),
-                    value: event.status,
-                  },
-                  reasonField,
-                ]}
-                label="Change tournament status"
-                onSubmit={(values) =>
-                  mutate({
-                    type: "status",
-                    status: values.status,
-                    reason: values.reason,
-                  } as TournamentCommand)
-                }
-              />
-              <p className="muted">
-                Publish before opening registration. Complete and finalize every
-                bracket before marking the tournament complete.
-              </p>
-            </section>
+            <TournamentStatusControls
+              event={event}
+              classCount={snapshot.divisions.length}
+              now={clock}
+              connected={connected}
+              mutate={mutate}
+            />
           )}
         </>
       )}
@@ -1330,6 +1306,16 @@ export function TournamentWorkspace({
           🏆 {feedback}
         </div>
       )}
+      {!publicView &&
+        can("tournament.delete") &&
+        ["overview", "settings"].includes(activeTab) && (
+          <DeleteTournament
+            event={event}
+            entryCount={snapshot.entries.length}
+            bracketCount={snapshot.brackets.length}
+            connected={connected}
+          />
+        )}
     </div>
   );
 }

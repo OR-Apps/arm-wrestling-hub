@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Arm Wrestling Hub — tournament setup",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "description": "Implemented setup slice only. Schemas show canonical validated JSON; runtime retains compatible form coercions. New optional fields omitted by older clients preserve existing settings. Default competitive divisions are separate from compatible legacy category/skill eligibility."
   },
   "servers": [
@@ -24,7 +24,7 @@
     "/tournaments": {
       "post": {
         "operationId": "createTournamentWithPresets",
-        "description": "Current promoter owner/admin or platform administrator creates an atomic draft. Explicit classPresets override seedDefaults; empty selections create no classes. No omitted setup defaults are seeded again on rename/open. Presets enforce supplied upper weight ceilings, Masters40+, Woman eligibility and promoter-configured Youth ages. Rules text is separate from waiver/engine rules. Up to20 schedule blocks use validated event-local times (prior-day blocks allowed), stored as UTC instants. Platform administrators require a reason.",
+        "description": "Current promoter owner/admin or platform administrator creates an atomic draft, or publishes and opens registration when openRegistration=true. Opening requires active classes and a future/omitted deadline; failures roll back the entire creation. Private events stay staff-entry only. Explicit classPresets override seedDefaults; empty selections create no classes. Existing weight, age, schedule and waiver validation is preserved. Platform administrators require a reason.",
         "security": [
           {
             "SupabaseCookie": []
@@ -162,6 +162,10 @@
                     "default": true,
                     "type": "boolean"
                   },
+                  "openRegistration": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "reason": {
                     "type": "string",
                     "minLength": 8,
@@ -226,7 +230,219 @@
                   "autoAssign",
                   "waiverText",
                   "organizationId",
-                  "seedDefaults"
+                  "seedDefaults",
+                  "openRegistration"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed draft or command receipt."
+          },
+          "400": {
+            "description": "Invalid body, presets, rules or event-local schedule."
+          },
+          "401": {
+            "description": "Missing verified current session."
+          },
+          "404": {
+            "description": "Event/promoter unavailable or current authority denied."
+          },
+          "409": {
+            "description": "Conflicting class rules, begun competition, locked roster or uncertain actor/support context."
+          },
+          "412": {
+            "description": "Stale revision; review current committed state."
+          },
+          "413": {
+            "description": "Body exceeds32KiB."
+          },
+          "415": {
+            "description": "JSON required."
+          },
+          "500": {
+            "description": "Private diagnostics suppressed."
+          }
+        }
+      }
+    },
+    "/tournaments/trash": {
+      "get": {
+        "operationId": "tournamentTrash",
+        "description": "Scoped list of recoverably deleted events for current promoter owners/admins and platform administrators. No private entrants or contacts.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized trash list."
+          },
+          "401": {
+            "description": "Sign in required."
+          }
+        }
+      }
+    },
+    "/tournaments/{eventId}/trash": {
+      "post": {
+        "operationId": "trashTournament",
+        "description": "Exact event-name confirmation, reason, UUID idempotency key and current revision required. Current promoter owner/admin or platform administrator may hide an event and release its table calls; entrant/bracket/result history is retained. No hard deletion.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Retry identical uncertain delivery with the exact original key/payload; never silently reissue stale commands."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 150
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "confirmation",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed draft or command receipt."
+          },
+          "400": {
+            "description": "Invalid body, presets, rules or event-local schedule."
+          },
+          "401": {
+            "description": "Missing verified current session."
+          },
+          "404": {
+            "description": "Event/promoter unavailable or current authority denied."
+          },
+          "409": {
+            "description": "Conflicting class rules, begun competition, locked roster or uncertain actor/support context."
+          },
+          "412": {
+            "description": "Stale revision; review current committed state."
+          },
+          "413": {
+            "description": "Body exceeds32KiB."
+          },
+          "415": {
+            "description": "JSON required."
+          },
+          "500": {
+            "description": "Private diagnostics suppressed."
+          }
+        }
+      }
+    },
+    "/tournaments/{eventId}/restore": {
+      "post": {
+        "operationId": "restoreTournament",
+        "description": "Restore only an authorized trashed event after exact-name confirmation and revision validation. Previously open/check-in/running events restore with registration closed; tables do not restart automatically.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Retry identical uncertain delivery with the exact original key/payload; never silently reissue stale commands."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 150
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "confirmation",
+                  "reason"
                 ],
                 "additionalProperties": false
               }

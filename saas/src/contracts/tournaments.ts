@@ -48,6 +48,7 @@ export const createTournamentSchema = eventFields
   .extend({
     organizationId: uuidSchema,
     seedDefaults: bool.default(true),
+    openRegistration: bool.default(false),
     reason: reason.optional(),
     classPresets: z.array(presetSelectionSchema).max(12).optional(),
   })
@@ -299,6 +300,7 @@ export const capabilities = [
   "tournament.configure",
   "tournament.details",
   "tournament.publish",
+  "tournament.delete",
   "tournament.staff",
   "registration.manage",
   "registration.share",
@@ -309,3 +311,12 @@ export const capabilities = [
   "results.publish",
   "tournament.export",
 ] as const;
+
+// Destructive-looking cleanup is recoverable and requires an exact event-name confirmation plus a reason.
+export const tournamentTrashSchema = z
+  .object({
+    expectedRevision: z.number().int().positive(),
+    confirmation: text.min(2).max(150),
+    reason,
+  })
+  .strict();

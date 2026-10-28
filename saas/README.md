@@ -1,5 +1,7 @@
 # Arm Wrestling Hub
 
+Candidate **0.7.0** clarifies tournament publication and registration, adds one-step creation/opening, visible status buttons, public browsing for every account and recoverable tournament Trash. Read [checkpoint 31](../docs/31-tournament-publication-and-trash.md) for the walkthrough, permission boundaries, compatibility and actual release state. Production remains 0.6.2 until tagged rollout is verified.
+
 Released **0.6.2** makes eligible puller profiles public without a signup or profile visibility choice; account email and cell number remain private. It preserves event-specific registration privacy and challenge preferences. See [checkpoint 30](../docs/30-public-puller-profiles.md) for compatibility, safety checks and verified rollout evidence.
 
 Released **0.6.0** adds staged tournament creation, selectable division/weight presets, visible Arm/Division/Weight filters, a flat entrant review, editable schedule/rules, podium medals and version-preserving pre-start reshuffling. See [checkpoint 29](../docs/29-tournament-setup-filters-and-presets.md) for the owner walkthrough, compatibility details and verified release evidence. Acceptance passes 199 unit cases,119 database checks plus historical imports and 19 browser flows, Linux/Windows production checks, both online administrators and hosted setup/privacy/signup/mobile checks. All 19 migration hashes match locally/hosted; the retained DEMO results are unchanged and the four new Roadmap features are complete/live.

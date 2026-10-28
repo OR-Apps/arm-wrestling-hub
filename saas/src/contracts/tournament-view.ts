@@ -27,6 +27,18 @@ export type Tournament = {
   viewer_has_registration?: boolean;
   viewer_entry_count?: number;
 };
+export type TrashedTournament = {
+  id: string;
+  name: string;
+  promoter: string;
+  status: string;
+  revision: number;
+  deleted_at: string;
+  visibility: string;
+  published_at: string | null;
+  entry_count: number;
+  bracket_count: number;
+};
 export type Division = {
   id: string;
   division_name?: string;

@@ -77,75 +77,7 @@ export function RegistrationDesk({
           <strong>{waitlisted.length}</strong> waitlisted
         </span>
       </div>
-      <ol className="registration-steps">
-        <li>
-          <strong>Review event details</strong>
-          <span>Check the date, venue, visibility, deadline and waiver.</span>
-          {can("tournament.details") && (
-            <button
-              type="button"
-              className="button quiet"
-              onClick={() => navigate("settings")}
-            >
-              Review settings
-            </button>
-          )}
-        </li>
-        <li>
-          <strong>Review classes & arms</strong>
-          <span>
-            {snapshot.divisions.length} active classes. Right and Left entries
-            are independent.
-          </span>
-          {can("tournament.configure") && (
-            <button
-              type="button"
-              className="button quiet"
-              onClick={() => navigate("classes")}
-            >
-              Review classes
-            </button>
-          )}
-        </li>
-        <li>
-          <strong>Open registration</strong>
-          <span>
-            {event.visibility === "private"
-              ? "Staff can add competitors; this event stays private."
-              : "Make the registration form available to signed-in pullers."}
-          </span>
-        </li>
-        <li>
-          <strong>Share or add entrants</strong>
-          <div className="toolbar">
-            <button
-              type="button"
-              className="button quiet"
-              onClick={() => navigate("entrants")}
-            >
-              Review entrants
-            </button>
-            <button
-              type="button"
-              className="button quiet"
-              onClick={() => navigate("registration")}
-            >
-              Add existing account or walk-in
-            </button>
-            {can("registration.share") &&
-              event.published_at &&
-              event.visibility !== "private" && (
-                <button
-                  type="button"
-                  className="button quiet"
-                  onClick={() => navigate("share")}
-                >
-                  Share registration link & QR
-                </button>
-              )}
-          </div>
-        </li>
-      </ol>
+
       {can("tournament.publish") &&
         registrationOpenFrom.includes(event.status) && (
           <>
@@ -196,6 +128,78 @@ export function RegistrationDesk({
           />
         </fieldset>
       )}
+      <details className="registration-checklist" open>
+        <summary>Review setup checklist</summary>
+        <ol className="registration-steps">
+          <li>
+            <strong>Review event details</strong>
+            <span>Check the date, venue, visibility, deadline and waiver.</span>
+            {can("tournament.details") && (
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => navigate("settings")}
+              >
+                Review settings
+              </button>
+            )}
+          </li>
+          <li>
+            <strong>Review classes & arms</strong>
+            <span>
+              {snapshot.divisions.length} active classes. Right and Left entries
+              are independent.
+            </span>
+            {can("tournament.configure") && (
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => navigate("classes")}
+              >
+                Review classes
+              </button>
+            )}
+          </li>
+          <li>
+            <strong>Open registration</strong>
+            <span>
+              {event.visibility === "private"
+                ? "Staff can add competitors; this event stays private."
+                : "Make the registration form available to signed-in pullers."}
+            </span>
+          </li>
+          <li>
+            <strong>Share or add entrants</strong>
+            <div className="toolbar">
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => navigate("entrants")}
+              >
+                Review entrants
+              </button>
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => navigate("registration")}
+              >
+                Add existing account or walk-in
+              </button>
+              {can("registration.share") &&
+                event.published_at &&
+                event.visibility !== "private" && (
+                  <button
+                    type="button"
+                    className="button quiet"
+                    onClick={() => navigate("share")}
+                  >
+                    Share registration link & QR
+                  </button>
+                )}
+            </div>
+          </li>
+        </ol>
+      </details>
       {!can("tournament.publish") && !open && (
         <p className="muted">
           A promoter owner, promoter administrator or platform administrator

@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   createTournamentSchema,
   tournamentActionSchema,
+  tournamentTrashSchema,
 } from "../src/contracts/tournaments";
 
 // Generate the implemented setup slice from current runtime contracts; application authorization/transaction guards remain authoritative.
@@ -74,7 +75,7 @@ export function eventSetupOpenApi() {
     openapi: "3.1.0",
     info: {
       title: "Arm Wrestling Hub — tournament setup",
-      version: "0.6.0",
+      version: "0.7.0",
       description:
         "Implemented setup slice only. Schemas show canonical validated JSON; runtime retains compatible form coercions. New optional fields omitted by older clients preserve existing settings. Default competitive divisions are separate from compatible legacy category/skill eligibility.",
     },
@@ -95,7 +96,33 @@ export function eventSetupOpenApi() {
         post: operation(
           "createTournamentWithPresets",
           createTournamentSchema,
-          "Current promoter owner/admin or platform administrator creates an atomic draft. Explicit classPresets override seedDefaults; empty selections create no classes. No omitted setup defaults are seeded again on rename/open. Presets enforce supplied upper weight ceilings, Masters40+, Woman eligibility and promoter-configured Youth ages. Rules text is separate from waiver/engine rules. Up to20 schedule blocks use validated event-local times (prior-day blocks allowed), stored as UTC instants. Platform administrators require a reason.",
+          "Current promoter owner/admin or platform administrator creates an atomic draft, or publishes and opens registration when openRegistration=true. Opening requires active classes and a future/omitted deadline; failures roll back the entire creation. Private events stay staff-entry only. Explicit classPresets override seedDefaults; empty selections create no classes. Existing weight, age, schedule and waiver validation is preserved. Platform administrators require a reason.",
+        ),
+      },
+      "/tournaments/trash": {
+        get: {
+          operationId: "tournamentTrash",
+          description:
+            "Scoped list of recoverably deleted events for current promoter owners/admins and platform administrators. No private entrants or contacts.",
+          security: [{ SupabaseCookie: [] }],
+          responses: {
+            200: { description: "Authorized trash list." },
+            401: { description: "Sign in required." },
+          },
+        },
+      },
+      "/tournaments/{eventId}/trash": {
+        post: operation(
+          "trashTournament",
+          tournamentTrashSchema,
+          "Exact event-name confirmation, reason, UUID idempotency key and current revision required. Current promoter owner/admin or platform administrator may hide an event and release its table calls; entrant/bracket/result history is retained. No hard deletion.",
+        ),
+      },
+      "/tournaments/{eventId}/restore": {
+        post: operation(
+          "restoreTournament",
+          tournamentTrashSchema,
+          "Restore only an authorized trashed event after exact-name confirmation and revision validation. Previously open/check-in/running events restore with registration closed; tables do not restart automatically.",
         ),
       },
       "/tournaments/{eventId}/commands": {

@@ -67,7 +67,8 @@ async function command(id: string, user: Identity, value: TournamentCommand) {
 const settings = createTournamentSchema.parse({
   organizationId: base.orgA,
   name: `Tournament fixture ${randomBytes(3).toString("hex")}`,
-  startsAt: new Date(Date.now() + 120 * 86400000).toISOString(),
+  // Keep discovery assertions on the first bounded page even when a developer retains older far-future fixtures.
+  startsAt: new Date(Date.now() + 3600000).toISOString(),
   timeZone: "America/Chicago",
   seedDefaults: false,
   autoAssign: true,

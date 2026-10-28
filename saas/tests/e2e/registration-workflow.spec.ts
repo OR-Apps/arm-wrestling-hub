@@ -54,9 +54,7 @@ test("promoter opens a draft and adds an existing account across both arms", asy
     .fill(
       "Synthetic browser waiver: participant or guardian acceptance is required.",
     );
-  await page
-    .getByRole("button", { name: "Create tournament", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
   await expect(
@@ -263,7 +261,7 @@ test("a linked entrant sees only their private event registration and cannot ope
       response.url().endsWith(`/api/v1/tournaments/${data.privateEventId}`) &&
       response.request().method() === "GET",
   );
-  await expect(page.locator(".connection-badge")).toContainText("Live updates");
+  await expect(page.locator(".connection-badge")).toContainText("Connected");
   const own = await snapshot(page.request, data.privateEventId);
   expect(own.ownedRegistrationOnly).toBe(true);
   expect(own.participants).toHaveLength(1);

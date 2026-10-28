@@ -339,6 +339,8 @@ async function setupSnapshot(
     ...data,
     tournament: {
       ...data.tournament,
+      visibility: setup.visibility,
+      published_at: setup.published_at,
       rules_text: setup.rules_text,
       agenda: setup.agenda,
     },

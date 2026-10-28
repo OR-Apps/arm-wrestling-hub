@@ -26,6 +26,14 @@ export function apiError(error: unknown) {
       { error: "This record changed. Refresh and review before trying again." },
       412,
     );
+  if (code === "22023" && message === "invalid_confirmation")
+    return json(
+      {
+        error:
+          "Type the exact tournament name and give a reason before continuing.",
+      },
+      400,
+    );
   if (
     code === "P0001" &&
     [

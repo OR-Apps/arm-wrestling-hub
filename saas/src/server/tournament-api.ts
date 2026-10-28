@@ -10,6 +10,7 @@ import {
   userUpdateSchema,
   membershipSchema,
   capabilities,
+  tournamentTrashSchema,
 } from "../contracts/tournaments";
 import { currentIdentity, withIdentity, type Identity } from "./identity";
 import { HttpError, json } from "./http";
@@ -22,6 +23,7 @@ import {
 } from "./tournament-store";
 import { createTournament } from "./tournaments";
 import { runTournamentCommand } from "./tournament-commands";
+import { tournamentTrash, changeTournamentTrash } from "./tournament-trash";
 import { selfRegister } from "./registration";
 import { searchRegistrationAccounts } from "./registration-accounts";
 import { registrationAccountSearchSchema } from "../contracts/registration-workflow";
@@ -186,6 +188,16 @@ export async function tournamentPost(
     );
   if (path[0] === "tournaments" && path.length === 3) {
     const eventId = uuidSchema.parse(path[1]);
+    if (path[2] === "trash" || path[2] === "restore")
+      return json(
+        await changeTournamentTrash(
+          actor,
+          eventId,
+          tournamentTrashSchema.parse(body),
+          path[2] === "restore",
+          requestId(request),
+        ),
+      );
     if (path[2] === "commands") {
       const input = tournamentCommandSchema.parse(body);
       return json(
@@ -264,6 +276,8 @@ export async function tournamentGet(path: string[], request: Request) {
     return snapshotResponse(uuidSchema.parse(path[2]), actor, request, true);
   if (path.join("/") === "tournaments")
     return json(await eventList(needed(actor)));
+  if (path.join("/") === "tournaments/trash")
+    return json(await tournamentTrash(needed(actor)));
   if (path.join("/") === "users") {
     const administrator = needed(actor);
     if (!administrator.is_platform_admin || administrator.support)
