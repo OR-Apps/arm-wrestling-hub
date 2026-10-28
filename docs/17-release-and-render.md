@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current verified release: **v0.5.1**, exact commit `9b6f67913d731919aa085e1d5d5f69a8c12bb699`; all 18 migrations match locally/hosted. Release workflow `40621026169` succeeded and Render deployment `dep-dbglt0142hec73df9h5g` is live with matching readiness. Registration desk/account entry, both administrators, privacy/mobile and signup checks pass online. Auto-Deploy remains Off, signup confirmation is deferred and follow emails remain disabled. [Checkpoint 27](27-tournament-registration-workflow.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
+Current verified release: **v0.6.0**, exact commit `1ece808d9fe558d00be14a88c32d120c27ad2c2b`; all 19 migrations match locally/hosted. Release workflow `40728647317` succeeded and Render deployment `dep-dbh2e3ui0phs73ckfbd0` is live with matching readiness. Both administrators, the unsaved setup wizard, retained results, entrant filters, registration privacy, signup controls and phone layouts pass online. Auto-Deploy is Off; follow emails/MFA/signup verification remain deferred. [Checkpoint 29](29-tournament-setup-filters-and-presets.md) records exact rollout evidence, migration-tool fallback and preserved data. Earlier release references describe history. Documentation/seed bookkeeping PRs do not move the published tag or redeploy production.
 
 ## Development and release model
 
@@ -48,7 +48,7 @@ The web server does not need `SUPABASE_SECRET_KEY` or `MIGRATION_DATABASE_URL`. 
 
 ## Actual status and limits
 
-The tournament release **v0.2.0** was verified at exact commit `527f91f51f64faa5006846cdbbd12c4b5bc287b3` after PR #13, nine additive hosted tournament migrations and passing Linux/Windows/release checks. Both administrators passed real online browser verification. See [checkpoint20](20-tournament-implementation.md) and [online guide19](19-online-testing.md) for new event/access workflows and remaining operational gates. The v0.1.1 history below records the initial connection; all version tags stay immutable.
+The tournament release **v0.2.0** was verified at exact commit `527f91f51f64faa5006846cdbbd12c4b5bc287b3` after PR #13, nine additive hosted tournament migrations and passing Linux/Windows/release checks. Both administrators passed real online browser verification. See [checkpoint 20](20-tournament-implementation.md) and [online guide 19](19-online-testing.md) for new event/access workflows and remaining operational gates. The v0.1.1 history below records the initial connection; all version tags stay immutable.
 
 The existing Render service settings and private runtime connection are configured. Published `v0.1.1` passed release checks, deployed its exact commit, and passed online readiness and administrator browser verification; evidence is recorded in the connection checkpoint. `RENDER_DEPLOY_HOOK` is a repository secret and `RENDER_SERVICE_URL` a production environment variable. Auto-Deploy remains Off. A blueprint or workflow file alone does not prove deployment. Ordinary branch pushes do not deploy.
 
@@ -59,4 +59,4 @@ The account-only foundation limit belongs to initial connection history. Current
 [Render deploy hooks](https://render.com/docs/deploy-hooks), [deploy settings](https://render.com/docs/deploys), [blueprint configuration](https://render.com/docs/blueprint-spec), [Supabase local development](https://supabase.com/docs/guides/local-development).
 
 
-Latest online release: **v0.3.0**, exact commit `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`, released through published-tag workflow40573728277. Render deployment `dep-dbgg6eo473hc73duo4h0` is live; readiness and both administrator browser checks pass. All 14 migrations match the hosted ledger; samples are labeled and follow emails remain disabled. See [checkpoint 23](23-roadmap-and-samples.md). Auto-Deploy remains Off.
+Latest online release: **v0.3.0**, exact commit `fb7db24d4e9120db0f04dac106ed93ceb78e76aa`, released through published-tag workflow 40573728277. Render deployment `dep-dbgg6eo473hc73duo4h0` is live; readiness and both administrator browser checks pass. All 14 migrations match the hosted ledger; samples are labeled and follow emails remain disabled. See [checkpoint 23](23-roadmap-and-samples.md). Auto-Deploy remains Off.
