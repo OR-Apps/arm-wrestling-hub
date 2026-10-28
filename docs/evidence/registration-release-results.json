@@ -1,0 +1,83 @@
+{
+  "version": "0.5.1",
+  "tag": "v0.5.1",
+  "commit": "9b6f67913d731919aa085e1d5d5f69a8c12bb699",
+  "featurePullRequest": 24,
+  "featureChecks": 40618900259,
+  "privacyPullRequest": 25,
+  "privacyChecks": 40620447609,
+  "releaseWorkflow": 40621026169,
+  "priorRelease": {
+    "tag": "v0.5.0",
+    "commit": "fe62e5955c036e0ee6dca8724a23003f6f74f5d0",
+    "workflow": 40619463598,
+    "renderDeployment": "dep-dbglluugekts7389h350"
+  },
+  "validation": {
+    "unitCases": 188,
+    "postgresChecks": 105,
+    "flaskGraphCases": 132,
+    "browserFlows": 18,
+    "localPatchBrowserFlows": 2,
+    "localPatchRegistrationChecks": 19,
+    "historicalImports": "passed"
+  },
+  "migrations": 18,
+  "releaseWorkflowConclusion": "success",
+  "renderDeployment": "dep-dbglt0142hec73df9h5g",
+  "renderStatus": "live",
+  "renderFinishedAt": "2026-10-28T02:32:59.497747Z",
+  "readiness": {
+    "httpStatus": 200,
+    "ready": true,
+    "configured": true,
+    "exactCommit": true
+  },
+  "hostedValidation": {
+    "matchedMigrationFingerprints": 18,
+    "activeAdministrators": 2,
+    "administratorBrowserSmokes": 2,
+    "registrationDeskAndOwnNameSearch": "passed",
+    "creatorIdOmitted": true,
+    "searchContactsAndAuthIdsExcluded": true,
+    "anonymousSearchStatus": 401,
+    "registrationMobileWidths": [
+      430,
+      320
+    ],
+    "signupWidths": [
+      1440,
+      430,
+      320
+    ],
+    "authUsersPreserved": 3,
+    "unconfirmedUsersUnchanged": 1,
+    "promoterMembershipsPreserved": 1,
+    "operationalTournamentsPreserved": 1,
+    "hostedParticipants": 0,
+    "hostedEntries": 0,
+    "hostedBrackets": 0,
+    "roadmapSeedItems": 31,
+    "roadmapRegistrationState": "complete/live with administrator attribution",
+    "autoDeploy": "off",
+    "followEmailsEnabled": false,
+    "appTablesWithoutRls": 0,
+    "browserRoleTableGrants": 0,
+    "newBrowserRoleFunctionGrants": 0,
+    "databaseSecurityAdvisorFindings": 0
+  },
+  "security": {
+    "credentialScan": "passed; no values logged",
+    "sourceAndPrivateFolders": "raw source folders untouched; private files ignored",
+    "pendingSignupIdentity": "not queried or changed",
+    "existingAuthWarning": "leaked-password-protection-disabled",
+    "performanceFollowup": "30 missing foreign-key indexes, 15 unused indexes, 7 multiple-permissive-policy notices; reviewed in guide27"
+  },
+  "limits": [
+    "No real customer backup/import reconciliation",
+    "Owner event-day, restore and load rehearsal remains outstanding",
+    "No IFA certification",
+    "Unconfigured OAuth and external sender delivery remain unverified",
+    "Follow emails, MFA, signup verification and supermatch scheduling/scoring remain deferred"
+  ]
+}

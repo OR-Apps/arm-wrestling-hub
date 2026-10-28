@@ -2,7 +2,7 @@
 
 Updated 27 October 2026. The user requires every supported Flask workflow plus the original SaaS scope, with room for future features. The tables retain the complete requirements. Candidate 0.2.0 implements the legacy workflows and core SaaS event/access increment described below; future scope is not silently removed. MFA remains explicitly deferred.
 
-Current v0.5.0 registration implementation/rollout evidence is in [guide 27](27-tournament-registration-workflow.md): connected setup/open/share/entry controls, approved eligible-account name search, stable account-linked entries and private own-entry summaries. Local acceptance passes 188 unit cases (including the same 132 Flask scenarios), 104 database checks plus historical imports and 18 browser flows. Historical candidate counts below describe the original increment. Signup phone is now optional and email confirmation deferred as recorded in [26](26-signup-phone-and-email-deferral.md).
+Current v0.5.1 registration implementation/rollout evidence is in [guide 27](27-tournament-registration-workflow.md): connected setup/open/share/entry controls, approved eligible-account name search, stable account-linked entries, private own-entry summaries and explicit display-only tournament lists. Acceptance passes 188 unit cases (including the same 132 Flask scenarios), 105 database checks plus historical imports and 18 browser flows. Historical candidate counts below describe the original increment. Signup phone is now optional and email confirmation deferred as recorded in [26](26-signup-phone-and-email-deferral.md).
 
 ## Candidate implementation evidence
 
