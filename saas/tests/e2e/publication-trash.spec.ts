@@ -25,7 +25,7 @@ test("create and open, browse and register, then delete and restore a tournament
   test.setTimeout(150000);
   const fixture = JSON.parse(
     await readFile("../.local/tournament-fixture.json", "utf8"),
-  ) as { users: User[] };
+  ) as { users: User[]; orgA: string };
   await signIn(
     page,
     fixture.users.find((u) => u.name === "ownerA")!,
@@ -165,6 +165,18 @@ test("create and open, browse and register, then delete and restore a tournament
       });
     }
     await page.setViewportSize({ width: 1280, height: 900 });
+    // Promoter tools must preserve staff discovery after the general landing page becomes public browsing.
+    await page.goto("/organizations");
+    await page
+      .locator(`a[href="/tournaments?scope=manage&promoter=${fixture.orgA}"]`)
+      .click();
+    await expect(
+      page.getByRole("link", { name: "Staff workspaces", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.locator(".event-card").filter({ hasText: name }),
+    ).toBeVisible();
+    await page.goto(`/tournaments/${id}`);
     await page.getByText("Delete this tournament…", { exact: true }).click();
     await page
       .getByLabel("Type the tournament name to confirm", { exact: true })

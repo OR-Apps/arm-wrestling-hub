@@ -168,7 +168,7 @@ export default async function Promoter({
                     </Link>
                     <Link
                       className="button"
-                      href={`/tournaments?promoter=${p.organization_id}`}
+                      href={`/tournaments?scope=manage&promoter=${p.organization_id}`}
                     >
                       Manage tournaments
                     </Link>

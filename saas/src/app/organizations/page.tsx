@@ -60,7 +60,7 @@ export default async function Promoters() {
                     <div className="toolbar">
                       <Link
                         className="button"
-                        href={`/tournaments?promoter=${org.id}`}
+                        href={`/tournaments?scope=manage&promoter=${org.id}`}
                       >
                         View tournaments
                       </Link>
