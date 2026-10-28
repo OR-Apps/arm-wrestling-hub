@@ -2,6 +2,8 @@
 
 This documents implemented routes. Earlier architecture/OpenAPI proposals retain future capabilities and are not a promise that every proposed endpoint exists. Runtime input schemas in `saas/src/contracts/tournaments.ts` are authoritative. Domain services live outside route/page handlers; future features extend explicit permissions, schemas, migrations and versioned engine/ruleset snapshots.
 
+The v0.6.0 setup additions are documented in [guide 29](29-tournament-setup-filters-and-presets.md). `saas/api/event-setup.openapi.json` derives the implemented creation/setup slice from runtime schemas, with a drift test. Optional rules/schedule/preset fields preserve older clients. `division.presets` applies an authorized atomic batch; `bracket.reshuffle` retains the prior version and rejects any tournament with immutable start/score history. Both use existing revision/idempotency/reason/receipt/audit boundaries. CSV now separates Division, Arm, Weight class and Class; measured weights and private contacts remain excluded.
+
 The v0.5.0 registration additions and actual rollout evidence are in [guide 27](27-tournament-registration-workflow.md); the generated implemented slice is `saas/api/registration.openapi.json`. Earlier import/engine behavior below remains preserved.
 
 ## Request boundaries

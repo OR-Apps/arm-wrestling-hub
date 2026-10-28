@@ -59,7 +59,16 @@ export function validateEventDates(settings: EventFields) {
     : null;
   if (endsAt && endsAt < startsAt)
     throw new Error("The event must end after it starts.");
-  return { startsAt, endsAt, closesAt };
+  const agenda = settings.schedule
+    ?.map((block) => {
+      const starts_at = eventInstant(block.startsAt, settings.timeZone),
+        ends_at = eventInstant(block.endsAt, settings.timeZone);
+      if (ends_at <= starts_at)
+        throw new Error("Each schedule block must end after it starts.");
+      return { title: block.title, starts_at, ends_at };
+    })
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  return { startsAt, endsAt, closesAt, agenda };
 }
 export function ageOn(birthDate: string, eventDate: string) {
   const [year, month, day] = birthDate.split("-").map(Number),
@@ -103,10 +112,12 @@ export function validateEligibility(
   if (!(assisted && registration.category === "Open")) {
     if (division.category === "Women" && registration.category !== "Women")
       throw new Error(
-        `${division.name} requires the Women category selection.`,
+        `${division.name} requires the Women eligibility declaration.`,
       );
     if (division.category === "Men" && registration.category !== "Men")
-      throw new Error(`${division.name} requires the Men category selection.`);
+      throw new Error(
+        `${division.name} requires the Men eligibility declaration.`,
+      );
   }
   if (division.minWeight !== undefined || division.maxWeight !== undefined) {
     if (!registration.weight)

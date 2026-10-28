@@ -1,5 +1,7 @@
 # Arm Wrestling Hub
 
+Candidate **0.6.0** adds staged tournament creation, selectable division/weight presets, visible Arm/Division/Weight filters, a flat entrant review, editable schedule/rules, podium medals and version-preserving pre-start reshuffling. See [checkpoint 29](../docs/29-tournament-setup-filters-and-presets.md) for the owner walkthrough, compatibility details and actual release state. Local acceptance passes 199 unit cases, 119 database checks plus historical imports and 19 browser flows. One additive migration brings the local ledger to 19; hosted rollout is pending.
+
 Released version **0.2.0** adds real tournaments, self/assisted registration, shareable registration links, downloadable QR codes/print flyers, fixed double-elimination brackets, corrections, tables/live displays, user administration and action-enabled support sessions. Accounts, private profiles and promoter approval/suspension remain functional. See [the implementation checkpoint](../docs/20-tournament-implementation.md) for verified coverage and actual deployment state.
 
 Released **0.3.0** adds public promoter profiles/social links, a public Roadmap with administrator tracking tools, and clearly labeled event/puller sample catalogs. **Follow emails are in Backlog**: opt-in/queue/delivery gates default off and the worker stays stopped. Read [checkpoint23](../docs/23-roadmap-and-samples.md) for actual validation/release state and the owner's authorization to show labeled samples locally and on Render.

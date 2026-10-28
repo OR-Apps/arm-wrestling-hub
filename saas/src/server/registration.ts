@@ -21,6 +21,7 @@ import { validateEligibility } from "../domain/eligibility";
 export function divisionRules(division: Division): DivisionFields {
   return {
     name: division.name,
+    divisionName: division.division_name,
     category: division.category,
     skill: division.skill,
     minAge: division.min_age ?? undefined,

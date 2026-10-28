@@ -180,6 +180,54 @@ export function BracketView({
           Results finalized. Reopen explicitly before making corrections.
         </p>
       )}
+      {(graph.completed ||
+        graph.nodes.some(
+          (n) => n.stage === "GF1" && n.state === "completed",
+        )) && (
+        <section className="standings">
+          <h3>
+            {graph.completed
+              ? "Placements"
+              : "Standings will appear after the required final"}
+          </h3>
+          {graph.completed && (
+            <ol>
+              {graph.standings.map((place) => (
+                <li
+                  key={place.participantId}
+                  className={
+                    place.place <= 3
+                      ? `podium-place podium-${place.place}`
+                      : undefined
+                  }
+                >
+                  <strong>
+                    {place.place === 1
+                      ? "🥇 "
+                      : place.place === 2
+                        ? "🥈 "
+                        : place.place === 3
+                          ? "🥉 "
+                          : ""}
+                    <ParticipantLink id={place.participantId}>
+                      {names.get(place.participantId) ?? "Competitor"}
+                    </ParticipantLink>
+                  </strong>
+                  <span>Place {place.place}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {!graph.completed &&
+            graph.nodes.some(
+              (node) => node.stage === "GF1" && node.state === "completed",
+            ) && (
+              <p className="notice">
+                Reset final required. This bracket is still running.
+              </p>
+            )}
+        </section>
+      )}
       {mode === "graph" ? (
         <div
           className="bracket-scroll"
@@ -262,36 +310,6 @@ export function BracketView({
           ))}
         </div>
       )}
-      <section className="standings">
-        <h3>
-          {graph.completed
-            ? "Placements"
-            : "Standings will appear after the required final"}
-        </h3>
-        {graph.completed && (
-          <ol>
-            {graph.standings.map((place) => (
-              <li key={place.participantId}>
-                <strong>
-                  {place.place === 1 ? "🏆 " : ""}
-                  <ParticipantLink id={place.participantId}>
-                    {names.get(place.participantId) ?? "Competitor"}
-                  </ParticipantLink>
-                </strong>
-                <span>Place {place.place}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {!graph.completed &&
-          graph.nodes.some(
-            (node) => node.stage === "GF1" && node.state === "completed",
-          ) && (
-            <p className="notice">
-              Reset final required. This bracket is still running.
-            </p>
-          )}
-      </section>
       <section className="card">
         <h3>Competitor losses</h3>
         <p className="muted">

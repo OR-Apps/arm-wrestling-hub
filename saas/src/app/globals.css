@@ -2883,3 +2883,318 @@ body:has(.support-banner) .sidebar {
     font-size: 26px;
   }
 }
+
+/* Visible event-day navigation keeps every arm/division/weight choice legible without a class dropdown. */
+.class-filter-panel {
+  padding: 18px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.class-filter-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 6px 0;
+  min-width: 0;
+}
+.class-filter-label {
+  flex: 0 0 66px;
+  font-size: 0.83rem;
+  color: var(--muted);
+  padding-top: 12px;
+}
+.class-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.filter-pill {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: 0.84rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.filter-pill.selected {
+  color: var(--text);
+  background: #8173ed25;
+  border-color: var(--purple);
+}
+.filter-pill:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.bracket-class-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+.bracket-class-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  flex: 0 1 168px;
+  min-width: 120px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 14px 10px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 5px 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.bracket-class-choice.selected {
+  border-bottom-color: var(--purple);
+  color: var(--text);
+  background: #8173ed13;
+}
+.bracket-class-choice strong {
+  font-size: 1rem;
+}
+.bracket-class-choice span,
+.bracket-class-choice small {
+  font-size: 0.77rem;
+}
+.reshuffle-review {
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+.standings li.podium-1 {
+  border-color: #be9536;
+  background: #c699251a;
+}
+.standings li.podium-2 {
+  border-color: #8996ae;
+  background: #a7b6ce18;
+}
+.standings li.podium-3 {
+  border-color: #ad7750;
+  background: #b67a491b;
+}
+.standings li.podium-2 strong {
+  color: #d1d9e7;
+}
+.standings li.podium-3 strong {
+  color: #edb78c;
+}
+[data-theme="light"] .standings li.podium-2 strong {
+  color: #3b4b64;
+}
+[data-theme="light"] .standings li.podium-3 strong {
+  color: #75451e;
+}
+.setup-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 26px 0;
+  list-style: none;
+}
+.setup-progress li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--border);
+  color: var(--muted);
+}
+.setup-progress li.current {
+  color: var(--text);
+  border-bottom-color: var(--purple);
+}
+.setup-progress li.done {
+  border-bottom-color: #2da28b;
+}
+.setup-progress li > span {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.preset-picker {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+.preset-row {
+  display: grid;
+  grid-template-columns: minmax(155px, 0.6fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 10px 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.preset-preview,
+.preset-row > small {
+  grid-column: 1/-1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+.check-option {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.check-option input {
+  width: auto;
+}
+.setup-review {
+  background: var(--surface2);
+  padding: 18px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+.setup-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.schedule-editor {
+  margin: 22px 0;
+}
+.schedule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 14px;
+  min-width: 0;
+}
+.schedule-row legend {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.public-schedule {
+  list-style: none;
+  margin: 18px 0 26px;
+  padding: 0;
+}
+.public-schedule li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.public-schedule span {
+  color: var(--muted);
+}
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.entrant-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.entrant-table th,
+.entrant-table td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.entrant-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.entrant-table td {
+  font-size: 0.9rem;
+}
+.entrant-table tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
+.entrant-review .field {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .schedule-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .preset-row {
+    grid-template-columns: 1fr;
+  }
+  .setup-progress li {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 560px) {
+  .class-filter-panel {
+    padding: 12px;
+  }
+  .class-filter-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .class-filter-label {
+    flex: auto;
+    padding: 3px 0;
+  }
+  .filter-pill {
+    padding: 10px 12px;
+  }
+  .bracket-class-choice {
+    flex: 1 1 112px;
+  }
+  .setup-progress {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .setup-progress li {
+    padding-bottom: 8px;
+  }
+  .schedule-row,
+  .public-schedule li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Completed podiums lead the results; compact two-column choices keep phone filters scannable. */
+.standings {
+  margin: 20px 0;
+}
+@media (max-width: 560px) {
+  .bracket-class-choice {
+    min-width: 0;
+    flex: 1 1 calc(50% - 10px);
+  }
+}

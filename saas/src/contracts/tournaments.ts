@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { uuidSchema } from "./foundation";
+import { scheduleBlockSchema, presetSelectionSchema } from "./event-setup";
 
 // Commands are closed unions: a caller cannot smuggle ownership, roles, graph data or revisions into another action.
 const text = z.string().trim();
@@ -39,6 +40,8 @@ export const eventFields = z
     tableCount: z.coerce.number().int().min(1).max(20).default(4),
     autoAssign: bool.default(true),
     waiverText: text.max(4000).default(""),
+    rulesText: text.max(8000).optional(),
+    schedule: z.array(scheduleBlockSchema).max(20).optional(),
   })
   .strict();
 export const createTournamentSchema = eventFields
@@ -46,11 +49,13 @@ export const createTournamentSchema = eventFields
     organizationId: uuidSchema,
     seedDefaults: bool.default(true),
     reason: reason.optional(),
+    classPresets: z.array(presetSelectionSchema).max(12).optional(),
   })
   .strict();
 export const divisionFields = z
   .object({
     name: text.min(1).max(150),
+    divisionName: text.min(1).max(60).optional(),
     category: z
       .enum(["Men", "Women", "Masters", "Kids", "Open", "Custom"])
       .default("Open"),
@@ -134,12 +139,17 @@ export const registrationAccountAction = z
     registration: registrationSchema,
   })
   .strict();
-const action = z.discriminatedUnion("type", [
+export const tournamentActionSchema = z.discriminatedUnion("type", [
   registrationOpenAction,
   z.object({ type: z.literal("configure"), settings: eventFields, reason }),
   z.object({
     type: z.literal("status"),
     status: z.enum(eventStatuses),
+    reason,
+  }),
+  z.object({
+    type: z.literal("division.presets"),
+    selections: z.array(presetSelectionSchema).min(1).max(12),
     reason,
   }),
   z.object({
@@ -197,6 +207,7 @@ const action = z.discriminatedUnion("type", [
     reason,
   }),
   z.object({ type: z.literal("bracket.reset"), bracketId, reason }),
+  z.object({ type: z.literal("bracket.reshuffle"), bracketId, reason }),
   z.object({ type: z.literal("bracket.cancel"), bracketId, reason }),
   z.object({ type: z.literal("bracket.finalize"), bracketId, reason }),
   z.object({ type: z.literal("bracket.reopen"), bracketId, reason }),
@@ -241,12 +252,18 @@ const action = z.discriminatedUnion("type", [
 export const tournamentCommandSchema = z
   .object({
     expectedRevision: z.number().int().positive(),
-    command: action.options[0]
+    command: tournamentActionSchema.options[0]
       .strict()
-      .or(z.union(action.options.slice(1).map((schema) => schema.strict()))),
+      .or(
+        z.union(
+          tournamentActionSchema.options
+            .slice(1)
+            .map((schema) => schema.strict()),
+        ),
+      ),
   })
   .strict();
-export type TournamentCommand = z.infer<typeof action>;
+export type TournamentCommand = z.infer<typeof tournamentActionSchema>;
 export type EventFields = z.infer<typeof eventFields>;
 export type DivisionFields = z.infer<typeof divisionFields>;
 export type RegistrationInput = z.infer<typeof registrationSchema>;

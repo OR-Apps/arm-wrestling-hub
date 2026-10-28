@@ -10,6 +10,7 @@ import type {
 } from "../contracts/tournaments";
 import type { z } from "zod";
 import type { Tournament } from "../contracts/tournament-view";
+import { applyClassPresets } from "./class-presets";
 
 export function eventDates(settings: EventFields) {
   try {
@@ -50,7 +51,7 @@ export async function createTournament(
           throw new HttpError(404, "Promoter unavailable.");
         const id = randomUUID();
         await client.query(
-          "insert into app.tournaments(id,organization_id,name,description,venue,starts_at,ends_at,time_zone,registration_closes_at,visibility,table_count,auto_assign,waiver_text,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)",
+          "insert into app.tournaments(id,organization_id,name,description,venue,starts_at,ends_at,time_zone,registration_closes_at,visibility,table_count,auto_assign,waiver_text,created_by,rules_text,agenda) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)",
           [
             id,
             input.organizationId,
@@ -66,9 +67,18 @@ export async function createTournament(
             input.autoAssign,
             input.waiverText,
             actor.id,
+            input.rulesText ?? "",
+            JSON.stringify(dates.agenda ?? []),
           ],
         );
-        if (input.seedDefaults) {
+        if (input.classPresets !== undefined) {
+          await applyClassPresets(
+            client,
+            id,
+            input.organizationId,
+            input.classPresets,
+          );
+        } else if (input.seedDefaults) {
           const classes: [string, string, string][] = [
             ["Kids", "Kids", "Open"],
           ];

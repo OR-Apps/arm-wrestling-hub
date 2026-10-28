@@ -22,6 +22,9 @@ import {
 } from "../domain/bracket";
 import { validateEligibility } from "../domain/eligibility";
 import { registrationOpeningProblem } from "../domain/registration-readiness";
+import { competitionDivision } from "../domain/tournament-classes";
+import { reshuffledDraw } from "../domain/reshuffle";
+import { applyClassPresets } from "./class-presets";
 import type {
   TournamentCommand,
   DivisionFields,
@@ -160,7 +163,7 @@ async function addDivision(
   arm: string,
 ) {
   await client.query(
-    "insert into app.divisions(organization_id,tournament_id,name,arm,category,skill,min_age,max_age,min_weight,max_weight,weight_unit,capacity) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+    "insert into app.divisions(organization_id,tournament_id,name,arm,category,skill,min_age,max_age,min_weight,max_weight,weight_unit,capacity,division_name) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
     [
       event.organization_id,
       event.id,
@@ -174,6 +177,7 @@ async function addDivision(
       rules.maxWeight ?? null,
       rules.weightUnit,
       rules.capacity ?? null,
+      competitionDivision(rules),
     ],
   );
 }
@@ -372,7 +376,7 @@ export function runTournamentCommand(
                 "The waiver is frozen after registration begins. Use a new event for a different waiver.",
               );
             await client.query(
-              "update app.tournaments set name=$1,description=$2,venue=$3,starts_at=$4,ends_at=$5,time_zone=$6,registration_closes_at=$7,visibility=$8,table_count=$9,auto_assign=$10,waiver_version=waiver_version+case when waiver_text<>$11 then 1 else 0 end,waiver_text=$11 where id=$12",
+              "update app.tournaments set name=$1,description=$2,venue=$3,starts_at=$4,ends_at=$5,time_zone=$6,registration_closes_at=$7,visibility=$8,table_count=$9,auto_assign=$10,waiver_version=waiver_version+case when waiver_text<>$11 then 1 else 0 end,waiver_text=$11,rules_text=coalesce($13,rules_text),agenda=coalesce($14::jsonb,agenda) where id=$12",
               [
                 command.settings.name,
                 command.settings.description,
@@ -386,6 +390,10 @@ export function runTournamentCommand(
                 command.settings.autoAssign,
                 command.settings.waiverText,
                 event.id,
+                command.settings.rulesText ?? null,
+                dates.agenda === undefined
+                  ? null
+                  : JSON.stringify(dates.agenda),
               ],
             );
             rebalance = true;
@@ -465,6 +473,26 @@ export function runTournamentCommand(
               );
             else rebalance = true;
             details.status = command.status;
+          } else if (command.type === "division.presets") {
+            if (
+              event.status === "running" ||
+              (
+                await client.query(
+                  "select private.competition_has_started($1) started",
+                  [event.id],
+                )
+              ).rows[0].started
+            )
+              throw new HttpError(
+                409,
+                "Add weight presets during tournament setup, before competition starts.",
+              );
+            details.divisionIds = await applyClassPresets(
+              client,
+              event.id,
+              event.organization_id!,
+              command.selections,
+            );
           } else if (command.type === "division.create") {
             if (new Set(command.arms).size !== command.arms.length)
               throw new HttpError(400, "Choose each arm once.");
@@ -527,7 +555,7 @@ export function runTournamentCommand(
                   );
                 const d = command.division;
                 await client.query(
-                  "update app.divisions set name=$1,category=$2,skill=$3,min_age=$4,max_age=$5,min_weight=$6,max_weight=$7,weight_unit=$8,capacity=$9 where id=$10",
+                  "update app.divisions set name=$1,category=$2,skill=$3,min_age=$4,max_age=$5,min_weight=$6,max_weight=$7,weight_unit=$8,capacity=$9,division_name=coalesce($11,division_name) where id=$10",
                   [
                     d.name,
                     d.category,
@@ -539,6 +567,7 @@ export function runTournamentCommand(
                     d.weightUnit,
                     d.capacity ?? null,
                     target.id,
+                    d.divisionName ?? null,
                   ],
                 );
               }
@@ -710,6 +739,64 @@ export function runTournamentCommand(
               ],
             );
             details.bracketId = id;
+            rebalance = true;
+          } else if (command.type === "bracket.reshuffle") {
+            const item = await bracket(client, event.id, command.bracketId);
+            if (
+              item.status !== "running" ||
+              item.finalized ||
+              item.graph.decisions.length ||
+              (
+                await client.query(
+                  "select private.competition_has_started($1) started",
+                  [event.id],
+                )
+              ).rows[0].started
+            )
+              throw new HttpError(
+                409,
+                "Reshuffle is available only before the first match starts or is scored in this tournament.",
+              );
+            // Retain the previous draw/version. Release only this draw's calls; normal scheduling rechecks cross-arm conflicts.
+            const draw = reshuffledDraw(
+              item.draw.filter((id): id is string => id !== null),
+              item.draw,
+              randomBytes(32).toString("hex"),
+            );
+            await client.query(
+              "delete from app.table_assignments where bracket_id=$1",
+              [item.id],
+            );
+            await client.query(
+              "update app.brackets set status='superseded' where id=$1",
+              [item.id],
+            );
+            const id = randomUUID(),
+              version = Number(
+                (
+                  await client.query(
+                    "select max(version)+1 version from app.brackets where division_id=$1",
+                    [item.division_id],
+                  )
+                ).rows[0].version,
+              );
+            await client.query(
+              "insert into app.brackets(id,organization_id,tournament_id,division_id,version,status,draw,graph,ruleset_snapshot) values($1,$2,$3,$4,$5,'running',$6,$7,$8)",
+              [
+                id,
+                event.organization_id,
+                event.id,
+                item.division_id,
+                version,
+                JSON.stringify(draw),
+                JSON.stringify(generateGraph(draw)),
+                JSON.stringify(item.ruleset_snapshot),
+              ],
+            );
+            details.bracketId = item.id;
+            details.replacementBracketId = id;
+            details.previousVersion = item.version;
+            details.version = version;
             rebalance = true;
           } else if (
             command.type === "bracket.reset" ||

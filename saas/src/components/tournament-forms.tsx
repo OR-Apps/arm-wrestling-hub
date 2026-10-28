@@ -4,7 +4,6 @@ import {
   DataForm,
   options,
   reasonField,
-  usePost,
   type InputField,
   type Reply,
 } from "./data-form";
@@ -13,6 +12,15 @@ import type { TournamentCommand } from "../contracts/tournaments";
 import { RegistrationAccountPicker } from "./registration-account-picker";
 import type { RegistrationAccount } from "../contracts/registration-workflow";
 import { useFormReady } from "./use-form-ready";
+import { TournamentWizard } from "./tournament-wizard";
+import { ApplyPresets } from "./preset-picker";
+import { ScheduleEditor, type ScheduleInput } from "./tournament-schedule";
+import {
+  competitionDivision,
+  defaultDivisions,
+  divisionEligibility,
+} from "../domain/tournament-classes";
+import { ClassFilters, allClasses, matchesClass } from "./class-filters";
 
 export type Mutate = (
   command: TournamentCommand,
@@ -128,6 +136,15 @@ function settingsFields(
       value: event?.auto_assign ?? true,
     },
     {
+      name: "rulesText",
+      label: "Tournament rules",
+      type: "textarea",
+      required: false,
+      maxLength: 8000,
+      value: event?.rules_text ?? "",
+      hint: "Describe this event’s setup, starts, fouls and any supermatch-specific rules. This is separate from the registration waiver.",
+    },
+    {
       name: "waiverText",
       label: "Tournament waiver (optional)",
       type: "textarea",
@@ -138,16 +155,10 @@ function settingsFields(
   ];
 }
 function eventValues(values: Record<string, string | boolean>) {
-  const {
-    reason: _,
-    organizationId: __,
-    seedDefaults: ___,
-    ...settings
-  } = values;
-  void _;
-  void __;
-  void ___;
-  return settings;
+  // Schedule children have their own controlled values; accept only declared event settings from this shared form.
+  return Object.fromEntries(
+    settingsFields().map((field) => [field.name, values[field.name]]),
+  );
 }
 export function TournamentCreation({
   promoters,
@@ -160,50 +171,13 @@ export function TournamentCreation({
   administrator: boolean;
   selectedPromoter?: string;
 }) {
-  const post = usePost();
   return (
-    <section className="card form-card">
-      <h2>Set up your tournament</h2>
-      <p className="muted">
-        Start with a draft. Review your classes, then publish and open
-        registration.
-      </p>
-      <DataForm
-        label="Create tournament"
-        fields={[
-          {
-            name: "organizationId",
-            label: "Promoter",
-            value: selectedPromoter,
-            options: promoters.map((p) => ({ value: p.id, label: p.name })),
-          },
-          ...settingsFields(undefined, zones),
-          {
-            name: "seedDefaults",
-            label: "Add the legacy starter classes for both arms",
-            type: "checkbox",
-            value: true,
-            hint: "Kids, Men Amateur, Men Pro, and Masters. You can add women’s or custom classes next.",
-          },
-          {
-            ...reasonField,
-            required: administrator,
-            hint: administrator
-              ? "Required for platform administration."
-              : "Optional note for the audit history.",
-          },
-        ]}
-        onSubmit={async (values) => {
-          const payload = {
-            ...eventValues(values),
-            organizationId: values.organizationId,
-            seedDefaults: values.seedDefaults,
-            ...(values.reason ? { reason: values.reason } : {}),
-          };
-          return post("/api/v1/tournaments", payload);
-        }}
-      />
-    </section>
+    <TournamentWizard
+      promoters={promoters}
+      administrator={administrator}
+      selectedPromoter={selectedPromoter}
+      fields={settingsFields(undefined, zones)}
+    />
   );
 }
 export function TournamentSettings({
@@ -216,16 +190,29 @@ export function TournamentSettings({
   mutate: Mutate;
 }) {
   const baseline = useRef(event.revision);
+  const [scheduleDate, setScheduleDate] = useState(
+    localTime(event.starts_at, event.time_zone).slice(0, 10),
+  );
+  const [schedule, setSchedule] = useState<ScheduleInput[]>(() =>
+    (event.agenda ?? []).map((block) => ({
+      title: block.title,
+      startsAt: localTime(block.starts_at, event.time_zone),
+      endsAt: localTime(block.ends_at, event.time_zone),
+    })),
+  );
   return (
     <DataForm
       key={event.id}
       fields={[...settingsFields(event, zones), reasonField]}
       label="Save tournament settings"
+      onFieldChange={(name, value) => {
+        if (name === "startsAt") setScheduleDate(String(value).slice(0, 10));
+      }}
       onSubmit={async (values) => {
         const result = await mutate(
           {
             type: "configure",
-            settings: eventValues(values),
+            settings: { ...eventValues(values), schedule },
             reason: values.reason,
           } as unknown as TournamentCommand,
           baseline.current,
@@ -233,7 +220,13 @@ export function TournamentSettings({
         baseline.current = result.revision ?? baseline.current;
         return result;
       }}
-    />
+    >
+      <ScheduleEditor
+        value={schedule}
+        onChange={setSchedule}
+        eventDate={scheduleDate}
+      />
+    </DataForm>
   );
 }
 export function DivisionEditor({
@@ -252,19 +245,42 @@ export function DivisionEditor({
       label: "Class name",
       value: division?.name,
       maxLength: 150,
-      hint: "For example: Women Amateur — 155 lb, Masters, Kids, or your own custom class.",
+      hint: "For example: 176 lb, 243+ lb, or a custom class name.",
+    },
+    {
+      name: "divisionName",
+      label: "Division",
+      options: options([
+        ...new Set([
+          ...defaultDivisions,
+          "Semi-Pro",
+          "Custom",
+          ...(division ? [competitionDivision(division)] : []),
+        ]),
+      ]),
+      value: division ? competitionDivision(division) : "Pro/Open",
+    },
+    {
+      name: "customDivisionName",
+      label: "Custom division name (when Custom is selected)",
+      required: false,
+      maxLength: 60,
     },
     {
       name: "category",
-      label: "Category",
-      options: options(["Open", "Men", "Women", "Masters", "Kids", "Custom"]),
-      value: division?.category ?? "Open",
+      label: "Entry restriction",
+      options: options(["Automatic", "Open", "Men", "Women"]),
+      value:
+        division && ["Open", "Men", "Women"].includes(division.category)
+          ? division.category
+          : "Automatic",
+      hint: "Automatic uses the selected division’s default. Keep custom eligibility restrictions when needed.",
     },
     {
       name: "skill",
-      label: "Skill level",
-      options: options(["Open", "Amateur", "Pro"]),
-      value: division?.skill ?? "Open",
+      label: "Experience level",
+      options: options(["Automatic", "Open", "Amateur", "Pro"]),
+      value: division?.skill ?? "Automatic",
     },
     ...(!division
       ? [
@@ -338,6 +354,7 @@ export function DivisionEditor({
   ];
   return (
     <div className="stack">
+      <ApplyPresets mutate={mutate} />
       <div className="field">
         <label htmlFor="edit-class">Add or edit a class</label>
         <select
@@ -361,7 +378,33 @@ export function DivisionEditor({
         fields={fields}
         label={division ? "Save class" : "Add class"}
         onSubmit={async (values) => {
-          const { arm, bothArms, reason, ...rules } = values;
+          const {
+            arm,
+            bothArms,
+            reason,
+            customDivisionName,
+            category,
+            skill,
+            ...base
+          } = values;
+          const divisionName = String(
+            base.divisionName === "Custom"
+              ? customDivisionName || "Custom"
+              : base.divisionName,
+          );
+          const eligibility =
+            division && divisionName === competitionDivision(division)
+              ? { category: division.category, skill: division.skill }
+              : divisionEligibility(divisionName);
+          const rules = {
+            ...base,
+            divisionName,
+            category:
+              category && category !== "Automatic"
+                ? category
+                : eligibility.category,
+            skill: skill && skill !== "Automatic" ? skill : eligibility.skill,
+          };
           const result = await mutate(
             division
               ? ({
@@ -376,7 +419,7 @@ export function DivisionEditor({
                   division: rules,
                   arms: arm === "Both" ? ["Right", "Left"] : [arm],
                 } as unknown as TournamentCommand),
-            baseline.current,
+            division ? baseline.current : snapshot.tournament.revision,
           );
           baseline.current = result.revision ?? baseline.current;
           return result;
@@ -433,6 +476,7 @@ export function RegistrationForm({
   disabled?: boolean;
 }) {
   const ready = useFormReady();
+  const [classFilter, setClassFilter] = useState(allClasses);
   const [source, setSource] = useState<"account" | "walkin">("account");
   const [account, setAccount] = useState<RegistrationAccount | null>(null);
   const [detailsVersion, setDetailsVersion] = useState(0);
@@ -665,44 +709,61 @@ export function RegistrationForm({
             maxLength={150}
           />
         </div>
+        <ClassFilters
+          divisions={snapshot.divisions}
+          value={classFilter}
+          onChange={setClassFilter}
+        />
+        {selected.length > 0 && (
+          <p className="notice" role="status">
+            Selected:{" "}
+            {selected
+              .map((id) => snapshot.divisions.find((d) => d.id === id))
+              .filter(Boolean)
+              .map((d) => `${d!.name} · ${d!.arm}`)
+              .join("; ")}
+          </p>
+        )}
         <fieldset className="division-picker">
           <legend>Select classes and arms</legend>
-          {snapshot.divisions.map((d) => {
-            const enrolled = existing.find((e) => e.division_id === d.id),
-              locked = blocked.has(d.id);
-            return (
-              <label key={d.id} className={locked || enrolled ? "muted" : ""}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(d.id)}
-                  disabled={!!enrolled || locked}
-                  onChange={(event) =>
-                    setSelected(
-                      event.target.checked
-                        ? [...selected, d.id]
-                        : selected.filter((id) => id !== d.id),
-                    )
-                  }
-                />
-                <span>
-                  {d.name}
-                  <small>
-                    {d.arm} arm · {d.registered ?? 0}
-                    {d.capacity ? `/${d.capacity}` : ""} registered
-                    {enrolled
-                      ? ` · ${enrolled.status}`
-                      : locked
-                        ? " · draw started"
-                        : ""}
-                  </small>
-                </span>
-              </label>
-            );
-          })}
+          {snapshot.divisions
+            .filter((d) => matchesClass(d, classFilter))
+            .map((d) => {
+              const enrolled = existing.find((e) => e.division_id === d.id),
+                locked = blocked.has(d.id);
+              return (
+                <label key={d.id} className={locked || enrolled ? "muted" : ""}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(d.id)}
+                    disabled={!!enrolled || locked}
+                    onChange={(event) =>
+                      setSelected(
+                        event.target.checked
+                          ? [...selected, d.id]
+                          : selected.filter((id) => id !== d.id),
+                      )
+                    }
+                  />
+                  <span>
+                    {d.name}
+                    <small>
+                      {d.arm} arm · {d.registered ?? 0}
+                      {d.capacity ? `/${d.capacity}` : ""} registered
+                      {enrolled
+                        ? ` · ${enrolled.status}`
+                        : locked
+                          ? " · draw started"
+                          : ""}
+                    </small>
+                  </span>
+                </label>
+              );
+            })}
         </fieldset>
         <div className="grid two">
           <div className="field">
-            <label htmlFor="entry-category">Category declaration</label>
+            <label htmlFor="entry-category">Eligibility declaration</label>
             <select
               id="entry-category"
               value={category}
@@ -715,7 +776,7 @@ export function RegistrationForm({
             <small>
               {assisted
                 ? "Open allows name-only assisted entry; staff verify the class selection."
-                : "Choose the matching declaration for Men or Women divisions."}
+                : "Match the entry restrictions set by the promoter."}
             </small>
           </div>
           <div className="field">

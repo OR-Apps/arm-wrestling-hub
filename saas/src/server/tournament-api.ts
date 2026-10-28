@@ -33,7 +33,8 @@ import {
 import { configuration } from "./config";
 import { registrationUrl, registrationQr } from "../domain/registration-qr";
 import { correction } from "../domain/bracket";
-import type { Bracket } from "../contracts/tournament-view";
+import type { Bracket, Division } from "../contracts/tournament-view";
+import { classWeight, competitionDivision } from "../domain/tournament-classes";
 import { withActor } from "./database";
 import { csvCell } from "../domain/exports";
 
@@ -441,19 +442,17 @@ export async function tournamentGet(path: string[], request: Request) {
           p.display_name,
         ]),
       );
-      const divisions = new Map<string, string>(
-        snapshot.divisions.map(
-          (d: { id: string; name: string; arm: string }) => [
-            d.id,
-            `${d.name} · ${d.arm}`,
-          ],
-        ),
+      const divisions = new Map<string, Division>(
+        snapshot.divisions.map((d: Division) => [d.id, d]),
       );
       const content = [
         [
           "Participant ID",
           "Competitor",
           "Division",
+          "Arm",
+          "Weight class",
+          "Class",
           "Status",
           "Checked in",
           "Weighed in",
@@ -468,7 +467,14 @@ export async function tournamentGet(path: string[], request: Request) {
           }) => [
             e.participant_id,
             people.get(e.participant_id),
-            divisions.get(e.division_id),
+            divisions.has(e.division_id)
+              ? competitionDivision(divisions.get(e.division_id)!)
+              : "",
+            divisions.get(e.division_id)?.arm,
+            divisions.has(e.division_id)
+              ? classWeight(divisions.get(e.division_id)!)
+              : "",
+            divisions.get(e.division_id)?.name,
             e.status,
             e.checked_in,
             e.weighed_in,

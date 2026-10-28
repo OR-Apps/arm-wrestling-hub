@@ -5,6 +5,7 @@ import { withActor, rows } from "./database";
 import { withIdentity, type Identity } from "./actor-context";
 import { HttpError } from "./http-errors";
 import { capabilities } from "../contracts/tournaments";
+import { competitionDivision } from "../domain/tournament-classes";
 import type {
   EventSnapshot,
   Tournament,
@@ -252,7 +253,7 @@ export async function eventSnapshot(
                 [eventId],
               )
             ).rows[0]?.snapshot ?? null;
-          return {
+          return setupSnapshot(client, {
             tournament,
             divisions,
             participants,
@@ -263,7 +264,7 @@ export async function eventSnapshot(
             events,
             permissions: permissionRows.map((row) => row.capability),
             legacy,
-          };
+          });
         }
         if (!publicOnly) {
           const owned = (
@@ -272,7 +273,7 @@ export async function eventSnapshot(
               [eventId],
             )
           ).rows[0]?.snapshot;
-          if (owned) return owned as EventSnapshot;
+          if (owned) return setupSnapshot(client, owned as EventSnapshot);
         }
         return publicSnapshot(client, eventId, actor.id);
       },
@@ -303,7 +304,7 @@ async function publicSnapshot(
         [eventId, own],
       )
     : [];
-  return {
+  return setupSnapshot(client, {
     ...data,
     // Normalize the public SQL shape from its already-public frozen graph so loss rosters and results can render.
     brackets: data.brackets.map((bracket: Bracket) => ({
@@ -314,5 +315,38 @@ async function publicSnapshot(
     ownParticipantId: own,
     staff: [],
     permissions: [],
+  });
+}
+
+// A separate scoped projection enriches all three view types without widening the original public/owned snapshot functions.
+async function setupSnapshot(
+  client: PoolClient,
+  data: EventSnapshot,
+): Promise<EventSnapshot> {
+  const setup = (
+    await client.query("select private.event_setup_projection($1) setup", [
+      data.tournament.id,
+    ])
+  ).rows[0]?.setup;
+  if (!setup) throw new HttpError(404, "Not found.");
+  const groups = new Map<string, string>(
+    setup.divisions.map((d: { id: string; division_name: string }) => [
+      d.id,
+      d.division_name,
+    ]),
+  );
+  return {
+    ...data,
+    tournament: {
+      ...data.tournament,
+      rules_text: setup.rules_text,
+      agenda: setup.agenda,
+    },
+    divisions: data.divisions.map((d) => ({
+      ...d,
+      division_name: groups.get(d.id) ?? competitionDivision(d),
+    })),
+    competitionStarted: setup.competitionStarted,
+    publicRoster: setup.publicRoster,
   };
 }

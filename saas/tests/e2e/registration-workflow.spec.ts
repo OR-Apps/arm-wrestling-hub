@@ -1,3 +1,4 @@
+import { finishEmptyDraft } from "./tournament-ui";
 import {
   test,
   expect,
@@ -44,19 +45,20 @@ test("promoter opens a draft and adds an existing account across both arms", asy
   await page.goto("/tournaments/new");
   const title = `Registration workflow ${randomUUID().slice(0, 8)}`;
   await page.getByLabel("Tournament name", { exact: true }).fill(title);
+  await finishEmptyDraft(page);
+  await page
+    .getByText("Registration waiver (optional)", { exact: true })
+    .click();
   await page
     .getByLabel("Tournament waiver (optional)", { exact: true })
     .fill(
       "Synthetic browser waiver: participant or guardian acceptance is required.",
     );
   await page
-    .getByLabel("Add the legacy starter classes for both arms")
-    .uncheck();
-  await page
     .getByRole("button", { name: "Create tournament", exact: true })
     .click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
-  const id = page.url().split("/").at(-1)!;
+  const id = new URL(page.url()).pathname.split("/").at(-1)!;
   await expect(
     page.getByRole("button", {
       name: "Publish & open registration",
@@ -86,7 +88,10 @@ test("promoter opens a draft and adds an existing account across both arms", asy
     before + 1,
   );
   await page
-    .getByRole("button", { name: "Manage entrants", exact: true })
+    .getByRole("button", {
+      name: "Add existing account or walk-in",
+      exact: true,
+    })
     .click();
   await expect(
     page.getByRole("button", { name: "Existing account", exact: true }),

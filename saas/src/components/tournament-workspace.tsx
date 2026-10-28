@@ -22,6 +22,10 @@ import {
 import type { EventSnapshot, Bracket } from "../contracts/tournament-view";
 import type { MatchNode } from "../domain/bracket";
 import type { TournamentCommand } from "../contracts/tournaments";
+import { ClassFilters, useClassFilters } from "./class-filters";
+import { classWeight, competitionDivision } from "../domain/tournament-classes";
+import { EntrantReview } from "./entrant-review";
+import { EventScheduleAndRules } from "./tournament-schedule";
 
 function when(value: string, zone: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -52,10 +56,14 @@ export function TournamentWorkspace({
     [tab, setTab] = useState(registrationPage ? "registration" : initialView),
     [connected, setConnected] = useState(true),
     [notice, setNotice] = useState(""),
-    [error, setError] = useState(""),
-    [divisionId, setDivisionId] = useState(
-      initial.brackets[0]?.division_id ?? initial.divisions[0]?.id ?? "",
-    );
+    [error, setError] = useState("");
+  const classFilters = useClassFilters(
+    snapshot.divisions,
+    initial.divisions.find((d) => d.arm === "Right")?.id ??
+      initial.divisions[0]?.id ??
+      "",
+  );
+  const divisionId = classFilters.selected;
   const publicView = publicEndpoint || !snapshot.permissions.length;
   const [selectedPerson, setSelectedPerson] = useState(""),
     [feedback, setFeedback] = useState("");
@@ -244,6 +252,7 @@ export function TournamentWorkspace({
     ? [
         { id: "overview", label: "Event details" },
         { id: "registration", label: "Registration" },
+        { id: "entrants", label: "Entrants" },
         ...(!snapshot.ownedRegistrationOnly
           ? [
               { id: "brackets", label: "Brackets & results" },
@@ -256,6 +265,7 @@ export function TournamentWorkspace({
         ...(can("registration.manage")
           ? [{ id: "registration", label: "Registration" }]
           : []),
+        { id: "entrants", label: "Entrants" },
         { id: "brackets", label: "Bracket management" },
         { id: "tables", label: "Announcer & tables" },
         ...(can("tournament.configure")
@@ -272,6 +282,12 @@ export function TournamentWorkspace({
           : []),
       ];
   const activeTab = tabs.some((item) => item.id === tab) ? tab : "overview";
+  function navigate(next: string) {
+    setTab(next);
+    const url = new URL(location.href);
+    url.searchParams.set("view", next);
+    history.replaceState(history.state, "", url);
+  }
   return (
     <div className="stack tournament-workspace">
       <section className="event-heading">
@@ -337,7 +353,7 @@ export function TournamentWorkspace({
           <button
             className={activeTab === item.id ? "active" : ""}
             key={item.id}
-            onClick={() => setTab(item.id)}
+            onClick={() => navigate(item.id)}
           >
             {item.label}
           </button>
@@ -351,15 +367,32 @@ export function TournamentWorkspace({
             connected={connected}
             clock={clock}
             mutate={mutate}
-            navigate={setTab}
+            navigate={navigate}
           />
         )}
+      {activeTab === "entrants" && (
+        <EntrantReview
+          snapshot={snapshot}
+          staff={!publicView && can("registration.manage")}
+          onAdd={() => navigate("registration")}
+          onManage={(id) => {
+            setSelectedPerson(id);
+            navigate("registration");
+            requestAnimationFrame(() => {
+              const section = document.getElementById("entry-management");
+              section?.scrollIntoView({ block: "start" });
+              section?.focus({ preventScroll: true });
+            });
+          }}
+        />
+      )}
+      {activeTab === "overview" && <EventScheduleAndRules event={event} />}
       {activeTab === "overview" && (
         <>
           <div className={snapshot.ownedRegistrationOnly ? "grid two" : "grid"}>
             <section className="card">
               <small>
-                {snapshot.ownedRegistrationOnly ? "YOUR CLASSES" : "DIVISIONS"}
+                {snapshot.ownedRegistrationOnly ? "YOUR CLASSES" : "CLASSES"}
               </small>
               <div className="stat">{snapshot.divisions.length}</div>
               <p>Independent right and left arms.</p>
@@ -594,8 +627,8 @@ export function TournamentWorkspace({
                   }
                 />
               </section>
-              <section className="card">
-                <h2>Grouped roster</h2>
+              <section className="card" id="entry-management" tabIndex={-1}>
+                <h2>Entry management</h2>
                 <div className="field">
                   <label htmlFor="highlight-person">
                     Highlight a competitor across classes
@@ -801,42 +834,95 @@ export function TournamentWorkspace({
       )}
       {activeTab === "brackets" && (
         <section className="card bracket-section">
-          <div className="field">
-            <label htmlFor="bracket-division">Class and arm</label>
-            <select
-              id="bracket-division"
-              value={divisionId}
-              onChange={(event) => {
-                setDivisionId(event.target.value);
-                setPreview(null);
-              }}
-            >
-              {snapshot.divisions.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name} · {d.arm}
-                </option>
-              ))}
-            </select>
+          <ClassFilters
+            divisions={snapshot.divisions}
+            value={classFilters.filter}
+            onChange={(filter) => {
+              classFilters.setFilter(filter);
+              setPreview(null);
+            }}
+            allowAllArms={false}
+          />
+          <div
+            className="bracket-class-choices"
+            role="group"
+            aria-label="Matching brackets"
+          >
+            {classFilters.matching.map((d) => {
+              const draw = snapshot.brackets.find(
+                (b) => b.division_id === d.id,
+              );
+              return (
+                <button
+                  type="button"
+                  key={d.id}
+                  className={`bracket-class-choice${d.id === divisionId ? " selected" : ""}`}
+                  aria-pressed={d.id === divisionId}
+                  aria-label={`View ${d.name} · ${d.arm}`}
+                  onClick={() => {
+                    classFilters.select(d.id);
+                    setPreview(null);
+                  }}
+                >
+                  <strong>{classWeight(d)}</strong>
+                  <span>
+                    {competitionDivision(d)} · {d.arm}
+                  </span>
+                  <small>
+                    {d.registered ?? 0} registered ·{" "}
+                    {draw
+                      ? draw.finalized
+                        ? "Finalized"
+                        : draw.graph.completed
+                          ? "Results ready"
+                          : "Draw created"
+                      : "No draw"}
+                  </small>
+                </button>
+              );
+            })}
           </div>
+          {!classFilters.matching.length && (
+            <p className="notice">
+              No classes match these filters. Choose another division or weight.
+            </p>
+          )}
           {!bracket ? (
             <>
               <p className="empty">
-                No bracket has been started for this division.
+                No bracket has been created for this class and arm.
               </p>
               {can("bracket.manage") && divisionId && (
-                <DataForm
-                  key={divisionId}
-                  fields={[reasonField]}
-                  label="Start double-elimination bracket"
-                  onSubmit={(values) =>
-                    mutate({
-                      type: "bracket.start",
-                      divisionId,
-                      reason: values.reason,
-                    } as TournamentCommand)
+                <fieldset
+                  className="action-fields"
+                  disabled={
+                    !connected ||
+                    (snapshot.divisions.find((d) => d.id === divisionId)
+                      ?.registered ?? 0) < 2
                   }
-                />
+                >
+                  <DataForm
+                    key={divisionId}
+                    fields={[reasonField]}
+                    label="Start double-elimination bracket"
+                    onSubmit={(values) =>
+                      mutate({
+                        type: "bracket.start",
+                        divisionId,
+                        reason: values.reason,
+                      } as TournamentCommand)
+                    }
+                  />
+                </fieldset>
               )}
+              {divisionId &&
+                (snapshot.divisions.find((d) => d.id === divisionId)
+                  ?.registered ?? 0) < 2 && (
+                  <p className="notice">
+                    Register at least two competitors in this class and arm
+                    before creating its draw.
+                  </p>
+                )}
             </>
           ) : (
             <>
@@ -847,6 +933,41 @@ export function TournamentWorkspace({
                   {bracket.finalized ? " · finalized" : ""}
                 </span>
               </div>
+              {can("bracket.manage") &&
+                !snapshot.competitionStarted &&
+                bracket.status === "running" &&
+                !bracket.finalized && (
+                  <details className="reshuffle-review">
+                    <summary>Reshuffle before the first match</summary>
+                    <p>
+                      The current unplayed draw will be retained as an earlier
+                      version. Review this choice before creating a new random
+                      order.
+                    </p>
+                    <fieldset className="action-fields" disabled={!connected}>
+                      <DataForm
+                        fields={[
+                          reasonField,
+                          {
+                            name: "confirm",
+                            label:
+                              "I reviewed the unplayed draw and want a new shuffle",
+                            type: "checkbox",
+                            required: true,
+                          },
+                        ]}
+                        label="Reshuffle bracket"
+                        onSubmit={(values) =>
+                          mutate({
+                            type: "bracket.reshuffle",
+                            bracketId: bracket.id,
+                            reason: String(values.reason),
+                          })
+                        }
+                      />
+                    </fieldset>
+                  </details>
+                )}
               {preview && preview.bracketId === bracket.id && (
                 <section className="notice correction-preview">
                   <h3>Review correction impact</h3>

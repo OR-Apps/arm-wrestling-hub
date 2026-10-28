@@ -121,9 +121,16 @@ export function RegistrationDesk({
             <button
               type="button"
               className="button quiet"
+              onClick={() => navigate("entrants")}
+            >
+              Review entrants
+            </button>
+            <button
+              type="button"
+              className="button quiet"
               onClick={() => navigate("registration")}
             >
-              Manage entrants
+              Add existing account or walk-in
             </button>
             {can("registration.share") &&
               event.published_at &&
