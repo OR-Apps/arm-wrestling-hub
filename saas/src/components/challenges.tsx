@@ -36,10 +36,10 @@ export function ChallengeRequest({
         Sign in to challenge
       </Link>
     );
-  if (!me.listed || !me.accepts_challenges)
+  if (!me.accepts_challenges)
     return (
       <Link className="button" href="/profile">
-        Publish your profile and allow challenges
+        Allow challenges in your profile
       </Link>
     );
   return (

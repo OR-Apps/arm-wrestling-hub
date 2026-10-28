@@ -25,7 +25,7 @@
     "/pullers/me": {
       "get": {
         "operationId": "ownPullerProfile",
-        "description": "Own opt-in profile, including revision and visibility. Contains no phone/email.",
+        "description": "Own public profile and revision. Contains no phone/email.",
         "security": [
           {
             "SupabaseCookie": []
@@ -186,7 +186,7 @@
       },
       "post": {
         "operationId": "saveOwnPullerProfile",
-        "description": "Update only the effective account’s public profile. Social links require HTTPS and expected platform hosts. Unknown properties are rejected.",
+        "description": "Update only the effective account’s public profile. The optional legacy listed field is ignored. Social links require HTTPS and expected platform hosts. Unknown properties are rejected.",
         "security": [
           {
             "SupabaseCookie": []
@@ -309,7 +309,6 @@
                   "country",
                   "bio",
                   "socials",
-                  "listed",
                   "acceptsChallenges"
                 ],
                 "additionalProperties": false
@@ -706,7 +705,7 @@
       ],
       "get": {
         "operationId": "pullerProfile",
-        "description": "Published active/confirmed profile plus safe public activity; an owner can privately preview their own unpublished profile. Hidden/unavailable profiles return404. Pending messages, contact and eligibility data are excluded.",
+        "description": "Active, confirmed and unbanned public profile plus safe public activity. Unavailable profiles return404. Pending messages, contact and eligibility data are excluded.",
         "security": [
           {},
           {

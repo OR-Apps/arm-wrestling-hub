@@ -9,7 +9,7 @@ import { pullerProfile, myPuller, profileActivity } from "@/server/pullers";
 import { uuidSchema } from "@/contracts/foundation";
 export const dynamic = "force-dynamic";
 
-// Profiles show only consented identity and publicly discoverable activity, even when the viewer is an administrator.
+// Profiles expose only public identity fields and discoverable activity, never private account contacts.
 export default async function Puller({
   params,
 }: {
@@ -27,12 +27,6 @@ export default async function Puller({
   return (
     <Shell actor={actor} title="Puller profile">
       <div className="stack athlete-profile">
-        {!profile.listed && (
-          <p className="notice">
-            Private preview. Publish your profile in My profile to make it
-            visible to other pullers.
-          </p>
-        )}
         <section className="athlete-hero">
           <PullerPortrait profile={profile} size={192} />
           <div className="athlete-identity">

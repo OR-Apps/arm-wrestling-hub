@@ -173,7 +173,7 @@ export const roadmapSeed: [
     "community",
     "puller-profiles",
     "Public puller profiles",
-    "User-configured portraits, nicknames, social links, private publication controls and profile links from rosters, brackets and results.",
+    "Public puller profiles with portraits, nicknames and social links; private account contacts and profile links from rosters, brackets and results.",
     "complete",
     "local",
   ],

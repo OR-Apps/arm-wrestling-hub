@@ -131,7 +131,7 @@ export function savePuller(
             "Your profile changed. Reload before saving.",
           );
         await c.query(
-          "update app.puller_profiles set display_name=$1,nickname=$2,state=$3,country=$4,bio=$5,socials=$6,listed=$7,accepts_challenges=$8,revision=revision+1,updated_at=now() where user_id=$9",
+          "update app.puller_profiles set display_name=$1,nickname=$2,state=$3,country=$4,bio=$5,socials=$6,accepts_challenges=$7,revision=revision+1,updated_at=now() where user_id=$8",
           [
             input.displayName,
             input.nickname,
@@ -139,7 +139,6 @@ export function savePuller(
             input.country,
             input.bio,
             JSON.stringify(input.socials),
-            input.listed,
             input.acceptsChallenges,
             actor.id,
           ],

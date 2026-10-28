@@ -47,6 +47,14 @@ describe("puller identity and challenge contracts", () => {
   };
   it("accepts public profile preferences", () =>
     expect(pullerProfileSchema.safeParse(profile).success).toBe(true));
+  it("accepts profile saves from new and older clients", () => {
+    const { listed: _obsolete, ...current } = profile;
+    expect(_obsolete).toBe(true);
+    expect(pullerProfileSchema.safeParse(current).success).toBe(true);
+    expect(
+      pullerProfileSchema.safeParse({ ...current, listed: false }).success,
+    ).toBe(true);
+  });
   it.each(["userId", "isPlatformAdmin", "organizationId", "id"])(
     "rejects profile authority field %s",
     (key) =>

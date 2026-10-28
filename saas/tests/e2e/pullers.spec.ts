@@ -25,7 +25,7 @@ async function signIn(page: Page, name: string) {
   await expect(page).toHaveURL(/dashboard$/);
 }
 
-// Photographs, opt-in privacy, distinct reference identities and real profile navigation use the production UI.
+// Public profile editing keeps contact details private and reference identities separate.
 test("puller profile editing, public directory, photo privacy and mobile profile", async ({
   page,
   browser,
@@ -46,7 +46,9 @@ test("puller profile editing, public directory, photo privacy and mobile profile
   await page
     .getByLabel("Facebook link", { exact: true })
     .fill("https://www.facebook.com/example-puller");
-  await page.getByLabel("Publish my puller profile", { exact: true }).check();
+  await expect(
+    page.getByLabel("Publish my puller profile", { exact: true }),
+  ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Save puller profile", exact: true })
     .click();
@@ -111,28 +113,12 @@ test("puller profile editing, public directory, photo privacy and mobile profile
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     ).toBe(true);
-    await page
-      .getByLabel("Publish my puller profile", { exact: true })
-      .uncheck();
-    await page
-      .getByRole("button", { name: "Save puller profile", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Puller profile saved." }),
-    ).toBeVisible();
     expect(
       (await guest.request.get(`/api/v1/pullers/${profiles.a}/photo`)).status(),
-    ).toBe(404);
+    ).toBe(200);
     expect(
       (await guest.request.get(`/api/v1/pullers/${profiles.a}`)).status(),
-    ).toBe(404);
-    await page.getByLabel("Publish my puller profile", { exact: true }).check();
-    await page
-      .getByRole("button", { name: "Save puller profile", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Puller profile saved." }),
-    ).toBeVisible();
+    ).toBe(200);
     await guest.goto("/pullers?q=Avery");
     const ownCard = guest.locator(
       `.community-puller-card[href="/pullers/${profiles.a}"]`,

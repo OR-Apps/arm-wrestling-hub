@@ -101,18 +101,11 @@ export function PullerEditor({ profile }: { profile: PullerProfile }) {
       maxLength: 500,
     })),
     {
-      name: "listed",
-      label: "Publish my puller profile",
-      type: "checkbox",
-      value: profile.listed,
-      hint: "Your public name, photograph, location, biography, social links and public tournament activity will be visible to everyone.",
-    },
-    {
       name: "acceptsChallenges",
       label: "Allow supermatch challenges",
       type: "checkbox",
       value: profile.accepts_challenges,
-      hint: "Requires a published profile. Accepted challenges appear on both public profiles; no email is sent.",
+      hint: "Accepted challenges appear on both public profiles; no email is sent.",
     },
   ];
   async function photo(data: string | null) {
@@ -196,7 +189,6 @@ export function PullerEditor({ profile }: { profile: PullerProfile }) {
             socials: Object.fromEntries(
               socialPlatforms.map((key) => [key, values[key]]),
             ),
-            listed: values.listed,
             acceptsChallenges: values.acceptsChallenges,
           });
           if (typeof result.revision === "number")
@@ -208,10 +200,9 @@ export function PullerEditor({ profile }: { profile: PullerProfile }) {
       <aside className="profile-privacy-note">
         <UserRound size={20} />
         <p>
-          {profile.listed
-            ? "Your profile is public."
-            : "Your profile is private until you publish it."}{" "}
-          Email, cell number, birth date and measured weight never appear here.
+          Your name, photograph, location, biography, social links and public
+          tournament activity are visible to everyone. Email, cell number, birth
+          date and measured weight stay private.
         </p>
       </aside>
     </section>

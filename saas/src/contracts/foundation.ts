@@ -30,6 +30,7 @@ export const signUpSchema = z
       .string()
       .regex(/^[A-Z]{2}$/)
       .optional(),
+    // Accepted for older clients only; signup no longer uses this field to set profile visibility.
     visibility: z.enum(["private", "public"]).optional(),
   })
   .strict();
