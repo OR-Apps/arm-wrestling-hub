@@ -13,9 +13,17 @@ export const roadmapSeed: [
     "foundation",
     "accounts",
     "Email and password accounts",
-    "Sign-in, private contact details, confirmation and password recovery.",
+    "Email/password sign-in, optional private contact details and password recovery. Signup email confirmation is deferred.",
     "complete",
     "live",
+  ],
+  [
+    "foundation",
+    "signup-email-verification",
+    "Signup email verification",
+    "Restore required email confirmation with tested delivery, resend/recovery and a plan for accounts created while confirmation was deferred.",
+    "future",
+    "planned",
   ],
   [
     "foundation",

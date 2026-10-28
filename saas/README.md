@@ -8,6 +8,8 @@ Released **0.4.0** adds opt-in puller profiles, sanitized profile photographs, n
 
 ## Windows local setup
 
+Candidate **0.4.1** makes phone optional, adds an international phone-country selector defaulting to United States (+1), and defers signup email verification at the owner's request. Signup signs in immediately using a provider-issued session. Email verification is future Roadmap work; account/session/RBAC checks remain enforced. See [checkpoint 26](../docs/26-signup-phone-and-email-deferral.md) for current local/hosted configuration and release evidence.
+
 For agent work, first follow [the reproducible skill setup](../docs/24-agent-reliability-and-skills.md). From the repository root with Node 24.22.1, run `node tooling/agent-skills/manage.mjs install` and `node tooling/agent-skills/manage.mjs verify`. The offline catalog is versioned; `.agents/skills/` is an ignored local installation. This setup does not start services or change application dependencies.
 
 Before changing Next.js code, read this installation's `node_modules/next/AGENTS.md` and relevant `node_modules/next/dist/docs/` guides (paths relative to `saas/`). Use newly installed docs after any approved framework update; generic React skills supplement them.
@@ -36,7 +38,7 @@ npm start
 
 Open <http://127.0.0.1:3000>. The two random administrator passwords are written only to ignored `../.local/admin-logins-local.md`. Bootstrap never replaces an existing password or promotes an existing ordinary account based on an email match. Both requested administrators now use owner-supplied real emails locally and on the hosted project. Ben's initial local placeholder was replaced with explicit approval while preserving his local password and grants. Hosted credentials are separate in ignored `../.local/admin-logins-hosted.md`. A social profile URL is not proof of account ownership.
 
-Local confirmation/recovery messages are available at <http://127.0.0.1:54324>. No real emails are sent by this local mail service. Standard users must confirm email. Admin bootstrap explicitly provisions confirmed operator-owned accounts.
+Local recovery messages are available at <http://127.0.0.1:54324>. No real emails are sent by this local mail service. Signup confirmation is currently disabled by owner request; new users sign in immediately, without proving inbox ownership. Admin bootstrap explicitly provisions operator-owned accounts. Restart local services after changing `supabase/config.toml`; preserve existing volumes and data. Hosted Auth settings are separate and must not receive the full local configuration.
 
 ## Commands and files
 

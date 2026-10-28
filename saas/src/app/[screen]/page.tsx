@@ -17,6 +17,7 @@ import { PullerEditor } from "@/components/puller-editor";
 import { PullerAffiliations } from "@/components/puller-affiliations";
 import { myPuller, myAffiliations } from "@/server/pullers";
 import { promoterDirectory } from "@/server/promoters";
+import { phoneCountries } from "@/domain/contact-phone";
 
 export const dynamic = "force-dynamic";
 const email: Field = {
@@ -55,10 +56,9 @@ const displayName: Field = {
 const cell: Field = {
   name: "cellNumber",
   label: "Cell phone number",
-  type: "tel",
-  autoComplete: "tel",
-  hint: "Private contact information. Include your country code, for example +14175550123.",
-  maxLength: 16,
+  type: "phone",
+  required: false,
+  hint: "Optional private contact information. Choose your country code, then enter your number. You can add it later.",
 };
 
 // Small foundation screens share layout and validation components instead of duplicating account logic.
@@ -195,9 +195,12 @@ export default async function Screen({
                       },
                       {
                         name: "country",
-                        label: "Country code",
+                        label: "Profile country",
                         value: "US",
-                        maxLength: 2,
+                        options: phoneCountries.map((item) => ({
+                          value: item.code,
+                          label: item.name,
+                        })),
                         autoComplete: "country",
                       },
                       {
@@ -205,7 +208,7 @@ export default async function Screen({
                         label: "Puller profile visibility",
                         value: "private",
                         options: ["private", "public"],
-                        hint: "Public profiles show your name, nickname, state and public activity. Add your photograph and social links after confirming your email.",
+                        hint: "Public profiles show your name, nickname, state and public activity. Add your photograph and social links in My profile after signing up.",
                       },
                       email,
                       cell,
@@ -227,8 +230,8 @@ export default async function Screen({
             />
             {signup && (
               <p className="muted">
-                We’ll email you to confirm your address. You’ll sign in with
-                your email.
+                Sign in with your email and password. Email confirmation is
+                currently not required.
               </p>
             )}
             <div className="auth-links">

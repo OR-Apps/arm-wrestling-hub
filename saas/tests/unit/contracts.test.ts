@@ -15,8 +15,18 @@ describe("foundation boundaries", () => {
     cellNumber: "+14175550123",
     password: "a-long-test-password",
   };
-  it("requires contact-only international phone and a strong-length password", () => {
+  it("accepts optional contact-only phone while requiring email and a strong password", () => {
     expect(signUpSchema.parse(signup).cellNumber).toBe("+14175550123");
+    expect(
+      signUpSchema.safeParse({ ...signup, cellNumber: undefined }).success,
+    ).toBe(true);
+    expect(signUpSchema.safeParse({ ...signup, cellNumber: "" }).success).toBe(
+      true,
+    );
+    expect(
+      profileSchema.safeParse({ displayName: "No phone yet", cellNumber: "" })
+        .success,
+    ).toBe(true);
     expect(
       signUpSchema.safeParse({ ...signup, cellNumber: "4175550123" }).success,
     ).toBe(false);

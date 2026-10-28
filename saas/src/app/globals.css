@@ -469,6 +469,17 @@ main {
 .field small {
   font-size: 11px;
 }
+/* Separate country/number labels remain readable at narrow phone widths; native menus keep keyboard access. */
+.contact-phone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .contact-phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .form-message {
   min-height: 20px;
   font-size: 12px;

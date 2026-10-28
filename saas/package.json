@@ -1,6 +1,6 @@
 {
   "name": "arm-wrestling-hub",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -33,6 +33,7 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "drizzle-orm": "0.45.4",
+    "libphonenumber-js": "1.13.15",
     "lucide-react": "1.61.0",
     "next": "16.4.3",
     "pg": "8.23.1",
