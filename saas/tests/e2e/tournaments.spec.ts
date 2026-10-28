@@ -101,9 +101,7 @@ test("create, share, register and operate an event across both arms", async ({
     .getByLabel("Reason for this action", { exact: true })
     .fill("Create across promoters for browser acceptance");
   await finishEmptyDraft(page);
-  await page
-    .getByRole("button", { name: "Create tournament", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.getByRole("button", { name: "Classes", exact: true }).click();
@@ -117,7 +115,13 @@ test("create, share, register and operate an event across both arms", async ({
   const right = state.divisions.find((d) => d.arm === "Right")!.id;
   for (const status of ["published", "registration_open"]) {
     await page.getByRole("button", { name: "Overview", exact: true }).click();
-    await page.getByLabel("New status", { exact: true }).selectOption(status);
+    await page
+      .getByRole("group", { name: "Choose tournament status" })
+      .getByRole("button", {
+        name: status === "published" ? "Published" : "Registration open",
+        exact: true,
+      })
+      .click();
     await page
       .getByLabel("Reason for this action", { exact: true })
       .fill(`Set ${status} for browser acceptance`);
@@ -466,9 +470,7 @@ test("administrator can manage users and perform audited support actions", async
   await page.getByLabel("Tournament name", { exact: true }).fill(supportName);
   await finishEmptyDraft(page);
 
-  await page
-    .getByRole("button", { name: "Create tournament", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
   const db = await localDatabase();
   try {
@@ -501,9 +503,7 @@ test("administrator can manage users and perform audited support actions", async
   expect((await (await page.request.get("/api/v1/me")).json()).id).toBe(
     admin.id,
   );
-  await stale
-    .getByRole("button", { name: "Create tournament", exact: true })
-    .click();
+  await stale.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(
     stale.getByRole("alert").filter({ hasText: "support session changed" }),
   ).toContainText("support session changed");

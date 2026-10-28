@@ -11,6 +11,7 @@ import type {
 import type { z } from "zod";
 import type { Tournament } from "../contracts/tournament-view";
 import { applyClassPresets } from "./class-presets";
+import { registrationOpeningProblem } from "../domain/registration-readiness";
 
 export function eventDates(settings: EventFields) {
   try {
@@ -94,19 +95,42 @@ export async function createTournament(
                 [input.organizationId, id, name, arm, category, skill],
               );
         }
-        const event = (
+        let event = (
           await client.query<Tournament>(
             "select * from app.tournaments where id=$1",
             [id],
           )
         ).rows[0];
+        if (input.openRegistration) {
+          const count = Number(
+            (
+              await client.query(
+                "select count(*) from app.divisions where tournament_id=$1 and active",
+                [id],
+              )
+            ).rows[0].count,
+          );
+          const problem = registrationOpeningProblem(event, count, Date.now());
+          if (problem) throw new HttpError(409, problem);
+          // Creating, publishing and opening are one transaction; a failed class/deadline check leaves no partial event.
+          event = (
+            await client.query<Tournament>(
+              "update app.tournaments set status='registration_open',published_at=now() where id=$1 returning *",
+              [id],
+            )
+          ).rows[0];
+          await audit(client, actor, event, "registration.open", {
+            fromCreation: true,
+          });
+        }
         await audit(client, actor, event, "tournament.created");
         return {
           id,
           revision: 1,
           redirect: `/tournaments/${id}`,
-          message:
-            "Tournament created. Review the divisions before opening registration.",
+          message: input.openRegistration
+            ? "Tournament created and registration opened."
+            : "Draft created. Publish and open registration when you are ready.",
         };
       }),
   );

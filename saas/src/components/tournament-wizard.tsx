@@ -129,12 +129,16 @@ export function TournamentWizard({
     }
     setPending(true);
     try {
+      const opening =
+        (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+        "open";
       const result = await post("/api/v1/tournaments", {
         ...values,
         organizationId: promoter,
         seedDefaults: false,
         classPresets: selections,
         schedule,
+        openRegistration: opening,
         ...(reason ? { reason } : {}),
       });
       if (result.redirect) window.location.assign(result.redirect);
@@ -154,8 +158,8 @@ export function TournamentWizard({
     <section className="card tournament-wizard">
       <h2>Create your tournament</h2>
       <p className="muted">
-        Start with a draft, review the entrants, then open registration when you
-        are ready.
+        Set up your event and classes, then open registration immediately or
+        save a draft to finish later.
       </p>
       <ol className="setup-progress" aria-label="Tournament setup steps">
         {titles.map((title, index) => (
@@ -248,9 +252,18 @@ export function TournamentWizard({
                   {schedule.length} schedule blocks
                 </p>
                 <p className="muted">
-                  Registration stays closed until you review the draft and open
-                  it.
+                  Save a draft for staff review, or publish and open
+                  registration now.
+                  {values.visibility === "private"
+                    ? " This private event supports staff entry only."
+                    : " Public events appear in Browse tournaments once published; unlisted events use their direct link."}
                 </p>
+                {!count && (
+                  <p className="notice">
+                    Choose at least one preset class to open registration now,
+                    or save a draft and add custom classes.
+                  </p>
+                )}
               </section>
             </>
           )}
@@ -267,14 +280,33 @@ export function TournamentWizard({
                 Back
               </button>
             )}
-            <button type="submit" className="button primary" disabled={pending}>
+            {step === 2 && (
+              <button
+                type="submit"
+                name="creationAction"
+                value="draft"
+                className="button"
+                disabled={pending}
+              >
+                Save draft
+              </button>
+            )}
+            <button
+              type="submit"
+              name="creationAction"
+              value={step === 2 ? "open" : "next"}
+              className="button primary"
+              disabled={pending || (step === 2 && count === 0)}
+            >
               {pending
                 ? "Creating…"
                 : step === 0
                   ? "Continue to divisions"
                   : step === 1
                     ? "Continue to schedule & review"
-                    : "Create tournament"}
+                    : values.visibility === "private"
+                      ? "Create & open staff entry"
+                      : "Create & open registration"}
             </button>
           </div>
         </fieldset>

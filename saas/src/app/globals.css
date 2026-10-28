@@ -3198,3 +3198,51 @@ body:has(.support-banner) .sidebar {
     flex: 1 1 calc(50% - 10px);
   }
 }
+
+/* Event publication and cleanup controls wrap on phones and distinguish availability from connectivity. */
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.availability-grid span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+.availability-grid strong {
+  display: block;
+}
+.entry-open {
+  color: var(--success, #39bd9b);
+  font-weight: 650;
+}
+.tournament-status-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1rem 0;
+}
+.tournament-delete {
+  border-color: var(--danger, #b95165);
+}
+.tournament-delete summary,
+.registration-checklist summary {
+  cursor: pointer;
+  padding: 0.65rem 0;
+}
+@media (max-width: 620px) {
+  .availability-grid {
+    grid-template-columns: 1fr;
+  }
+  .tournament-status-buttons .button {
+    flex: 1 1 140px;
+  }
+}
+/* Availability text remains readable in both supported color schemes. */
+:root {
+  --success: #71dfbb;
+}
+:root[data-theme="light"] {
+  --success: #087453;
+}

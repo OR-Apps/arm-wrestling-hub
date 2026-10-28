@@ -85,9 +85,7 @@ test("visible event filters, preset setup, entrant review and pre-start reshuffl
   await expect(page.locator(".setup-review")).toContainText(
     "20 arm-specific classes",
   );
-  await page
-    .getByRole("button", { name: "Create tournament", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments\/[a-f0-9-]{36}$/);
   const id = new URL(page.url()).pathname.split("/").at(-1)!,
     initial = await snapshot(page.request, id);

@@ -416,7 +416,7 @@ export default async function Screen({
                 </p>
                 <Link
                   className="button"
-                  href={`/tournaments?promoter=${org.id}`}
+                  href={`/tournaments?scope=manage&promoter=${org.id}`}
                 >
                   View tournaments
                 </Link>

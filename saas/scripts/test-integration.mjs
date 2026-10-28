@@ -6,6 +6,7 @@ for (const [file, server] of [
   ["tournaments.ts", true],
   ["registration-workflow.ts", true],
   ["event-setup.ts", true],
+  ["publication-trash.ts", true],
   ["legacy-import.ts", false],
   ["legacy-workflows.ts", true],
   ["promoters.ts", true],

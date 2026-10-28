@@ -1,0 +1,21 @@
+{
+  "checks": 14,
+  "scenarios": [
+    "create and open atomically publishes a discoverable event with real classes",
+    "failed opening rolls back the entire create and receipt",
+    "draft, unlisted and private events keep their intended discovery boundaries",
+    "another account registers for both arms using the published event",
+    "ordinary users and foreign promoters cannot delete or enumerate another promoter's trash",
+    "incorrect confirmation and stale revision leave the event unchanged",
+    "deletion releases table reservations but retains original competition history",
+    "trashed events vanish from public, staff, entrant lists and bookmarked snapshots",
+    "uncertain deletion retry returns the original receipt without changing state",
+    "trash is owner/admin scoped and cannot be restored by a different promoter",
+    "restoration retains graphs and entries while keeping registration closed",
+    "a restored tournament can reopen registration and retain its active roster locks",
+    "completed results survive delete and restore without replaying scores",
+    "cleanup SQL helpers retain fixed search paths and have no browser-role execution"
+  ],
+  "localOnly": true,
+  "hostedMutation": false
+}
