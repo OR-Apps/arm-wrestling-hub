@@ -1,5 +1,7 @@
 # Project continuation guide
 
+Active follow-up: PR #22 now targets candidate **v0.4.2**, fixing browser/server country-label differences and keeping account forms inactive until handlers attach, with explicit native POST. Checkpoint 26 records the proven diagnostics and failed runs. v0.4.1 remains the latest verified hosted release until v0.4.2's checks/tag/deployment succeed. The existing pending account permission question remains unanswered; do not identify or confirm it without explicit approval.
+
 Signup update continuation is in `docs/26-signup-phone-and-email-deferral.md`: **v0.4.1 is live**, phone is optional with a United States (+1) country selector, and signup email verification is deferred locally and hosted. New accounts use Supabase auto-confirmation and receive a real session; identity/session/activation/RBAC checks remain enforced. One pre-existing pending signup requires separate permission before any identifying lookup or confirmation change; automatic approval review rejected those actions, which did not execute. This supersedes older signup-confirmation requirements; follow emails remain disabled.
 
 Puller/tournament feature evidence remains in `docs/25-puller-profiles-and-tournament-acceptance.md`. All 17 migrations are applied locally and hosted, with opt-in identities/photos, challenges/acceptance only, approved non-staff affiliations and complete both-arm synthetic tournament acceptance. Follow emails, MFA and supermatch scheduling/scoring stay deferred.
