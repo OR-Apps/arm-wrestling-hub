@@ -269,7 +269,7 @@ export function changeAffiliation(
       )
         throw new HttpError(
           409,
-          "Publish your puller profile before requesting a promoter affiliation.",
+          "Your puller profile is unavailable. Check your account status before requesting an affiliation.",
         );
       const result = await c.query(
         "select private.affiliation_command($1,$2,$3) id",

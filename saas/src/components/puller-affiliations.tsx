@@ -76,7 +76,8 @@ export function PullerAffiliations({
             }}
           />
           <p className="muted">
-            Publish your puller profile first. Sample promoters are excluded.
+            Your public profile is used for this request. Sample promoters are
+            excluded.
           </p>
         </details>
       )}
