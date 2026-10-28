@@ -87,16 +87,40 @@ let challengeId = "",
 const bProfileId = (await myPuller(b)).id;
 try {
   await check(
-    "existing accounts have separate private public-profile IDs",
+    "previously private active profiles are public without changing their stored choice or account ID",
     async () => {
+      await db.query(
+        "update app.puller_profiles set listed=false where user_id=$1",
+        [a.id],
+      );
       const p = await myPuller(a);
       assert.notEqual(p.id, a.id);
-      assert.equal(p.listed, false);
-      assert.equal(await pullerProfile(p.id), null);
+      assert.equal(p.listed, true);
+      assert.equal((await pullerProfile(p.id))?.id, p.id);
+      // Replaced security-definer helpers stay restricted to the application role with fixed search paths.
+      const helpers = await db.query(
+        "select p.proname,p.proconfig,has_function_privilege('app_runtime',p.oid,'execute') runtime,has_function_privilege('anon',p.oid,'execute') anon,has_function_privilege('authenticated',p.oid,'execute') authenticated from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('puller_public','puller_card','search_registration_accounts')",
+      );
+      assert.equal(helpers.rowCount, 3);
+      for (const helper of helpers.rows) {
+        assert.equal(helper.runtime, true);
+        assert.equal(helper.anon, false);
+        assert.equal(helper.authenticated, false);
+        assert.deepEqual(helper.proconfig, ['search_path=""']);
+      }
+      assert.equal(
+        (
+          await db.query(
+            "select listed from app.puller_profiles where user_id=$1",
+            [a.id],
+          )
+        ).rows[0].listed,
+        false,
+      );
     },
   );
   await check(
-    "owner publishes an explicit safe profile and directory projection",
+    "public profile and directory projections exclude account and contact fields",
     async () => {
       await edit(a, {
         displayName: "Profile browser A",
@@ -385,33 +409,20 @@ try {
     },
   );
   await check(
-    "unpublishing removes directory/photo/challenge disclosure immediately",
+    "obsolete private preference cannot hide a profile, its photo or accepted challenge",
     async () => {
       const pa = await myPuller(a);
       await edit(a, { listed: false });
-      assert.equal(await pullerProfile(pa.id), null);
-      assert.equal(await pullerPhoto(pa.id, null), null);
+      assert.equal((await pullerProfile(pa.id))?.id, pa.id);
+      assert.ok(await pullerPhoto(pa.id, null));
       assert.ok(await pullerPhoto(pa.id, a));
       assert.equal(
         (await profileActivity(bProfileId)).challenges.some(
           (c) => c.id === challengeId,
         ),
-        false,
+        true,
       );
-      await assert.rejects(
-        sendChallenge(
-          b,
-          {
-            action: "request",
-            recipientId: pa.id,
-            expectedRevision: 0,
-            arm: "Right",
-            message: "Must not reach a private profile.",
-          },
-          randomUUID(),
-        ),
-      );
-      await edit(a, { listed: true });
+      assert.equal((await myPuller(a)).listed, true);
     },
   );
   await check(
@@ -747,6 +758,7 @@ try {
       await db.query("update app.users set status='deactivated' where id=$1", [
         b.id,
       ]);
+      assert.equal(await pullerProfile(bProfileId), null);
       await assert.rejects(edit(b, { nickname: "Denied update" }));
       await db.query("update app.users set status='active' where id=$1", [
         b.id,
@@ -803,7 +815,7 @@ try {
         checks,
         passed: checks,
         scope:
-          "Opt-in profiles, private projections/photos, revision/idempotency, challenge consent and promoter affiliation isolation",
+          "Public active profiles with private contacts, revision/idempotency, challenge consent and promoter affiliation isolation",
         remoteServices: false,
       },
       null,

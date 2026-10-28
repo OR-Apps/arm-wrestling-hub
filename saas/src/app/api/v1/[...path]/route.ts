@@ -102,7 +102,6 @@ export async function POST(
               nickname: input.nickname ?? "",
               state: input.state ?? "",
               country: input.country ?? "US",
-              visibility: input.visibility ?? "private",
             },
           },
           emailRedirectTo: `${origin}/auth/callback${destination === "/dashboard" ? "" : `?next=${encodeURIComponent(destination)}`}`,

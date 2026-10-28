@@ -95,14 +95,14 @@ export function pullerOpenApi() {
         get: {
           operationId: "ownPullerProfile",
           description:
-            "Own opt-in profile, including revision and visibility. Contains no phone/email.",
+            "Own public profile and revision. Contains no phone/email.",
           security: [{ SupabaseCookie: [] }],
           responses,
         },
         post: write(
           "saveOwnPullerProfile",
           schema(pullerProfileSchema),
-          "Update only the effective account’s public profile. Social links require HTTPS and expected platform hosts. Unknown properties are rejected.",
+          "Update only the effective account’s public profile. The optional legacy listed field is ignored. Social links require HTTPS and expected platform hosts. Unknown properties are rejected.",
         ),
       },
       "/pullers/me/photo": {
@@ -126,7 +126,7 @@ export function pullerOpenApi() {
         get: {
           operationId: "pullerProfile",
           description:
-            "Published active/confirmed profile plus safe public activity; an owner can privately preview their own unpublished profile. Hidden/unavailable profiles return404. Pending messages, contact and eligibility data are excluded.",
+            "Active, confirmed and unbanned public profile plus safe public activity. Unavailable profiles return404. Pending messages, contact and eligibility data are excluded.",
           security: [{}, { SupabaseCookie: [] }],
           responses,
         },

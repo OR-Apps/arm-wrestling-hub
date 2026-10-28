@@ -56,7 +56,8 @@ export const pullerProfileSchema = z
     country: z.string().regex(/^[A-Z]{2}$/, "Use a two-letter country code."),
     bio: z.string().trim().max(1500),
     socials: z.object(socialShape).strict(),
-    listed: z.boolean(),
+    // Accept older clients' flag without using it to change the public profile policy.
+    listed: z.boolean().optional(),
     acceptsChallenges: z.boolean(),
   })
   .strict();

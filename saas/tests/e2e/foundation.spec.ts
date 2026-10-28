@@ -134,7 +134,7 @@ test("ordinary athlete cannot enter administration or grant themselves authority
   expect(review.status()).toBe(404);
 });
 
-test("signup without phone or confirmation, private profile, approval and recovery work end to end", async ({
+test("signup without phone or confirmation, public profile, approval and recovery work end to end", async ({
   page,
   browser,
 }) => {
@@ -160,9 +160,10 @@ test("signup without phone or confirmation, private profile, approval and recove
     .getByLabel("Nickname / tag name", { exact: true })
     .fill("Signup nickname");
   await page.getByLabel("State / region", { exact: true }).fill("MO");
-  await page
-    .getByLabel("Puller profile visibility", { exact: true })
-    .selectOption("public");
+  await expect(
+    page.getByLabel("Puller profile visibility", { exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/Your puller profile is public/)).toBeVisible();
   await expect(
     page.getByLabel("Phone country code", { exact: true }),
   ).toHaveValue("US");
@@ -203,7 +204,7 @@ test("signup without phone or confirmation, private profile, approval and recove
   ).toHaveValue("Signup nickname");
   await expect(
     page.getByLabel("Publish my puller profile", { exact: true }),
-  ).toBeChecked();
+  ).toHaveCount(0);
   await expect(
     page.getByLabel("Cell phone number (optional)", { exact: true }),
   ).toHaveValue("");
@@ -229,6 +230,27 @@ test("signup without phone or confirmation, private profile, approval and recove
   await expect(
     page.getByLabel("Cell phone number (optional)", { exact: true }),
   ).toHaveValue("4175550123");
+  // New accounts are public without an opt-in, but neither account contact appears anonymously.
+  const puller = await (await page.request.get("/api/v1/pullers/me")).json();
+  const publicContext = await browser.newContext();
+  try {
+    const publicPage = await publicContext.newPage();
+    const publicResponse = await publicPage.request.get(
+      `/api/v1/pullers/${puller.id}`,
+    );
+    expect(publicResponse.ok()).toBe(true);
+    const publicBody = await publicResponse.text();
+    expect(publicBody).not.toContain(email);
+    expect(publicBody).not.toContain("4175550123");
+    await publicPage.goto(`/pullers/${puller.id}`);
+    await expect(
+      publicPage.getByText("“Signup nickname”", { exact: true }),
+    ).toBeVisible();
+    await expect(publicPage.locator("main")).not.toContainText(email);
+    await expect(publicPage.locator("main")).not.toContainText("4175550123");
+  } finally {
+    await publicContext.close();
+  }
   const orgName = `Browser promoter ${randomUUID().slice(0, 8)}`;
   await page.goto("/organizations");
   await page.getByLabel("Promoter name", { exact: true }).fill(orgName);

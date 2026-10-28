@@ -1,5 +1,7 @@
 # Puller profiles, challenges and tournament acceptance
 
+The owner's public-profile policy in [checkpoint 30](30-public-puller-profiles.md) supersedes this historical document's opt-in/private-puller publication behavior. Contact information and private tournament entries remain protected.
+
 Requested 27 October 2026. **v0.4.0 is live and verified locally and on Render.** PR [19](https://github.com/OR-Apps/arm-wrestling-hub/pull/19) merged at `bfdaa3d909d80c2516c37068ac346d32be9cadce`; the [published release](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.0) points to that immutable commit. All 17 migrations are applied locally and hosted. Earlier candidate/progress sections below preserve implementation history; the final verified release section is authoritative.
 
 ## Decisions

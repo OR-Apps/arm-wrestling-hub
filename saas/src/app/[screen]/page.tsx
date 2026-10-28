@@ -203,13 +203,6 @@ export default async function Screen({
                         })),
                         autoComplete: "country",
                       },
-                      {
-                        name: "visibility",
-                        label: "Puller profile visibility",
-                        value: "private",
-                        options: ["private", "public"],
-                        hint: "Public profiles show your name, nickname, state and public activity. Add your photograph and social links in My profile after signing up.",
-                      },
                       email,
                       cell,
                       newPassword,
@@ -230,8 +223,9 @@ export default async function Screen({
             />
             {signup && (
               <p className="muted">
-                Sign in with your email and password. Email confirmation is
-                currently not required.
+                Your puller profile is public. Your email and cell number stay
+                private. Sign in with your email and password; email
+                confirmation is currently not required.
               </p>
             )}
             <div className="auth-links">

@@ -73,7 +73,11 @@ async function newUser(suffix: string) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { display_name: name },
+    // Simulate an older signup client; its obsolete private preference must not hide new profiles.
+    user_metadata: {
+      display_name: name,
+      puller_profile: { visibility: "private" },
+    },
   });
   assert.ifError(error);
   const id = data.user!.id;
@@ -136,6 +140,17 @@ try {
     pending = await newUser("Pending"),
     inactive = await newUser("Inactive"),
     banned = await newUser("Banned");
+  await check(
+    "legacy private signup metadata still creates a public profile",
+    async () => {
+      const created = await db.query(
+        "select listed,private.puller_public(id) public from app.puller_profiles where user_id=$1",
+        [target.id],
+      );
+      assert.equal(created.rows[0].listed, true);
+      assert.equal(created.rows[0].public, true);
+    },
+  );
   // Only these freshly generated local rows are changed; there is no remote identity lookup or confirmation transition.
   await db.query("update auth.users set email_confirmed_at=null where id=$1", [
     pending.id,
@@ -148,7 +163,7 @@ try {
     [banned.id],
   );
   await db.query(
-    "update app.puller_profiles set nickname='PRIVATE-NICKNAME',state='PRIVATE-STATE' where user_id=$1",
+    "update app.puller_profiles set listed=false,nickname='Legacy nickname',state='Legacy state' where user_id=$1",
     [target.id],
   );
   await db.query(
@@ -201,7 +216,7 @@ try {
     },
   );
   await check(
-    "name search returns opaque distinct identities without private contacts or profile details",
+    "name search returns public profile details with opaque identities and no private contacts",
     async () => {
       const result = await searchRegistrationAccounts(a, event.id, {
         query: prefix,
@@ -213,11 +228,11 @@ try {
         result.accounts.filter((u) => u.displayName === target.name).length,
         2,
       );
-      const privateRow = result.accounts.find(
+      const publicRow = result.accounts.find(
         (u) => u.selectionId === target.profile,
       )!;
-      assert.equal(privateRow.nickname, "");
-      assert.equal(privateRow.state, "");
+      assert.equal(publicRow.nickname, "Legacy nickname");
+      assert.equal(publicRow.state, "Legacy state");
       assert.equal(
         result.accounts.find((u) => u.selectionId === browserUser.profile)!
           .nickname,
@@ -227,13 +242,25 @@ try {
       for (const secret of [
         target.id,
         target.email,
-        "PRIVATE-NICKNAME",
-        "PRIVATE-STATE",
         "user_id",
         "cell_number",
         "birth_date",
       ])
         assert.ok(!text.includes(secret));
+      // Synthetic inactive, unconfirmed and banned accounts remain outside public profiles and staff search.
+      for (const unavailable of [pending, inactive, banned]) {
+        const allowed = await db.query(
+          "select private.puller_public($1) allowed",
+          [unavailable.profile],
+        );
+        assert.equal(allowed.rows[0].allowed, false);
+        assert.equal(
+          result.accounts.some(
+            (item) => item.selectionId === unavailable.profile,
+          ),
+          false,
+        );
+      }
       assert.equal(
         (
           await searchRegistrationAccounts(a, event.id, {
