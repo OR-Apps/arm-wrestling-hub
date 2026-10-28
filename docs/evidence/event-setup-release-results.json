@@ -1,0 +1,193 @@
+{
+  "release": "v0.6.0",
+  "commit": "1ece808d9fe558d00be14a88c32d120c27ad2c2b",
+  "pullRequest": 28,
+  "pullRequestChecks": 40644668965,
+  "releaseWorkflow": 40728647317,
+  "validation": {
+    "unitCases": 199,
+    "frozenFlaskGraphCases": 132,
+    "databaseChecks": 119,
+    "newSetupDatabaseScenarios": 14,
+    "historicalImports": true,
+    "browserFlows": 19,
+    "productionBuild": true,
+    "typecheck": true,
+    "lint": true,
+    "format": true,
+    "sqlLint": true,
+    "desktopLight430and320": true
+  },
+  "migration": {
+    "applicationCount": 19,
+    "version": "20261028052604_tournament_setup_divisions_rules_agenda.sql",
+    "sha256": "1dffbaa2d95a7b7d93072484b63b17f92b52e8e0361546c63c635a17bddbe2e1",
+    "allFingerprintsMatch": true,
+    "providerRolloutVersion": "20261028164106",
+    "transport": "Supabase CLI db push; isolated native history, dry run, skip-vault; MCP apply failed twice with invalid_request_state and no change",
+    "browserTableGrants": 0,
+    "appTablesWithoutRls": 0
+  },
+  "preservation": {
+    "before": {
+      "entries": {
+        "count": 10,
+        "digest": "ab308e23ed195a9aca09cd0ea245215a"
+      },
+      "brackets": {
+        "count": 2,
+        "digest": "08990b3f7a075a2225401df9d66907b2"
+      },
+      "divisions": {
+        "count": 32,
+        "digest": "02d862005d0a9842c4fe0c7fe029b76d"
+      },
+      "tournaments": {
+        "count": 2,
+        "digest": "cbe79be90ad0876c130d9a835295e4f7"
+      },
+      "participants": {
+        "count": 5,
+        "digest": "af6a16108e2ab870ac7269d4f8ab8abe"
+      },
+      "tableAssignments": {
+        "count": 0,
+        "digest": "d751713988987e9331980363e24189ce"
+      },
+      "competitionEvents": {
+        "count": 45,
+        "digest": "d2b4727d71d20f5a2d59e8a8532e0256"
+      }
+    },
+    "afterMigration": {
+      "entries": {
+        "count": 10,
+        "digest": "ab308e23ed195a9aca09cd0ea245215a"
+      },
+      "brackets": {
+        "count": 2,
+        "digest": "08990b3f7a075a2225401df9d66907b2"
+      },
+      "divisions": {
+        "count": 32,
+        "digest": "02d862005d0a9842c4fe0c7fe029b76d"
+      },
+      "tournaments": {
+        "count": 2,
+        "digest": "cbe79be90ad0876c130d9a835295e4f7"
+      },
+      "participants": {
+        "count": 5,
+        "digest": "af6a16108e2ab870ac7269d4f8ab8abe"
+      },
+      "tableAssignments": {
+        "count": 0,
+        "digest": "d751713988987e9331980363e24189ce"
+      },
+      "competitionEvents": {
+        "count": 45,
+        "digest": "d2b4727d71d20f5a2d59e8a8532e0256"
+      }
+    },
+    "unchanged": true,
+    "demoTournament": "e0e40343-a5b7-44c8-bf1e-2a38fc713f67",
+    "demoRevision": 45,
+    "otherTournamentRevision": 2,
+    "afterOnlineAcceptance": {
+      "entries": {
+        "count": 10,
+        "digest": "ab308e23ed195a9aca09cd0ea245215a"
+      },
+      "brackets": {
+        "count": 2,
+        "digest": "08990b3f7a075a2225401df9d66907b2"
+      },
+      "divisions": {
+        "count": 32,
+        "digest": "02d862005d0a9842c4fe0c7fe029b76d"
+      },
+      "tournaments": {
+        "count": 2,
+        "digest": "cbe79be90ad0876c130d9a835295e4f7"
+      },
+      "participants": {
+        "count": 5,
+        "digest": "af6a16108e2ab870ac7269d4f8ab8abe"
+      },
+      "tableAssignments": {
+        "count": 0,
+        "digest": "d751713988987e9331980363e24189ce"
+      },
+      "competitionEvents": {
+        "count": 45,
+        "digest": "d2b4727d71d20f5a2d59e8a8532e0256"
+      }
+    },
+    "publicCompetitionSha256": "c1bac479cafad7ed0971a76a678d10c7ec1f753cfda5dbfe8ee9b185f87b06b2"
+  },
+  "limits": [
+    "No physical event-day, real backup reconciliation, restore or load acceptance claimed",
+    "No MFA, follow emails, signup verification or supermatch scheduling/scoring added",
+    "No pending-signup identifying lookup or confirmation change",
+    "No Auth account, credential or role provisioning/reset",
+    "No hosted tournament creation/registration/scoring in release verification"
+  ],
+  "releaseWorkflowConclusion": "success",
+  "renderDeploy": "dep-dbh2e3ui0phs73ckfbd0",
+  "renderLiveAt": "2026-10-28T16:48:40.403361Z",
+  "renderAutoDeploy": "off",
+  "online": {
+    "bothExistingAdministrators": true,
+    "signup1440and430and320": true,
+    "signupAutoConfirm": true,
+    "noNewAccounts": true,
+    "registrationDeskAndEligibleOwnNamePrivacy": true,
+    "anonymousSearchDenied": true,
+    "unsavedWizardAllThreeStages": true,
+    "publicEntrantsBothArmsAndReload": true,
+    "bothArmResultsAndMedals": true,
+    "noClassAndArmDropdown": true,
+    "noTournamentMutations": true,
+    "layouts": {
+      "desktop": true,
+      "light": true,
+      "phone430": true,
+      "phone320": true
+    }
+  },
+  "roadmap": {
+    "seedItems": 35,
+    "newItems": 4,
+    "status": "complete",
+    "delivery": "live",
+    "attributedAdministratorUpdates": true,
+    "untouchedLocalSeedsMirrored": true,
+    "followEmails": "backlog"
+  },
+  "advisors": {
+    "security": [
+      {
+        "name": "auth_leaked_password_protection",
+        "count": 1,
+        "existing": true,
+        "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+      }
+    ],
+    "performance": [
+      {
+        "name": "unindexed_foreign_keys",
+        "count": 30
+      },
+      {
+        "name": "multiple_permissive_policies",
+        "count": 7
+      },
+      {
+        "name": "unused_index",
+        "count": 13
+      }
+    ]
+  },
+  "smokeRunnerNote": "Initial parallel administrator-navigation smokes stopped; unchanged deployment passed stage-instrumented sequential reruns. No app/account change or tournament mutation was used to make them pass. Run same-identity admin smokes sequentially.",
+  "verifiedAt": "2026-10-28 17:04:34 UTC"
+}
