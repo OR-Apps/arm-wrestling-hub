@@ -114,7 +114,7 @@ export default async function Pullers({
             <p>
               {q
                 ? "Try another name or state."
-                : "Publish your puller profile to appear here. Your private account details stay private."}
+                : "Create an account to join the puller community. Your email and cell number stay private."}
             </p>
             <Link href={actor ? "/profile" : "/sign-up"} className="button">
               {actor ? "Complete my profile" : "Create an account"}
