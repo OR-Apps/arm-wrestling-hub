@@ -1,6 +1,6 @@
 # Tournament creation, opening registration and existing accounts
 
-Requested 27 October 2026. Branch `feat/tournament-registration-workflow`, candidate v0.5.0. Verified production remains v0.4.2 / 17 migrations until rollout evidence is recorded here. Original Flask/reference/source folders remain unchanged and ignored.
+Requested 27 October 2026. Original feature branch `feat/tournament-registration-workflow`; v0.5.0 is now deployed with 18 migrations. Final privacy review produced candidate patch v0.5.1 on `fix/tournament-list-projection`; rollout/final acceptance is recorded below. Original Flask/reference/source folders remain unchanged and ignored. Earlier local candidate paragraphs retain implementation history.
 
 ## Accepted scope
 
@@ -49,3 +49,19 @@ Synthetic local fixtures exercise the full event; no fake hosted accounts, conse
 All **18 browser flows** pass against the production build, including the retained full both-arm event through sharing/QR, self-registration/walk-ins, scoring, conditional reset, finalization and public results, plus both new account-registration flows. The staff/entrant test explicitly foregrounds the staff window and waits for its closing response before asserting committed state; the initial timeout captured a successfully closed event and did not establish a server failure. No command retries or weaker assertions were added. The 430px registration screen was visually reviewed; the desk, controls and entrant forms fit without horizontal page overflow.
 
 Local SQL lint reports no schema errors, and the credential scanner passes 448 candidate files / 25 generated browser bundles before final documentation changes. Both raw-data directories, private files and installed skills remain ignored. The new Roadmap seed produces 31 items locally and never overwrites existing administrator edits. CI/review and hosted migration/release still need to complete before marking this version live.
+
+## Hosted migration and rollout
+
+PR [24](https://github.com/OR-Apps/arm-wrestling-hub/pull/24) passed all four jobs in workflow `40618900259` and merged at `fe62e5955c036e0ee6dca8724a23003f6f74f5d0`. All 17 prior hosted migration hashes were verified before the additive migration. Its canonical fingerprint is `59c83a80677fd1afb359b4a71bd550f9b8e1c63fb46bd5b266b4864b6e6d4819`. Supabase's migration operation applied it with an advisory lock, an exact old-ledger guard, the application ledger insert and operator audit. All **18** fingerprints now match the committed sources. No app table lacks RLS, browser roles have zero app/private table grants or new private-function execution grants, and the runtime remains non-superuser. Render Auto-Deploy remains Off. Published [v0.5.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.5.0) uses that exact commit; release workflow `40619463598` reruns acceptance before its deployment step.
+
+Pre/post-migration security advisor has zero database security findings. The existing Auth warning is [disabled leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection); no plan change was made. Performance review retains 30 [unindexed foreign-key notices](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys) and now 15 [unused-index notices](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index), including the newly created name index before real search traffic. [Multiple permissive policy warnings](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies) increase from six to seven because owned-entrant SELECT is intentionally additive to staff SELECT. No update authority is added; isolation is tested. Query/load measurement and any policy/index consolidation remain a reviewed performance task rather than a reason to weaken grants or remove new indexes before use.
+
+Pre-rollout aggregate state: three Auth users, one unconfirmed, two active administrators, one membership, one tournament and no entrants/entries/brackets. The unconfirmed account's identity was not queried or changed. The missing-only hosted Roadmap item was inserted with an operator audit; previous administrator edits remain intact. Follow emails remain disabled.
+
+The v0.5.0 workflow succeeded and deployment `dep-dbglluugekts7389h350` became live at 02:17:58 UTC on 28 October 2026. Readiness reports the exact version/commit above. Its immutable tag remains unchanged.
+
+## Final privacy patch v0.5.1
+
+Final response review found `eventList` selecting all tournament columns, including the creator's global Auth ID. This was an unnecessary internal identifier, not a password/token; the list should expose only its display contract. A new local database regression first reproduced the failure on `created_by`, then passed after explicitly enumerating permitted tournament display fields. It also checks that an ordinary linked entrant retains its own entry count without the creator account ID. The same query serves staff and entrants; event visibility/RLS/filter/sort behavior remains unchanged. No migration, role grant or account mutation is required.
+
+The dedicated suite now passes 19 cases. Patch build/checks, exact tagged rollout and final online read-only checks must finish before handing this off as complete. There were no hosted entrants/registrations at the recorded rollout baseline; no hosted user/event data was queried to identify an affected entrant.
