@@ -8,7 +8,7 @@ Released **0.4.0** adds opt-in puller profiles, sanitized profile photographs, n
 
 ## Windows local setup
 
-Candidate **0.4.1** makes phone optional, adds an international phone-country selector defaulting to United States (+1), and defers signup email verification at the owner's request. Signup signs in immediately using a provider-issued session. Email verification is future Roadmap work; account/session/RBAC checks remain enforced. See [checkpoint 26](../docs/26-signup-phone-and-email-deferral.md) for current local/hosted configuration and release evidence.
+Released **0.4.1** makes phone optional, adds an international phone-country selector defaulting to United States (+1), and defers signup email verification locally and hosted at the owner's request. Signup signs in immediately using a provider-issued session. Email verification is future Roadmap work; account/session/RBAC checks remain enforced. See [checkpoint 26](../docs/26-signup-phone-and-email-deferral.md) for current local/hosted configuration and release evidence, including the separate permission needed for a pre-existing pending signup.
 
 For agent work, first follow [the reproducible skill setup](../docs/24-agent-reliability-and-skills.md). From the repository root with Node 24.22.1, run `node tooling/agent-skills/manage.mjs install` and `node tooling/agent-skills/manage.mjs verify`. The offline catalog is versioned; `.agents/skills/` is an ignored local installation. This setup does not start services or change application dependencies.
 

@@ -1,6 +1,8 @@
 # Signup phone controls and deferred email verification
 
-Requested 27 October 2026. Work branch `fix/signup-contact-and-confirmation`, candidate v0.4.1. Latest verified production remains v0.4.0 until a published tagged release and terminal deployment verification are recorded here.
+Requested 27 October 2026. **v0.4.1 is live**, with optional phone, United States (+1) country selection and signup email confirmation disabled locally and hosted. Work branch `fix/signup-contact-and-confirmation`; final release evidence follows. Earlier progress paragraphs retain their point-in-time context.
+
+PR [21](https://github.com/OR-Apps/arm-wrestling-hub/pull/21) passed all four jobs in workflow `40606095141` and merged at `1acc51fed3057822c2176bc65bb7962712ae774c`. [v0.4.1](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.1) was published at that exact commit; release workflow `40606619469` completed successfully. No version tag was moved.
 
 ## Owner decisions and implementation
 
@@ -19,5 +21,17 @@ The installed Supabase CLI supports a declaration-only `config diff/push` overla
 Local validation passes **183 unit cases**, **86 PostgreSQL checks** plus historical import reconciliation, and **15 browser flows**. New coverage exercises no-phone immediate signup with no confirmation message, optional-contact profile saving, national-prefix conversion, international signup/return destination, sign-out/password sign-in and duplicate-account contact protection. Existing recovery, role/support, challenge, affiliation and full both-arm tournament flows pass. Build/types/lint/format pass; dark mobile signup was visually reviewed. An initially failing test exposed shared calling codes for UK territories; the parser now uses maintained possible-country metadata without losing the pasted international prefix. An unreadable/unknown-country number keeps its full input rather than silently dropping its code.
 
 Local services were restarted using the normal backup-preserving stop/start flow; the rebuilt app runs on port 3000. No applied migration, role/grant, real administrator password or raw source was changed. Final hosted setting/release evidence will be recorded below. Use synthetic local signup data for mutation tests; do not create fake hosted users or reset real administrator credentials just to repeat setup.
+
+Additional read-only local UI/provider checks pass at 1440/430/320px: US defaults, optional phone, keyboard focus, no horizontal overflow and Auth auto-confirmation. Desktop/narrow phone control screenshots were reviewed and remain ignored.
+
+The missing-only future Roadmap seed was added on hosted Supabase with an operator audit, preserving all existing items/edits (30 seeded public items). Hosted pre-rollout counts: 3 Auth users, 1 unconfirmed signup, 2 active administrators, 1 promoter membership, 1 operational tournament and 1 private contact. The pending signup has no administrator/promoter role and is active; it was created under the earlier confirmation policy. Turning off confirmation does not unblock an already-pending account. Automatic approval review rejected both its provider-admin confirmation change and a later identifying lookup because they required separate user permission. Neither rejected action executed. An explicit approval question is pending; leave that account unchanged until answered. Do not bypass the rejection through SQL, another tool or a broader identity check. New signups already work independently of this pending-account decision.
+
+## Verified online release
+
+Render deployment `dep-dbgjqtqfngtc73frog30` reached **live** at 00:12:04 UTC on 28 October 2026 (27 October local). Readiness verifies ready/configured, version `0.4.1`, exact commit `1acc51fed3057822c2176bc65bb7962712ae774c`. Release workflow `40606619469` passed all checks and exact-commit deployment. Auto-Deploy was rechecked **Off**.
+
+After the new code was serving, the reviewed declaration-only Auth overlay disabled signup confirmation. A second diff found no remaining declared changes and verified all nine remote-only setting values unchanged. Read-only hosted UI/provider checks passed at 1440/430/320px: United States defaults, optional phone, keyboard focus, no horizontal overflow, updated signup copy and `mailer_autoconfirm=true`. No fake hosted signup was created and no existing account was changed by these checks. New accounts receive auto-confirmed provider sessions without inbox validation; email/password format and strength checks remain.
+
+Both existing administrators passed read-only hosted sign-in/private-cookie/workspace/profile/challenge-inbox/logout checks on v0.4.1. Credential scanning passed 432 candidate files and 25 browser bundles without logging matches; raw-source folders remain ignored/untracked. Final handoff changes are documentation only and do not publish another version or trigger deployment.
 
 References: [Supabase Confirm Email behavior](https://supabase.com/docs/guides/auth/general-configuration), [phone parsing and metadata](https://github.com/catamphetamine/libphonenumber-js#readme). Installed Next.js 16.4.3 Route Handler/cookies documentation and the current Supabase changelog were reviewed before implementation.
