@@ -1,6 +1,6 @@
 # Signup phone controls and deferred email verification
 
-Requested 27 October 2026. **v0.4.1 is live**, with optional phone, United States (+1) country selection and signup email confirmation disabled locally and hosted. Work branch `fix/signup-contact-and-confirmation`; final release evidence follows. Earlier progress paragraphs retain their point-in-time context.
+Requested 27 October 2026. **v0.4.2 is live**, with optional phone, United States (+1) country selection, stable server/browser labels and signup email confirmation disabled locally and hosted. v0.4.1 introduced the signup policy; v0.4.2 fixes form readiness. Final verified evidence is below. Earlier progress paragraphs retain their point-in-time context. One older pending signup remains unchanged awaiting separate permission.
 
 PR [21](https://github.com/OR-Apps/arm-wrestling-hub/pull/21) passed all four jobs in workflow `40606095141` and merged at `1acc51fed3057822c2176bc65bb7962712ae774c`. [v0.4.1](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.1) was published at that exact commit; release workflow `40606619469` completed successfully. No version tag was moved.
 
@@ -36,7 +36,7 @@ Both existing administrators passed read-only hosted sign-in/private-cookie/work
 
 The first final-handoff CI run (`40607545185`) passed 14 browser flows but exceeded Playwright's 5-second assertion deadline waiting for the international signup's `/profile` navigation. No diagnostic artifact was uploaded, so the underlying delay is not proven. The focused test now explicitly waits for the signup HTTP response/status, then allows 20 seconds for the destination, while retaining contact/duplicate/sign-in assertions. It does not retry the signup or skip a check. The revised focused flow passes locally. Application code, production release and Auth configuration are unchanged; final PR checks must pass before merging this test/documentation follow-up.
 
-## Follow-up form readiness fix (candidate v0.4.2)
+## Follow-up form readiness fix (released v0.4.2)
 
 The second handoff run (`40608417088`) showed no signup POST at all, disproving the assumption that a longer navigation wait alone was sufficient. A local read-only browser comparison confirmed differing server/Chrome display names for FK/HK/MO/PS. Computing `Intl.DisplayNames` independently during rendering creates inconsistent option markup and can make React rebuild the form. A delayed-script diagnostic also confirmed that signup was enabled before handlers attached and the form had no explicit native POST method. No credential-bearing URL was submitted during that diagnostic.
 
@@ -45,5 +45,15 @@ Candidate v0.4.2 replaces per-runtime country naming with committed metadata gen
 Added a no-JavaScript browser regression checking disabled signup, native POST and the US default. Existing interactive flows still verify enabled signup and full subsequent actions. PR #22 now includes this application fix and candidate 0.4.2, superseding its initial documentation-only scope. Do not merge or publish the patch until all applicable checks pass. Current production remains verified v0.4.1 with confirmation disabled; the older pending account approval is still unanswered and must not be bypassed.
 
 Final v0.4.2 local acceptance passes 183 unit cases, all 86 PostgreSQL checks with historical-import reconciliation, and all 16 browser flows. The international signup test deliberately changes the browser's HK display label and verifies no page errors, contact preservation, duplicate isolation and subsequent sign-in. The new no-script check proves inputs/submit remain disabled and native method is POST. Build/types/lint/format and 1440/430/320px UI/provider checks pass. Credential scan passes 434 candidate files and 25 bundles. A repeat local run found challenge history selecting two identically messaged cards; its test now uses a unique synthetic message. Fresh fixture suites preserve old data and all workflows pass; no production challenge behavior was changed.
+
+PR [22](https://github.com/OR-Apps/arm-wrestling-hub/pull/22) passed all four jobs in workflow `40609850917`, including all 16 Linux browser flows, then merged at `3425eda83df87b16ff7d48d1647fde4d4cd42185`. Published [v0.4.2](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.2) points to that immutable commit. Release workflow `40610457466` completed successfully. Supabase confirmation remains disabled and the pending-account permission boundary is unchanged.
+
+## Final verified v0.4.2 handoff
+
+Render deployment `dep-dbgkc4utlv9c7389fm20` reached **live** at 00:48:38 UTC on 28 October 2026 (27 October local). Readiness reports ready/configured, version `0.4.2` and exact commit `3425eda83df87b16ff7d48d1647fde4d4cd42185`. Release checks/deployment succeeded; Auto-Deploy stays Off. No migration, hosted setting or account change was needed for this patch.
+
+Read-only hosted signup checks passed at 1440/430/320px, including changed browser locale data, zero page errors, optional phone/US defaults, keyboard focus and no horizontal overflow. A separate script-disabled context confirms inputs/submit stay disabled and the form declares POST. Provider settings still report `mailer_autoconfirm=true`. Both real administrators passed hosted access/cookie/profile/logout checks. No fake hosted account was created and the rejected pending-account change was not attempted again.
+
+Final application evidence is 183 unit cases, 86 PostgreSQL checks plus historical imports, and 16 browser flows on local and Linux release CI, with passing Windows build/checks. Current local app is rebuilt on port 3000 against its separate local services. [Online guide](19-online-testing.md) covers use; start at [Create account](https://arm-wrestling-hub.onrender.com/sign-up). Email verification is future Roadmap work. Existing pending-account identification/confirmation still requires the explicit unanswered approval; never bypass that decision through another interface.
 
 References: [Supabase Confirm Email behavior](https://supabase.com/docs/guides/auth/general-configuration), [phone parsing and metadata](https://github.com/catamphetamine/libphonenumber-js#readme). Installed Next.js 16.4.3 Route Handler/cookies documentation and the current Supabase changelog were reviewed before implementation.
