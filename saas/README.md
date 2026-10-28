@@ -1,6 +1,6 @@
 # Arm Wrestling Hub
 
-Candidate **0.7.0** clarifies tournament publication and registration, adds one-step creation/opening, visible status buttons, public browsing for every account and recoverable tournament Trash. Read [checkpoint 31](../docs/31-tournament-publication-and-trash.md) for the walkthrough, permission boundaries, compatibility and actual release state. Production remains 0.6.2 until tagged rollout is verified.
+Released **0.7.0** clarifies tournament publication and registration, adds one-step creation/opening, visible status buttons, public browsing for every account and recoverable tournament Trash. Read [checkpoint 31](../docs/31-tournament-publication-and-trash.md) for the walkthrough, permission boundaries and verified rollout. PR 33, published-tag workflow 40780731741 and the exact Render deployment pass; all 22 migration hashes match. Acceptance passes 206 unit cases,134 PostgreSQL checks plus imports and 20 browser flows, with both online administrators and unchanged existing events.
 
 Released **0.6.2** makes eligible puller profiles public without a signup or profile visibility choice; account email and cell number remain private. It preserves event-specific registration privacy and challenge preferences. See [checkpoint 30](../docs/30-public-puller-profiles.md) for compatibility, safety checks and verified rollout evidence.
 
