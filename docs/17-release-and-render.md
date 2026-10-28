@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current verified release: **v0.4.2**, exact commit `3425eda83df87b16ff7d48d1647fde4d4cd42185`; all 17 migrations remain applied locally and hosted. Release workflow `40610457466` succeeded and Render deployment `dep-dbgkc4utlv9c7389fm20` is live with matching readiness. Signup phone is optional, country labels are stable, and signup confirmation is disabled locally/hosted. Auto-Deploy remains Off and follow emails remain disabled. [Checkpoint 26](26-signup-phone-and-email-deferral.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
+Current verified release: **v0.5.1**, exact commit `9b6f67913d731919aa085e1d5d5f69a8c12bb699`; all 18 migrations match locally/hosted. Release workflow `40621026169` succeeded and Render deployment `dep-dbglt0142hec73df9h5g` is live with matching readiness. Registration desk/account entry, both administrators, privacy/mobile and signup checks pass online. Auto-Deploy remains Off, signup confirmation is deferred and follow emails remain disabled. [Checkpoint 27](27-tournament-registration-workflow.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
 
 ## Development and release model
 
