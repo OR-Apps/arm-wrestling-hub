@@ -21,6 +21,7 @@ import {
   correction,
 } from "../domain/bracket";
 import { validateEligibility } from "../domain/eligibility";
+import { registrationOpeningProblem } from "../domain/registration-readiness";
 import type {
   TournamentCommand,
   DivisionFields,
@@ -72,7 +73,8 @@ const transitions: Record<string, string[]> = {
 };
 function capability(command: TournamentCommand) {
   if (command.type === "configure") return "tournament.details";
-  if (command.type === "status") return "tournament.publish";
+  if (command.type === "status" || command.type === "registration.open")
+    return "tournament.publish";
   if (
     command.type.startsWith("division.") ||
     ["configure", "status"].includes(command.type)
@@ -281,7 +283,12 @@ export function runTournamentCommand(
             await permission(client, event.id, capability(command), tableNo);
           if (
             closed(event) &&
-            !["status", "configure", "bracket.reopen"].includes(command.type)
+            ![
+              "status",
+              "configure",
+              "bracket.reopen",
+              "registration.open",
+            ].includes(command.type)
           )
             throw new HttpError(
               409,
@@ -289,7 +296,28 @@ export function runTournamentCommand(
             );
           const details: Record<string, unknown> = {};
           let rebalance = false;
-          if (command.type === "configure") {
+          if (command.type === "registration.open") {
+            const count = Number(
+              (
+                await client.query(
+                  "select count(*) from app.divisions where tournament_id=$1 and active",
+                  [event.id],
+                )
+              ).rows[0].count,
+            );
+            const problem = registrationOpeningProblem(
+              event,
+              count,
+              Date.now(),
+            );
+            if (problem) throw new HttpError(409, problem);
+            // Publishing and opening commit together, with one revision/receipt/audit rather than two uncertain browser commands.
+            await client.query(
+              "update app.tournaments set status='registration_open',published_at=coalesce(published_at,now()) where id=$1",
+              [event.id],
+            );
+            details.status = "registration_open";
+          } else if (command.type === "configure") {
             const dates = eventDates(command.settings);
             await client.query("select private.set_event_tables($1,$2,$3)", [
               event.id,
@@ -367,6 +395,22 @@ export function runTournamentCommand(
                 409,
                 "That tournament status transition is not available.",
               );
+            if (command.status === "registration_open") {
+              const count = Number(
+                (
+                  await client.query(
+                    "select count(*) from app.divisions where tournament_id=$1 and active",
+                    [event.id],
+                  )
+                ).rows[0].count,
+              );
+              const problem = registrationOpeningProblem(
+                event,
+                count,
+                Date.now(),
+              );
+              if (problem) throw new HttpError(409, problem);
+            }
             if (
               command.status === "draft" &&
               (
@@ -500,7 +544,10 @@ export function runTournamentCommand(
               }
             }
             details.divisionIds = targets.map((target) => target.id);
-          } else if (command.type === "registration.assisted") {
+          } else if (
+            command.type === "registration.assisted" ||
+            command.type === "registration.account"
+          ) {
             Object.assign(
               details,
               await registerEntries(
@@ -509,6 +556,9 @@ export function runTournamentCommand(
                 event,
                 command.registration,
                 true,
+                command.type === "registration.account"
+                  ? command.accountProfileId
+                  : undefined,
               ),
             );
           } else if (

@@ -5,6 +5,7 @@ import { BracketView } from "./bracket-view";
 import { RegistrationShare } from "./registration-share";
 import { LegacyHistory } from "./legacy-history";
 import { ParticipantLink } from "./puller-identity";
+import { RegistrationDesk } from "./registration-desk";
 import {
   DivisionEditor,
   RegistrationForm,
@@ -32,7 +33,7 @@ function when(value: string, zone: string) {
 // Poll only committed snapshots. Lost connectivity leaves the last display visible and blocks new operations.
 export function TournamentWorkspace({
   initial,
-  publicView = false,
+  publicView: publicEndpoint = false,
   registrationPage = false,
   actorId,
   actorName = "",
@@ -55,6 +56,7 @@ export function TournamentWorkspace({
     [divisionId, setDivisionId] = useState(
       initial.brackets[0]?.division_id ?? initial.divisions[0]?.id ?? "",
     );
+  const publicView = publicEndpoint || !snapshot.permissions.length;
   const [selectedPerson, setSelectedPerson] = useState(""),
     [feedback, setFeedback] = useState("");
   const [preview, setPreview] = useState<{
@@ -67,7 +69,7 @@ export function TournamentWorkspace({
   const tag = useRef(""),
     lastEvent = useRef(initial.events[0]?.id),
     post = usePost();
-  const endpoint = `/api/v1/${publicView ? "public/" : ""}tournaments/${initial.tournament.id}`;
+  const endpoint = `/api/v1/${publicEndpoint && !initial.ownedRegistrationOnly ? "public/" : ""}tournaments/${initial.tournament.id}`;
   async function refresh() {
     try {
       const response = await fetch(endpoint, { cache: "no-store" });
@@ -234,6 +236,7 @@ export function TournamentWorkspace({
     }
   }
   const registrationOpen =
+    !snapshot.ownedRegistrationOnly &&
     event.status === "registration_open" &&
     (!event.registration_closes_at ||
       new Date(event.registration_closes_at).getTime() > clock);
@@ -241,8 +244,12 @@ export function TournamentWorkspace({
     ? [
         { id: "overview", label: "Event details" },
         { id: "registration", label: "Registration" },
-        { id: "brackets", label: "Brackets & results" },
-        { id: "tables", label: "Live tables" },
+        ...(!snapshot.ownedRegistrationOnly
+          ? [
+              { id: "brackets", label: "Brackets & results" },
+              { id: "tables", label: "Live tables" },
+            ]
+          : []),
       ]
     : [
         { id: "overview", label: "Overview" },
@@ -336,16 +343,33 @@ export function TournamentWorkspace({
           </button>
         ))}
       </nav>
+      {!publicView &&
+        can("registration.manage") &&
+        ["overview", "registration"].includes(activeTab) && (
+          <RegistrationDesk
+            snapshot={snapshot}
+            connected={connected}
+            clock={clock}
+            mutate={mutate}
+            navigate={setTab}
+          />
+        )}
       {activeTab === "overview" && (
         <>
-          <div className="grid">
+          <div className={snapshot.ownedRegistrationOnly ? "grid two" : "grid"}>
             <section className="card">
-              <small>DIVISIONS</small>
+              <small>
+                {snapshot.ownedRegistrationOnly ? "YOUR CLASSES" : "DIVISIONS"}
+              </small>
               <div className="stat">{snapshot.divisions.length}</div>
               <p>Independent right and left arms.</p>
             </section>
             <section className="card">
-              <small>ENTRIES</small>
+              <small>
+                {snapshot.ownedRegistrationOnly
+                  ? "YOUR CONFIRMED ENTRIES"
+                  : "ENTRIES"}
+              </small>
               <div className="stat">
                 {snapshot.divisions.reduce(
                   (count, d) => count + Number(d.registered ?? 0),
@@ -354,23 +378,28 @@ export function TournamentWorkspace({
               </div>
               <p>Confirmed division entries.</p>
             </section>
-            <section className="card">
-              <small>TABLES</small>
-              <div className="stat">{event.table_count}</div>
-              <p>
-                {
-                  snapshot.tables.filter((table) => table.table_number !== null)
-                    .length
-                }{" "}
-                tables called.
-              </p>
-            </section>
+            {!snapshot.ownedRegistrationOnly && (
+              <section className="card">
+                <small>TABLES</small>
+                <div className="stat">{event.table_count}</div>
+                <p>
+                  {
+                    snapshot.tables.filter(
+                      (table) => table.table_number !== null,
+                    ).length
+                  }{" "}
+                  tables called.
+                </p>
+              </section>
+            )}
           </div>
           <section className="card">
             <h2>About the tournament</h2>
             <p className="preserve-lines">
               {event.description ||
-                "Choose Registration for class availability, or follow the brackets and live tables."}
+                (snapshot.ownedRegistrationOnly
+                  ? "Your registration is managed by the promoter. Open Registration to review your class entries and check-in status."
+                  : "Choose Registration for class availability, or follow the brackets and live tables.")}
             </p>
             <p>
               {event.registration_closes_at
@@ -432,9 +461,11 @@ export function TournamentWorkspace({
           {publicView ? (
             <section className="card">
               <h2>
-                {registrationOpen
-                  ? "Register for this tournament"
-                  : "Registration is closed"}
+                {snapshot.ownedRegistrationOnly
+                  ? "Your tournament registration"
+                  : registrationOpen
+                    ? "Register for this tournament"
+                    : "Registration is closed"}
               </h2>
               {registrationOpen ? (
                 actorId ? (
@@ -442,6 +473,7 @@ export function TournamentWorkspace({
                     snapshot={snapshot}
                     assisted={false}
                     defaultName={actorName}
+                    disabled={!connected}
                     onSubmit={async (registration) => {
                       if (!connected)
                         throw new Error("Reconnect before registering.");
@@ -480,13 +512,16 @@ export function TournamentWorkspace({
                 )
               ) : (
                 <p>
-                  This tournament is currently{" "}
+                  {snapshot.ownedRegistrationOnly
+                    ? "This is a private tournament. Contact the promoter to change your entries. Current status: "
+                    : "This tournament is currently "}
                   {event.status.replaceAll("_", " ")}
                   {event.registration_closes_at
                     ? `; its deadline is ${when(event.registration_closes_at, event.time_zone)}`
                     : ""}
-                  . Your printed link will continue to show the current event
-                  information.
+                  .{" "}
+                  {!snapshot.ownedRegistrationOnly &&
+                    "Your printed link will continue to show the current event information."}
                 </p>
               )}
               {snapshot.entries.length > 0 && (
@@ -529,19 +564,33 @@ export function TournamentWorkspace({
           ) : (
             <>
               <section className="card">
-                <h2>Assisted registration</h2>
+                <h2>Add competitors</h2>
                 <p className="muted">
-                  Accountless walk-ins can enter multiple classes and both arms.
-                  Keep the same competitor identity when adding entries.
+                  Select an existing account, add a walk-in, or reuse a
+                  tournament competitor to add classes and arms.
                 </p>
                 <RegistrationForm
                   snapshot={snapshot}
                   assisted
-                  onSubmit={(registration) =>
-                    mutate({
-                      type: "registration.assisted",
-                      registration,
-                    } as TournamentCommand)
+                  disabled={
+                    !connected ||
+                    !["registration_open", "check_in", "running"].includes(
+                      event.status,
+                    )
+                  }
+                  onSubmit={(registration, accountProfileId) =>
+                    mutate(
+                      (accountProfileId
+                        ? {
+                            type: "registration.account",
+                            accountProfileId,
+                            registration,
+                          }
+                        : {
+                            type: "registration.assisted",
+                            registration,
+                          }) as TournamentCommand,
+                    )
                   }
                 />
               </section>
@@ -596,6 +645,11 @@ export function TournamentWorkspace({
                               {names.get(entry.participant_id)}
                             </ParticipantLink>
                           </strong>
+                          {snapshot.participants.find(
+                            (person) => person.id === entry.participant_id,
+                          )?.account_linked === true && (
+                            <span className="tag">Account linked</span>
+                          )}
                           <span className="tag">{entry.status}</span>
                           <span>
                             {entry.checked_in ? "Checked in" : "Not checked in"}{" "}

@@ -88,6 +88,8 @@ Do not run a follow-email worker while the feature is backlogged. `notifications
 
 ## Hosting and releases
 
+The registration desk connects draft setup, class review, publish/open, share/QR and existing-account or walk-in entry. [Guide 27](../docs/27-tournament-registration-workflow.md) records the accepted search/privacy policy, operator walkthrough, tests and actual release state. Eligible account names are searchable only by that event's registration managers; contact details stay private. Its generated API slice is [registration.openapi.json](api/registration.openapi.json), with schema drift checked in unit tests.
+
 Read [release and Render setup](../docs/17-release-and-render.md). Production deployment is separate from development pushes. Social providers require actual Supabase provider setup; disabled provider buttons remain labeled coming soon. MFA is deferred.
 
 Hosted setup status is recorded in [the connection checkpoint](../docs/18-hosted-connection-checkpoint.md). The server uses the public certificate in `certs/` to verify Supabase database TLS; ship this directory with the application. Certificate and hostname verification stay enabled even if conflicting SSL options appear in the connection URI. Local loopback connections preserve the isolated development configuration.

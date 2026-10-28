@@ -20,6 +20,9 @@ export type Tournament = {
   waiver_version: number;
   revision: number;
   promoter?: string;
+  viewer_is_staff?: boolean;
+  viewer_has_registration?: boolean;
+  viewer_entry_count?: number;
 };
 export type Division = {
   id: string;
@@ -36,7 +39,11 @@ export type Division = {
   active?: boolean;
   registered?: number;
 };
-export type Participant = { id: string; display_name: string };
+export type Participant = {
+  id: string;
+  display_name: string;
+  account_linked?: boolean | null;
+};
 export type Entry = {
   id: string;
   participant_id: string;
@@ -93,6 +100,7 @@ export type EventSnapshot = {
   events: EventUpdate[];
   permissions: string[];
   ownParticipantId?: string;
+  ownedRegistrationOnly?: boolean;
   legacy?: {
     divisions: unknown[];
     players: unknown[];

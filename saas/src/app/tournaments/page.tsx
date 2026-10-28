@@ -12,16 +12,44 @@ export default async function Tournaments({
 }) {
   const actor = await currentIdentity(),
     query = await searchParams;
-  const events = await eventList(actor),
-    promoters = actor ? await creatablePromoters(actor) : [];
+  const [events, promoters] = await Promise.all([
+    eventList(actor),
+    actor ? creatablePromoters(actor) : Promise.resolve([]),
+  ]);
   const selected =
     typeof query.promoter === "string" ? query.promoter : undefined;
+  const scope =
+    query.scope === "entries" || query.scope === "manage" ? query.scope : "all";
+  const scoped =
+    scope === "entries"
+      ? events.filter((event) => event.viewer_has_registration)
+      : scope === "manage"
+        ? events.filter((event) => event.viewer_is_staff)
+        : events;
   const filtered = selected
-    ? events.filter((event) => event.organization_id === selected)
-    : events;
+    ? scoped.filter((event) => event.organization_id === selected)
+    : scoped;
   return (
     <Shell actor={actor} title="Tournaments" eyebrow="YOUR NEXT MATCH">
       <div className="stack">
+        {actor && (
+          <nav className="toolbar" aria-label="Tournament lists">
+            {[
+              ["all", "My tournaments"],
+              ["entries", "My registrations"],
+              ["manage", "Staff workspaces"],
+            ].map(([value, label]) => (
+              <Link
+                key={value}
+                className={`button ${scope === value ? "primary" : "quiet"}`}
+                aria-current={scope === value ? "page" : undefined}
+                href={`/tournaments?scope=${value}${selected ? `&promoter=${selected}` : ""}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="toolbar">
           <Link className="button" href="/events">
             Browse sample events
@@ -50,6 +78,12 @@ export default async function Tournaments({
               <span className="tag">{event.status.replaceAll("_", " ")}</span>
               <h2>{event.name}</h2>
               <p>{event.promoter}</p>
+              {event.viewer_has_registration && (
+                <p className="tag">
+                  Your registration · {event.viewer_entry_count ?? 0} active
+                  class entries
+                </p>
+              )}
               <p className="muted">
                 {new Intl.DateTimeFormat("en-US", {
                   timeZone: event.time_zone,
@@ -59,7 +93,13 @@ export default async function Tournaments({
                 · {event.time_zone}
               </p>
               <p>{event.venue}</p>
-              <strong>Open tournament →</strong>
+              <strong>
+                {event.viewer_is_staff
+                  ? "Manage tournament →"
+                  : event.viewer_has_registration
+                    ? "View my registration →"
+                    : "Open tournament →"}
+              </strong>
             </Link>
           ))}
         </div>

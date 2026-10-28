@@ -10,6 +10,9 @@ import {
 } from "./data-form";
 import type { EventSnapshot, Tournament } from "../contracts/tournament-view";
 import type { TournamentCommand } from "../contracts/tournaments";
+import { RegistrationAccountPicker } from "./registration-account-picker";
+import type { RegistrationAccount } from "../contracts/registration-workflow";
+import { useFormReady } from "./use-form-ready";
 
 export type Mutate = (
   command: TournamentCommand,
@@ -418,12 +421,23 @@ export function RegistrationForm({
   assisted,
   onSubmit,
   defaultName = "",
+  disabled = false,
 }: {
   snapshot: EventSnapshot;
   assisted: boolean;
-  onSubmit: (registration: Record<string, unknown>) => Promise<Reply>;
+  onSubmit: (
+    registration: Record<string, unknown>,
+    accountProfileId?: string,
+  ) => Promise<Reply>;
   defaultName?: string;
+  disabled?: boolean;
 }) {
+  const ready = useFormReady();
+  const [source, setSource] = useState<"account" | "walkin">("account");
+  const [account, setAccount] = useState<RegistrationAccount | null>(null);
+  const [detailsVersion, setDetailsVersion] = useState(0);
+  const [publicConsent, setPublicConsent] = useState(false),
+    [detailsFailed, setDetailsFailed] = useState(false);
   const [participantId, setParticipantId] = useState(
       assisted ? "" : (snapshot.ownParticipantId ?? ""),
     ),
@@ -464,6 +478,7 @@ export function RegistrationForm({
       })
       .catch(() => {
         if (!controller.signal.aborted) {
+          setDetailsFailed(true);
           setMessage(
             "Unable to load existing entry details. Please try selecting the competitor again.",
           );
@@ -472,8 +487,34 @@ export function RegistrationForm({
         }
       });
     return () => controller.abort();
-  }, [participantId, snapshot.tournament.id]);
+  }, [participantId, snapshot.tournament.id, detailsVersion]);
+  function resetDetails() {
+    setSelected([]);
+    setMessage("");
+    setFailed(false);
+    setDetailsFailed(false);
+    setBirthDate("");
+    setWeight("");
+    setUnit("lb");
+    setCategory("Open");
+    setGuardian("");
+    setGuardianConfirmed(false);
+    setAcceptedVersion(0);
+    setPublicConsent(false);
+    setLoading(false);
+  }
+  function selectAccount(selected: RegistrationAccount | null) {
+    resetDetails();
+    setDetailsVersion((version) => version + 1);
+    setAccount(selected);
+    setParticipantId(selected?.participantId ?? "");
+    setName(selected?.participantName ?? selected?.displayName ?? "");
+    if (selected?.participantId) setLoading(true);
+  }
   function choosePerson(id: string) {
+    resetDetails();
+    setDetailsVersion((version) => version + 1);
+    setAccount(null);
     setParticipantId(id);
     setName(snapshot.participants.find((p) => p.id === id)?.display_name ?? "");
     setSelected([]);
@@ -500,23 +541,28 @@ export function RegistrationForm({
     setMessage("");
     const form = new FormData(event.currentTarget);
     try {
-      const reply = await onSubmit({
-        displayName: name,
-        divisionIds: selected,
-        ...(assisted && participantId ? { participantId } : {}),
-        publicDisplay: form.has("publicDisplay"),
-        waiverAccepted: form.has("waiverAccepted"),
-        ...(form.has("waiverAccepted")
-          ? { waiverVersion: acceptedVersion }
-          : {}),
-        guardianConfirmed,
-        guardianName: guardian,
-        birthDate,
-        weight,
-        weightUnit: unit,
-        category,
-        allowWaitlist: form.has("allowWaitlist"),
-      });
+      if (assisted && source === "account" && !account)
+        throw new Error("Select an existing account before registering.");
+      const reply = await onSubmit(
+        {
+          displayName: name,
+          divisionIds: selected,
+          ...(assisted && participantId && !account ? { participantId } : {}),
+          publicDisplay: form.has("publicDisplay"),
+          waiverAccepted: form.has("waiverAccepted"),
+          ...(form.has("waiverAccepted")
+            ? { waiverVersion: acceptedVersion }
+            : {}),
+          guardianConfirmed,
+          guardianName: guardian,
+          birthDate,
+          weight,
+          weightUnit: unit,
+          category,
+          allowWaitlist: form.has("allowWaitlist"),
+        },
+        assisted && source === "account" ? account?.selectionId : undefined,
+      );
       const entries = Array.isArray(reply.entries)
         ? (reply.entries as { divisionId: string; status: string }[])
         : [];
@@ -548,194 +594,249 @@ export function RegistrationForm({
     }
   }
   return (
-    <form className="action-form" onSubmit={submit}>
-      {assisted && (
-        <div className="field">
-          <label htmlFor="existing-competitor">Competitor identity</label>
-          <select
-            id="existing-competitor"
-            value={participantId}
-            onChange={(event) => choosePerson(event.target.value)}
-          >
-            <option value="">New walk-in competitor</option>
-            {snapshot.participants.map((p) => (
-              <option value={p.id} key={p.id}>
-                {p.display_name} · {p.id.slice(0, 6)}
-              </option>
-            ))}
-          </select>
-          <small>
-            Select an existing person to add another class. Matching names are
-            never merged.
-          </small>
-        </div>
-      )}
-      <div className="field">
-        <label htmlFor="competitor-name">Competitor display name</label>
-        <input
-          id="competitor-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          maxLength={150}
-        />
-      </div>
-      <fieldset className="division-picker">
-        <legend>Select classes and arms</legend>
-        {snapshot.divisions.map((d) => {
-          const enrolled = existing.find((e) => e.division_id === d.id),
-            locked = blocked.has(d.id);
-          return (
-            <label key={d.id} className={locked || enrolled ? "muted" : ""}>
-              <input
-                type="checkbox"
-                checked={selected.includes(d.id)}
-                disabled={!!enrolled || locked}
-                onChange={(event) =>
-                  setSelected(
-                    event.target.checked
-                      ? [...selected, d.id]
-                      : selected.filter((id) => id !== d.id),
-                  )
-                }
+    <form method="post" className="action-form" onSubmit={submit}>
+      <fieldset
+        className="action-fields"
+        disabled={!ready || disabled || pending}
+      >
+        {assisted && (
+          <>
+            <div className="toolbar" aria-label="Registration source">
+              <button
+                type="button"
+                className={`button ${source === "account" ? "primary" : "quiet"}`}
+                aria-pressed={source === "account"}
+                onClick={() => {
+                  setSource("account");
+                  selectAccount(null);
+                }}
+              >
+                Existing account
+              </button>
+              <button
+                type="button"
+                className={`button ${source === "walkin" ? "primary" : "quiet"}`}
+                aria-pressed={source === "walkin"}
+                onClick={() => {
+                  setSource("walkin");
+                  choosePerson("");
+                }}
+              >
+                Walk-in / guest
+              </button>
+            </div>
+            {source === "account" && (
+              <RegistrationAccountPicker
+                eventId={snapshot.tournament.id}
+                selected={account}
+                onSelect={selectAccount}
               />
-              <span>
-                {d.name}
-                <small>
-                  {d.arm} arm · {d.registered ?? 0}
-                  {d.capacity ? `/${d.capacity}` : ""} registered
-                  {enrolled
-                    ? ` · ${enrolled.status}`
-                    : locked
-                      ? " · draw started"
-                      : ""}
-                </small>
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
-      <div className="grid two">
+            )}
+          </>
+        )}
+        {assisted && source === "walkin" && (
+          <div className="field">
+            <label htmlFor="existing-competitor">Competitor identity</label>
+            <select
+              id="existing-competitor"
+              value={participantId}
+              onChange={(event) => choosePerson(event.target.value)}
+            >
+              <option value="">New walk-in competitor</option>
+              {snapshot.participants.map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.display_name} · {p.id.slice(0, 6)}
+                </option>
+              ))}
+            </select>
+            <small>
+              Select an existing person to add another class. Matching names are
+              never merged.
+            </small>
+          </div>
+        )}
         <div className="field">
-          <label htmlFor="entry-category">Category declaration</label>
-          <select
-            id="entry-category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            {["Open", "Men", "Women"].map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <small>
-            {assisted
-              ? "Open allows name-only assisted entry; staff verify the class selection."
-              : "Choose the matching declaration for Men or Women divisions."}
-          </small>
-        </div>
-        <div className="field">
-          <label htmlFor="entry-birth">
-            Birth date (private, when age rules apply)
-          </label>
+          <label htmlFor="competitor-name">Competitor display name</label>
           <input
-            id="entry-birth"
-            type="date"
-            value={birthDate}
-            onChange={(event) => setBirthDate(event.target.value)}
+            id="competitor-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            maxLength={150}
           />
         </div>
-        <div className="field">
-          <label htmlFor="entry-weight">
-            Weight (private, when weight rules apply)
-          </label>
-          <input
-            id="entry-weight"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={weight}
-            onChange={(event) => setWeight(event.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="entry-unit">Weight unit</label>
-          <select
-            id="entry-unit"
-            value={unit}
-            onChange={(event) => setUnit(event.target.value)}
-          >
-            <option>lb</option>
-            <option>kg</option>
-          </select>
-        </div>
-      </div>
-      {birthDate && (
+        <fieldset className="division-picker">
+          <legend>Select classes and arms</legend>
+          {snapshot.divisions.map((d) => {
+            const enrolled = existing.find((e) => e.division_id === d.id),
+              locked = blocked.has(d.id);
+            return (
+              <label key={d.id} className={locked || enrolled ? "muted" : ""}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(d.id)}
+                  disabled={!!enrolled || locked}
+                  onChange={(event) =>
+                    setSelected(
+                      event.target.checked
+                        ? [...selected, d.id]
+                        : selected.filter((id) => id !== d.id),
+                    )
+                  }
+                />
+                <span>
+                  {d.name}
+                  <small>
+                    {d.arm} arm · {d.registered ?? 0}
+                    {d.capacity ? `/${d.capacity}` : ""} registered
+                    {enrolled
+                      ? ` · ${enrolled.status}`
+                      : locked
+                        ? " · draw started"
+                        : ""}
+                  </small>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
         <div className="grid two">
           <div className="field">
-            <label htmlFor="guardian-name">
-              Guardian name (required for minors)
+            <label htmlFor="entry-category">Category declaration</label>
+            <select
+              id="entry-category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              {["Open", "Men", "Women"].map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+            <small>
+              {assisted
+                ? "Open allows name-only assisted entry; staff verify the class selection."
+                : "Choose the matching declaration for Men or Women divisions."}
+            </small>
+          </div>
+          <div className="field">
+            <label htmlFor="entry-birth">
+              Birth date (private, when age rules apply)
             </label>
             <input
-              id="guardian-name"
-              value={guardian}
-              onChange={(event) => setGuardian(event.target.value)}
-              maxLength={150}
+              id="entry-birth"
+              type="date"
+              value={birthDate}
+              onChange={(event) => setBirthDate(event.target.value)}
             />
           </div>
-          <label className="checkbox-field">
+          <div className="field">
+            <label htmlFor="entry-weight">
+              Weight (private, when weight rules apply)
+            </label>
             <input
-              type="checkbox"
-              checked={guardianConfirmed}
-              onChange={(event) => setGuardianConfirmed(event.target.checked)}
+              id="entry-weight"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={weight}
+              onChange={(event) => setWeight(event.target.value)}
             />
-            Guardian confirms permission for this minor to participate
-          </label>
+          </div>
+          <div className="field">
+            <label htmlFor="entry-unit">Weight unit</label>
+            <select
+              id="entry-unit"
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+            >
+              <option>lb</option>
+              <option>kg</option>
+            </select>
+          </div>
         </div>
-      )}
-      {snapshot.tournament.waiver_text && (
-        <div className="notice">
-          <h3>
-            Tournament waiver · version {snapshot.tournament.waiver_version}
-          </h3>
-          <p className="preserve-lines">{snapshot.tournament.waiver_text}</p>
-          <label>
-            <input
-              type="checkbox"
-              name="waiverAccepted"
-              checked={acceptedVersion === snapshot.tournament.waiver_version}
-              onChange={(event) =>
-                setAcceptedVersion(
-                  event.target.checked ? snapshot.tournament.waiver_version : 0,
-                )
-              }
-              required
-            />{" "}
-            I accept this waiver
-            {assisted
-              ? " or confirm the participant/guardian has accepted it"
-              : ""}
-            .
-          </label>
-        </div>
-      )}
-      <label className="checkbox-field">
-        <input type="checkbox" name="publicDisplay" required />I have permission
-        to display this competitor name in public brackets and results.
-      </label>
-      <label className="checkbox-field">
-        <input type="checkbox" name="allowWaitlist" defaultChecked />
-        Join the waitlist if a selected class is full
-      </label>
-      <button
-        className="button primary"
-        disabled={pending || loading || selected.length === 0}
-      >
-        {pending
-          ? "Registering…"
-          : assisted
-            ? "Register competitor"
-            : "Register for selected classes"}
-      </button>
+        {birthDate && (
+          <div className="grid two">
+            <div className="field">
+              <label htmlFor="guardian-name">
+                Guardian name (required for minors)
+              </label>
+              <input
+                id="guardian-name"
+                value={guardian}
+                onChange={(event) => setGuardian(event.target.value)}
+                maxLength={150}
+              />
+            </div>
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={guardianConfirmed}
+                onChange={(event) => setGuardianConfirmed(event.target.checked)}
+              />
+              Guardian confirms permission for this minor to participate
+            </label>
+          </div>
+        )}
+        {snapshot.tournament.waiver_text && (
+          <div className="notice">
+            <h3>
+              Tournament waiver · version {snapshot.tournament.waiver_version}
+            </h3>
+            <p className="preserve-lines">{snapshot.tournament.waiver_text}</p>
+            <label>
+              <input
+                type="checkbox"
+                name="waiverAccepted"
+                checked={acceptedVersion === snapshot.tournament.waiver_version}
+                onChange={(event) =>
+                  setAcceptedVersion(
+                    event.target.checked
+                      ? snapshot.tournament.waiver_version
+                      : 0,
+                  )
+                }
+                required
+              />{" "}
+              I accept this waiver
+              {assisted
+                ? " or confirm the participant/guardian has accepted it"
+                : ""}
+              .
+            </label>
+          </div>
+        )}
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            name="publicDisplay"
+            required
+            checked={publicConsent}
+            onChange={(event) => setPublicConsent(event.target.checked)}
+          />
+          I have permission to display this competitor name in public brackets
+          and results.
+        </label>
+        <label className="checkbox-field">
+          <input type="checkbox" name="allowWaitlist" defaultChecked />
+          Join the waitlist if a selected class is full
+        </label>
+        <button
+          className="button primary"
+          disabled={
+            pending ||
+            loading ||
+            detailsFailed ||
+            selected.length === 0 ||
+            (assisted && source === "account" && !account)
+          }
+        >
+          {pending
+            ? "Registering…"
+            : assisted
+              ? "Register competitor"
+              : "Register for selected classes"}
+        </button>
+      </fieldset>
       <p
         role={failed ? "alert" : "status"}
         className={failed ? "form-message error" : "form-message"}

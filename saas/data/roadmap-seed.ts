@@ -59,6 +59,14 @@ export const roadmapSeed: [
   ],
   [
     "tournament-day",
+    "registration-workflow",
+    "Registration desk and existing accounts",
+    "Review classes, publish and open registration, share links or QR codes, and add eligible existing accounts with private own-entry summaries.",
+    "in_progress",
+    "local",
+  ],
+  [
+    "tournament-day",
     "share-links-qr",
     "Registration links and QR codes",
     "Phone sharing, downloadable codes and printable registration flyers.",

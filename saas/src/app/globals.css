@@ -455,6 +455,93 @@ main {
   padding: 0;
   border: 0;
 }
+/* A single registration desk connects the promoter's steps; result rows remain distinct explicit account choices. */
+.registration-desk {
+  border-top: 3px solid var(--purple);
+}
+.registration-desk-heading,
+.registration-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+.registration-desk-heading h2 {
+  margin-bottom: 4px;
+}
+.registration-counts {
+  justify-content: flex-start;
+  margin: 16px 0;
+  gap: 24px;
+}
+.registration-counts strong {
+  font-size: 24px;
+  margin-right: 5px;
+}
+.registration-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding-left: 20px;
+  margin: 20px 0;
+}
+.registration-steps li {
+  padding-left: 3px;
+}
+.registration-steps strong,
+.registration-steps span {
+  display: block;
+}
+.registration-steps span {
+  color: var(--muted);
+  margin: 5px 0 10px;
+}
+.account-picker {
+  display: grid;
+  gap: 12px;
+}
+.account-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.account-result {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface2);
+}
+.account-result:hover {
+  border-color: var(--purple);
+}
+.account-result > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-result span:not(.tag):not(.text-link) {
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .registration-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .registration-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .registration-counts {
+    gap: 14px;
+  }
+}
 .field {
   display: grid;
   gap: 7px;

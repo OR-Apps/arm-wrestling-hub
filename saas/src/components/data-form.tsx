@@ -1,4 +1,5 @@
 "use client";
+import { useFormReady } from "./use-form-ready";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useIdentityHeaders } from "./session-context";
 
@@ -69,6 +70,7 @@ export function DataForm({
   onSubmit: (values: Record<string, string | boolean>) => Promise<Reply | void>;
   children?: React.ReactNode;
 }) {
+  const ready = useFormReady();
   const id = useId(),
     [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
@@ -95,70 +97,72 @@ export function DataForm({
     }
   }
   return (
-    <form className="action-form" onSubmit={submit}>
-      {fields.map((field) => (
-        <div
-          className={`field${field.type === "checkbox" ? " checkbox-field" : ""}`}
-          key={field.name}
-        >
-          {field.type === "checkbox" ? (
-            <label>
-              <input
-                type="checkbox"
-                name={field.name}
-                defaultChecked={Boolean(field.value)}
-                required={field.required ?? false}
-              />
-              {field.label}
-            </label>
-          ) : (
-            <>
-              <label htmlFor={`${id}-${field.name}`}>{field.label}</label>
-              {field.options ? (
-                <select
-                  id={`${id}-${field.name}`}
-                  name={field.name}
-                  defaultValue={String(field.value ?? "")}
-                  required={field.required ?? true}
-                >
-                  {field.options.map((option) => (
-                    <option value={option.value} key={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              ) : field.type === "textarea" ? (
-                <textarea
-                  id={`${id}-${field.name}`}
-                  name={field.name}
-                  defaultValue={String(field.value ?? "")}
-                  rows={4}
-                  maxLength={field.maxLength ?? 4000}
-                  required={field.required ?? true}
-                />
-              ) : (
+    <form method="post" className="action-form" onSubmit={submit}>
+      <fieldset className="action-fields" disabled={!ready}>
+        {fields.map((field) => (
+          <div
+            className={`field${field.type === "checkbox" ? " checkbox-field" : ""}`}
+            key={field.name}
+          >
+            {field.type === "checkbox" ? (
+              <label>
                 <input
-                  id={`${id}-${field.name}`}
+                  type="checkbox"
                   name={field.name}
-                  type={field.type ?? "text"}
-                  readOnly={field.readOnly}
-                  defaultValue={String(field.value ?? "")}
-                  required={field.required ?? true}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step}
-                  maxLength={field.maxLength ?? 254}
+                  defaultChecked={Boolean(field.value)}
+                  required={field.required ?? false}
                 />
-              )}
-            </>
-          )}
-          {field.hint && <small>{field.hint}</small>}
-        </div>
-      ))}
-      {children}
-      <button className="button primary" disabled={pending}>
-        {pending ? "Please wait…" : label}
-      </button>
+                {field.label}
+              </label>
+            ) : (
+              <>
+                <label htmlFor={`${id}-${field.name}`}>{field.label}</label>
+                {field.options ? (
+                  <select
+                    id={`${id}-${field.name}`}
+                    name={field.name}
+                    defaultValue={String(field.value ?? "")}
+                    required={field.required ?? true}
+                  >
+                    {field.options.map((option) => (
+                      <option value={option.value} key={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : field.type === "textarea" ? (
+                  <textarea
+                    id={`${id}-${field.name}`}
+                    name={field.name}
+                    defaultValue={String(field.value ?? "")}
+                    rows={4}
+                    maxLength={field.maxLength ?? 4000}
+                    required={field.required ?? true}
+                  />
+                ) : (
+                  <input
+                    id={`${id}-${field.name}`}
+                    name={field.name}
+                    type={field.type ?? "text"}
+                    readOnly={field.readOnly}
+                    defaultValue={String(field.value ?? "")}
+                    required={field.required ?? true}
+                    min={field.min}
+                    max={field.max}
+                    step={field.step}
+                    maxLength={field.maxLength ?? 254}
+                  />
+                )}
+              </>
+            )}
+            {field.hint && <small>{field.hint}</small>}
+          </div>
+        ))}
+        {children}
+        <button className="button primary" disabled={pending}>
+          {pending ? "Please wait…" : label}
+        </button>
+      </fieldset>
       <p
         className={failed ? "form-message error" : "form-message"}
         role={failed ? "alert" : "status"}
