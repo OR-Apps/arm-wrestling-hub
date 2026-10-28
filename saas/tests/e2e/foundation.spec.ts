@@ -278,6 +278,17 @@ test("international signup signs in immediately and duplicate signup cannot chan
 }) => {
   const email = `browser-phone-${randomUUID()}@example.invalid`,
     password = `Initial-${randomUUID()}`;
+  // Different browser ICU labels must not replace the server form or discard entered values during hydration.
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    const original = Intl.DisplayNames.prototype.of;
+    Intl.DisplayNames.prototype.of = function (code) {
+      return code === "HK"
+        ? "Browser-specific country label"
+        : original.call(this, code);
+    };
+  });
   await page.goto("/sign-up?next=%2Fprofile");
   await page
     .getByLabel("Display name", { exact: true })
@@ -291,10 +302,17 @@ test("international signup signs in immediately and duplicate signup cannot chan
     .fill("07700 900123");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password", { exact: true }).fill(password);
-  await page
-    .getByRole("button", { name: "Create account →", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // Assert the command result before waiting for the server-rendered destination on a shared CI runner.
+  const [created] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/auth/sign-up") &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Create account →", exact: true }).click(),
+  ]);
+  expect(created.status()).toBe(200);
+  await expect(page).toHaveURL(/\/profile$/, { timeout: 20000 });
   await expect(
     page.getByLabel("Phone country code", { exact: true }),
   ).toHaveValue("GB");
@@ -339,6 +357,33 @@ test("international signup signs in immediately and duplicate signup cannot chan
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in →", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  expect(pageErrors).toEqual([]);
+});
+
+// A slow or unavailable script must not expose an active native GET form containing account credentials.
+test("signup waits for page readiness and retains a safe native form method", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/sign-up");
+    await expect(
+      page.getByRole("button", { name: "Create account →", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByLabel("Email address", { exact: true }),
+    ).toBeDisabled();
+    await expect(page.locator("form.action-form")).toHaveAttribute(
+      "method",
+      "post",
+    );
+    await expect(
+      page.getByLabel("Phone country code", { exact: true }),
+    ).toHaveValue("US");
+  } finally {
+    await context.close();
+  }
 });
 
 test("mobile forms and navigation fit the viewport", async ({ page }) => {

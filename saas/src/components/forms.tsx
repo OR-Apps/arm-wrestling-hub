@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,11 @@ export type Field = {
   options?: (string | { value: string; label: string })[];
 };
 
+// Keep server-rendered submits disabled until handlers attach; never fall back to credentials in a GET query.
+const subscribeToReadiness = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 // Shared accessible forms keep pending, validation and server failures consistent across account/admin screens.
 export function ActionForm({
   endpoint,
@@ -36,6 +41,11 @@ export function ActionForm({
   refresh?: boolean;
 }) {
   const prefix = useId();
+  const ready = useSyncExternalStore(
+    subscribeToReadiness,
+    clientReady,
+    serverReady,
+  );
   const identityHeaders = useIdentityHeaders();
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
@@ -98,69 +108,75 @@ export function ActionForm({
     }
   }
   return (
-    <form onSubmit={submit} className="action-form">
-      {fields.map((field) => (
-        <div className="field" key={field.name}>
-          {field.type !== "phone" && (
-            <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
-          )}
-          {field.type === "phone" ? (
-            <ContactPhone
-              id={`${prefix}-${field.name}`}
-              name={field.name}
-              value={field.value}
-              required={field.required ?? false}
-              hintId={field.hint ? `${prefix}-${field.name}-hint` : undefined}
-            />
-          ) : field.type === "textarea" ? (
-            <textarea
-              id={`${prefix}-${field.name}`}
-              name={field.name}
-              defaultValue={field.value}
-              required={field.required ?? true}
-              minLength={field.minLength}
-              maxLength={field.maxLength ?? 2000}
-              rows={4}
-            />
-          ) : field.options ? (
-            <select
-              id={`${prefix}-${field.name}`}
-              name={field.name}
-              defaultValue={field.value}
-            >
-              {field.options.map((option) => {
-                const value =
-                  typeof option === "string" ? option : option.value;
-                return (
-                  <option key={value} value={value}>
-                    {typeof option === "string" ? option : option.label}
-                  </option>
-                );
-              })}
-            </select>
-          ) : (
-            <input
-              id={`${prefix}-${field.name}`}
-              name={field.name}
-              type={field.type || "text"}
-              defaultValue={field.value}
-              required={field.required ?? true}
-              minLength={field.minLength}
-              maxLength={field.maxLength ?? 254}
-              autoComplete={field.autoComplete}
-              aria-describedby={
-                field.hint ? `${prefix}-${field.name}-hint` : undefined
-              }
-            />
-          )}
-          {field.hint && (
-            <small id={`${prefix}-${field.name}-hint`}>{field.hint}</small>
-          )}
-        </div>
-      ))}
-      <button className="button primary" disabled={pending} type="submit">
-        {pending ? "Please wait…" : label}
-      </button>
+    <form method="post" onSubmit={submit} className="action-form">
+      <fieldset className="action-fields" disabled={!ready}>
+        {fields.map((field) => (
+          <div className="field" key={field.name}>
+            {field.type !== "phone" && (
+              <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
+            )}
+            {field.type === "phone" ? (
+              <ContactPhone
+                id={`${prefix}-${field.name}`}
+                name={field.name}
+                value={field.value}
+                required={field.required ?? false}
+                hintId={field.hint ? `${prefix}-${field.name}-hint` : undefined}
+              />
+            ) : field.type === "textarea" ? (
+              <textarea
+                id={`${prefix}-${field.name}`}
+                name={field.name}
+                defaultValue={field.value}
+                required={field.required ?? true}
+                minLength={field.minLength}
+                maxLength={field.maxLength ?? 2000}
+                rows={4}
+              />
+            ) : field.options ? (
+              <select
+                id={`${prefix}-${field.name}`}
+                name={field.name}
+                defaultValue={field.value}
+              >
+                {field.options.map((option) => {
+                  const value =
+                    typeof option === "string" ? option : option.value;
+                  return (
+                    <option key={value} value={value}>
+                      {typeof option === "string" ? option : option.label}
+                    </option>
+                  );
+                })}
+              </select>
+            ) : (
+              <input
+                id={`${prefix}-${field.name}`}
+                name={field.name}
+                type={field.type || "text"}
+                defaultValue={field.value}
+                required={field.required ?? true}
+                minLength={field.minLength}
+                maxLength={field.maxLength ?? 254}
+                autoComplete={field.autoComplete}
+                aria-describedby={
+                  field.hint ? `${prefix}-${field.name}-hint` : undefined
+                }
+              />
+            )}
+            {field.hint && (
+              <small id={`${prefix}-${field.name}-hint`}>{field.hint}</small>
+            )}
+          </div>
+        ))}
+        <button
+          className="button primary"
+          disabled={pending || !ready}
+          type="submit"
+        >
+          {pending ? "Please wait…" : label}
+        </button>
+      </fieldset>
       <p
         className={failed ? "form-message error" : "form-message"}
         role={failed ? "alert" : "status"}

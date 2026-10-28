@@ -1,25 +1,14 @@
 import {
-  getCountries,
-  getCountryCallingCode,
   parsePhoneNumberFromString,
   type CountryCode,
 } from "libphonenumber-js/min";
+import countries from "../../data/phone-countries.json";
 
-// Maintained calling-code metadata handles shared codes and national trunk prefixes without hand-written country tables.
-const names = new Intl.DisplayNames(["en"], { type: "region" });
-export const phoneCountries = getCountries()
-  .map((code) => ({
-    code,
-    name: names.of(code) ?? code,
-    callingCode: getCountryCallingCode(code),
-  }))
-  .sort((a, b) =>
-    a.code === "US"
-      ? -1
-      : b.code === "US"
-        ? 1
-        : a.name.localeCompare(b.name, "en"),
-  );
+// Committed labels keep server and browser markup identical; regenerate with the pinned metadata/Node script when reviewing updates.
+export const phoneCountries = countries.map((item) => ({
+  ...item,
+  code: item.code as CountryCode,
+}));
 
 // Contact numbers are optional; supplied values become E.164, never an authentication factor or public profile field.
 export function normalizeContactPhone(

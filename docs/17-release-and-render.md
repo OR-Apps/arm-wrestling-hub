@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current verified release: **v0.4.0**, exact commit `bfdaa3d909d80c2516c37068ac346d32be9cadce`; all 17 migrations are applied locally and hosted. Release workflow `40597453957` succeeded and Render deployment `dep-dbgilm1srm7s73el24hg` is live with matching readiness. Both administrators passed online read-only browser checks. Auto-Deploy remains Off and follow emails remain disabled. [Checkpoint 25](25-puller-profiles-and-tournament-acceptance.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
+Current verified release: **v0.4.1**, exact commit `1acc51fed3057822c2176bc65bb7962712ae774c`; all 17 migrations remain applied locally and hosted. Release workflow `40606619469` succeeded and Render deployment `dep-dbgjqtqfngtc73frog30` is live with matching readiness. Signup phone is optional and signup confirmation is disabled locally/hosted. Auto-Deploy remains Off and follow emails remain disabled. [Checkpoint 26](26-signup-phone-and-email-deferral.md) records current evidence; earlier release references describe history. Documentation/agent-only changes follow branch/PR checks without a new application version or deployment; see [guide 24](24-agent-reliability-and-skills.md).
 
 ## Development and release model
 

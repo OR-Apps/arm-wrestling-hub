@@ -1,6 +1,6 @@
 # Online tournament and account testing
 
-Application: [Arm Wrestling Hub](https://arm-wrestling-hub.onrender.com). Release: [v0.4.0](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.0). Current release and full synthetic tournament evidence are in [checkpoint 25](25-puller-profiles-and-tournament-acceptance.md). Sample provenance remains in [23](23-roadmap-and-samples.md), tournament operations in [20](20-tournament-implementation.md), and initial connection history in [18](18-hosted-connection-checkpoint.md).
+Application: [Arm Wrestling Hub](https://arm-wrestling-hub.onrender.com). Release: [v0.4.1](https://github.com/OR-Apps/arm-wrestling-hub/releases/tag/v0.4.1). Current signup/release evidence is in [checkpoint 26](26-signup-phone-and-email-deferral.md); full synthetic tournament evidence remains in [25](25-puller-profiles-and-tournament-acceptance.md). Sample provenance remains in [23](23-roadmap-and-samples.md), tournament operations in [20](20-tournament-implementation.md), and initial connection history in [18](18-hosted-connection-checkpoint.md).
 
 ## Administrator access
 

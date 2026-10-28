@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import pg from "pg";
 import { parseEnv } from "node:util";
+import { randomUUID } from "node:crypto";
 
 async function fixtures() {
   return {
@@ -168,7 +169,8 @@ test("supermatch challenge request, acceptance and withdrawal work across two ac
     .getByRole("button", { name: "Request a supermatch", exact: true })
     .click();
   await page.getByLabel("Challenge arm", { exact: true }).selectOption("Left");
-  const message = "Browser challenge: see you at the table.";
+  // Retained challenge history must not make a later acceptance run select multiple cards.
+  const message = `Browser challenge: see you at the table. ${randomUUID()}`;
   await page.getByLabel("Your challenge", { exact: true }).fill(message);
   await page
     .getByRole("button", { name: "Send challenge", exact: true })

@@ -1,6 +1,6 @@
 # Arm wrestling SaaS discovery and design
 
-For continuation, start with root `AGENTS.md`, log 16, release guide 17, `saas/README.md` and current [checkpoint 25](25-puller-profiles-and-tournament-acceptance.md). Verified v0.4.0 is live with 17 migrations. Earlier numbered plans/candidate states below are historical context. [Guide 24](24-agent-reliability-and-skills.md) documents reproducible agent installation and project-specific skill adaptations.
+For continuation, start with root `AGENTS.md`, log 16, release guide 17, `saas/README.md` and current [checkpoint 26](26-signup-phone-and-email-deferral.md). Verified v0.4.1 is live with 17 migrations. Earlier numbered plans/candidate states below are historical context. [Guide 24](24-agent-reliability-and-skills.md) documents reproducible agent installation and project-specific skill adaptations.
 
 Discovery/design deliverables and the first working foundation increment. Both original source projects are preserved. The application now lives in [`saas/`](../saas/README.md); current implementation and hosted deployment limits are recorded in 16 and 17. Earlier numbered documents retain their original audit/design context rather than serving as claims that every planned capability is implemented.
 
