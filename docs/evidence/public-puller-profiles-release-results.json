@@ -1,0 +1,82 @@
+{
+  "policy": "Eligible active, confirmed and unbanned puller profiles are public; account email and phone remain private.",
+  "profileRowsBefore": 3,
+  "profileRowsAfterMigration": 3,
+  "publicProfilesBefore": 0,
+  "eligiblePublicProfilesAfterMigration": 2,
+  "storedProfileDigestPreserved": true,
+  "eligibleProfileContentContactMatches": {
+    "email": 0,
+    "phone": 0
+  },
+  "pendingSignupIdentified": false,
+  "pendingSignupChanged": false,
+  "accountProfileCredentialOrRoleWrites": false,
+  "privateEventAndEntrantRulesPreserved": true,
+  "validation": {
+    "unitCases": 200,
+    "frozenFlaskGraphCases": 132,
+    "databaseCases": 120,
+    "historicalImports": true,
+    "browserFlows": 19,
+    "build": true,
+    "typecheck": true,
+    "lint": true,
+    "format": true,
+    "sqlLint": true,
+    "credentialScan": true
+  },
+  "migration": {
+    "applicationMigrations": 20,
+    "sha256": "e277002e7beb96fada68ce0b757ae0858636d353fb2efc7b0dbf2e97fb7b5f0c",
+    "name": "20261028171746_public_puller_profiles.sql",
+    "providerRollout": "20261028172732_public_profiles_v061",
+    "priorHashGuard": 19,
+    "allHashesMatch": true,
+    "browserTableGrants": 0,
+    "fixedSearchPaths": true,
+    "runtimeOnlyFunctions": true
+  },
+  "releases": [
+    {
+      "version": "0.6.1",
+      "commit": "cad1fb78f93a6a0cbf8391ade6a301f47b3c68db",
+      "pr": 30,
+      "prWorkflow": 40735650318,
+      "releaseWorkflow": 40736816951,
+      "renderDeployment": "dep-dbh36autlv9c73dt1ah0",
+      "liveAt": "2026-10-28T17:40:25.066473Z",
+      "onlineBothAdministrators": true,
+      "onlinePrivateContactChecks": true,
+      "onlineSignupWidths": [
+        1440,
+        430,
+        320
+      ]
+    },
+    {
+      "version": "0.6.2",
+      "commit": "145ba6cccd06dd1eaacc9ca8fa6f62db088f41d0",
+      "pr": 31,
+      "prWorkflow": 40737543342,
+      "releaseWorkflow": 40738502092,
+      "purpose": "Remove obsolete public-profile publication prompts; no database change.",
+      "releaseConclusion": "success",
+      "renderDeployment": "dep-dbh3atrl550s73er8am0",
+      "liveAt": "2026-10-28T17:50:08.466235Z",
+      "onlineBothAdministrators": true,
+      "onlinePrivateContactChecks": true,
+      "onlineSignupWidths": [
+        1440,
+        430,
+        320
+      ],
+      "signupAutoConfirm": true
+    }
+  ],
+  "roadmap": "Existing unedited description updated through attributed administrator API; only untouched local matching seed mirrored.",
+  "pendingFollowEmails": "backlog",
+  "renderAutoDeploy": "off",
+  "profileRowsPreservedAfterOnline": true,
+  "verifiedAt": "2026-10-28 17:51:08 UTC"
+}
