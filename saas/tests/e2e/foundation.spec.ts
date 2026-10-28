@@ -291,10 +291,17 @@ test("international signup signs in immediately and duplicate signup cannot chan
     .fill("07700 900123");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password", { exact: true }).fill(password);
-  await page
-    .getByRole("button", { name: "Create account →", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/profile$/);
+  // Assert the command result before waiting for the server-rendered destination on a shared CI runner.
+  const [created] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/auth/sign-up") &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Create account →", exact: true }).click(),
+  ]);
+  expect(created.status()).toBe(200);
+  await expect(page).toHaveURL(/\/profile$/, { timeout: 20000 });
   await expect(
     page.getByLabel("Phone country code", { exact: true }),
   ).toHaveValue("GB");
