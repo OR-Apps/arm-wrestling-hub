@@ -1,0 +1,249 @@
+{
+  "eventId": "e0e40343-a5b7-44c8-bf1e-2a38fc713f67",
+  "name": "DEMO — Render Full Tournament — 90a1af57",
+  "application": {
+    "ready": true,
+    "configured": true,
+    "version": "0.5.1",
+    "commit": "9b6f67913d731919aa085e1d5d5f69a8c12bb699"
+  },
+  "visibility": "unlisted",
+  "status": "completed",
+  "finalRevision": 45,
+  "createdAt": "2026-10-28T03:19:45.552Z",
+  "completedAt": "2026-10-28T03:24:53.853Z",
+  "verifiedAt": "2026-10-28T03:26:03.542Z",
+  "localDate": "October 27, 2026 at 10:26 PM",
+  "resultsUrl": "https://arm-wrestling-hub.onrender.com/t/e0e40343-a5b7-44c8-bf1e-2a38fc713f67/results",
+  "checks": {
+    "bothArmClasses": true,
+    "openedThroughUi": true,
+    "staffRegistration": {
+      "accounts": 2,
+      "walkIns": 3,
+      "competitors": 5,
+      "classEntries": 10
+    },
+    "myRegistrationsBothAccounts": true,
+    "shareAndPrintUi": true,
+    "registrationClosed": true,
+    "simulatedCheckInEntries": 10,
+    "bothBracketUiAndPaddedByes": true,
+    "tableConflictSnapshots": 18,
+    "startedTableMatches": 2,
+    "rightResetRequired": true,
+    "rightResetPlayed": true,
+    "reviewedPlacementsAndLosses": true,
+    "bothFinalized": true,
+    "completedLifecycle": true,
+    "finalTablesClear": true,
+    "otherEventsUnchanged": true,
+    "unlistedNotDiscoverable": true,
+    "publicResultsPrivacyAndStandings": true,
+    "anonymousBothArmResultsUi": true,
+    "finalizedWriteRejectedWithoutRevisionChange": true,
+    "operatorExports": true,
+    "qrIndependentlyDecoded": true,
+    "mobileResultsWidths": [
+      430,
+      320
+    ]
+  },
+  "results": [
+    {
+      "arm": "Right",
+      "matches": 9,
+      "drawSlots": 8,
+      "standings": [
+        {
+          "place": 1,
+          "name": "DEMO Walk-in 3",
+          "losses": 1
+        },
+        {
+          "place": 2,
+          "name": "DEMO Account A",
+          "losses": 2
+        },
+        {
+          "place": 3,
+          "name": "DEMO Walk-in 2",
+          "losses": 2
+        },
+        {
+          "place": 4,
+          "name": "DEMO Walk-in 1",
+          "losses": 2
+        },
+        {
+          "place": 5,
+          "name": "DEMO Account B",
+          "losses": 2
+        }
+      ]
+    },
+    {
+      "arm": "Left",
+      "matches": 8,
+      "drawSlots": 8,
+      "standings": [
+        {
+          "place": 1,
+          "name": "DEMO Account A",
+          "losses": 0
+        },
+        {
+          "place": 2,
+          "name": "DEMO Walk-in 1",
+          "losses": 2
+        },
+        {
+          "place": 3,
+          "name": "DEMO Walk-in 3",
+          "losses": 2
+        },
+        {
+          "place": 4,
+          "name": "DEMO Walk-in 2",
+          "losses": 2
+        },
+        {
+          "place": 5,
+          "name": "DEMO Account B",
+          "losses": 2
+        }
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "arm": "Right",
+      "node": "W:1:1",
+      "stage": "W",
+      "winner": "DEMO Walk-in 1",
+      "revision": 25
+    },
+    {
+      "arm": "Right",
+      "node": "W:2:0",
+      "stage": "W",
+      "winner": "DEMO Account A",
+      "revision": 27
+    },
+    {
+      "arm": "Right",
+      "node": "W:2:1",
+      "stage": "W",
+      "winner": "DEMO Walk-in 2",
+      "revision": 28
+    },
+    {
+      "arm": "Right",
+      "node": "W:3:0",
+      "stage": "W",
+      "winner": "DEMO Account A",
+      "revision": 29
+    },
+    {
+      "arm": "Left",
+      "node": "W:1:1",
+      "stage": "W",
+      "winner": "DEMO Walk-in 2",
+      "revision": 30
+    },
+    {
+      "arm": "Left",
+      "node": "W:2:0",
+      "stage": "W",
+      "winner": "DEMO Account A",
+      "revision": 31
+    },
+    {
+      "arm": "Right",
+      "node": "L:2:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 3",
+      "revision": 32
+    },
+    {
+      "arm": "Right",
+      "node": "L:3:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 3",
+      "revision": 33
+    },
+    {
+      "arm": "Right",
+      "node": "L:4:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 3",
+      "revision": 34
+    },
+    {
+      "arm": "Right",
+      "node": "GF1:1:0",
+      "stage": "GF1",
+      "winner": "DEMO Walk-in 3",
+      "revision": 35
+    },
+    {
+      "arm": "Right",
+      "node": "GF2:1:0",
+      "stage": "GF2",
+      "winner": "DEMO Walk-in 3",
+      "revision": 36
+    },
+    {
+      "arm": "Left",
+      "node": "W:2:1",
+      "stage": "W",
+      "winner": "DEMO Walk-in 3",
+      "revision": 37
+    },
+    {
+      "arm": "Left",
+      "node": "W:3:0",
+      "stage": "W",
+      "winner": "DEMO Account A",
+      "revision": 38
+    },
+    {
+      "arm": "Left",
+      "node": "L:2:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 1",
+      "revision": 39
+    },
+    {
+      "arm": "Left",
+      "node": "L:3:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 1",
+      "revision": 40
+    },
+    {
+      "arm": "Left",
+      "node": "L:4:0",
+      "stage": "L",
+      "winner": "DEMO Walk-in 1",
+      "revision": 41
+    },
+    {
+      "arm": "Left",
+      "node": "GF1:1:0",
+      "stage": "GF1",
+      "winner": "DEMO Account A",
+      "revision": 42
+    }
+  ],
+  "exportHashes": {
+    "json": "258ae0e2aa0bd478a7dbf2e1b29e385b0c9ab06a0f82e300a02d8238585e602a",
+    "csv": "5b08aacf7d4257fc5aacac0746331b21c12c9c30636a839b02fce8f0e9c63e13"
+  },
+  "limits": [
+    "Simulated scores and check-in only; no physical competition",
+    "Single-operator workflow rehearsal, not a load/concurrency or restore drill",
+    "Existing selected accounts remain linked to the retained DEMO event",
+    "No application, credential, role, schema, deployment or unrelated tournament change"
+  ]
+}
