@@ -4,6 +4,9 @@ import type { FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useIdentityHeaders } from "./session-context";
+import { ContactPhone } from "./contact-phone";
+import { normalizeContactPhone } from "@/domain/contact-phone";
+import type { CountryCode } from "libphonenumber-js/min";
 
 export type Field = {
   name: string;
@@ -15,7 +18,7 @@ export type Field = {
   minLength?: number;
   maxLength?: number;
   autoComplete?: string;
-  options?: string[];
+  options?: (string | { value: string; label: string })[];
 };
 
 // Shared accessible forms keep pending, validation and server failures consistent across account/admin screens.
@@ -39,6 +42,7 @@ export function ActionForm({
     [failed, setFailed] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setPending(true);
     setMessage("");
     setFailed(false);
@@ -54,6 +58,23 @@ export function ActionForm({
     }
     delete values.confirmPassword;
     try {
+      // Country selectors are presentation helpers; the API still receives only an optional private E.164 contact.
+      for (const field of fields.filter((item) => item.type === "phone")) {
+        try {
+          values[field.name] = normalizeContactPhone(
+            String(values[field.name] ?? ""),
+            String(values[`${field.name}Country`]) as CountryCode,
+          );
+          delete values[`${field.name}Country`];
+        } catch (error) {
+          const input = form.elements.namedItem(field.name) as HTMLInputElement;
+          input.setCustomValidity(
+            error instanceof Error ? error.message : "Check your phone number.",
+          );
+          input.reportValidity();
+          throw error;
+        }
+      }
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...identityHeaders },
@@ -80,8 +101,18 @@ export function ActionForm({
     <form onSubmit={submit} className="action-form">
       {fields.map((field) => (
         <div className="field" key={field.name}>
-          <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
-          {field.type === "textarea" ? (
+          {field.type !== "phone" && (
+            <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
+          )}
+          {field.type === "phone" ? (
+            <ContactPhone
+              id={`${prefix}-${field.name}`}
+              name={field.name}
+              value={field.value}
+              required={field.required ?? false}
+              hintId={field.hint ? `${prefix}-${field.name}-hint` : undefined}
+            />
+          ) : field.type === "textarea" ? (
             <textarea
               id={`${prefix}-${field.name}`}
               name={field.name}
@@ -97,11 +128,15 @@ export function ActionForm({
               name={field.name}
               defaultValue={field.value}
             >
-              {field.options.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
+              {field.options.map((option) => {
+                const value =
+                  typeof option === "string" ? option : option.value;
+                return (
+                  <option key={value} value={value}>
+                    {typeof option === "string" ? option : option.label}
+                  </option>
+                );
+              })}
             </select>
           ) : (
             <input

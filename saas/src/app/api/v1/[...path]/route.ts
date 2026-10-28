@@ -13,7 +13,6 @@ import { endSupport } from "@/server/support";
 import { promoterPost, promoterGet } from "@/server/promoter-api";
 import { roadmapPost, roadmapGet } from "@/server/roadmap-api";
 import { pullerPost, pullerGet } from "@/server/puller-api";
-import { withActor } from "@/server/database";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
   signInSchema,
@@ -80,7 +79,7 @@ export async function POST(
       if (error)
         throw new HttpError(
           401,
-          "Unable to sign in. Check your email, password and email confirmation.",
+          "Unable to sign in. Check your email and password.",
         );
       const actor = await currentIdentity();
       if (!actor) {
@@ -117,16 +116,27 @@ export async function POST(
           400,
           "Unable to create an account right now. Please try again later.",
         );
-      if (data.user)
-        await withActor(data.user.id, null, (client) =>
-          client.query("select private.collect_signup_contact($1,$2)", [
-            data.user!.id,
-            input.cellNumber,
-          ]),
-        );
+      // An authenticated signup can store its own optional contact; duplicate responses never authorize a write.
+      if (data.user && data.session) {
+        const actor = await currentIdentity();
+        if (!actor || actor.id !== data.user.id || actor.status !== "active") {
+          await auth.auth.signOut();
+          throw new HttpError(403, "This account is not active.");
+        }
+        if (input.cellNumber)
+          await withIdentity(actor, null, (client) =>
+            client.query("select private.collect_signup_contact($1,$2)", [
+              actor.id,
+              input.cellNumber,
+            ]),
+          );
+        jar.delete("hub-return");
+        return json({ redirect: destination });
+      }
+      // Retain a safe fallback if an operator later restores confirmation before the UI is updated.
       return json({
         message:
-          "Check your email to confirm your account. If you already have an account, sign in or reset your password.",
+          "If you already have an account, sign in or reset your password. Otherwise, check your email for any required account steps.",
       });
     }
     if (path.join("/") === "auth/recover") {
@@ -187,10 +197,11 @@ export async function POST(
           input.displayName,
           actor.id,
         ]);
-        await client.query(
-          "insert into app.user_private_contacts(user_id,cell_number) values($1,$2) on conflict(user_id) do update set cell_number=excluded.cell_number,updated_at=now()",
-          [actor.id, input.cellNumber],
-        );
+        if (input.cellNumber)
+          await client.query(
+            "insert into app.user_private_contacts(user_id,cell_number) values($1,$2) on conflict(user_id) do update set cell_number=excluded.cell_number,updated_at=now()",
+            [actor.id, input.cellNumber],
+          );
         await client.query(
           "insert into app.audit_events(actor_id,action) values($1,'profile.updated')",
           [actor.id],

@@ -23,7 +23,7 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     displayName: z.string().trim().min(1).max(100),
-    cellNumber: phoneSchema,
+    cellNumber: z.union([phoneSchema, z.literal("")]).optional(),
     nickname: z.string().trim().max(60).optional(),
     state: z.string().trim().max(80).optional(),
     country: z
@@ -45,7 +45,7 @@ export const reviewSchema = z
 export const profileSchema = z
   .object({
     displayName: z.string().trim().min(1).max(100),
-    cellNumber: phoneSchema,
+    cellNumber: z.union([phoneSchema, z.literal("")]).optional(),
   })
   .strict();
 export const organizationSchema = z

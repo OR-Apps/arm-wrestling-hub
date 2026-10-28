@@ -134,7 +134,7 @@ test("ordinary athlete cannot enter administration or grant themselves authority
   expect(review.status()).toBe(404);
 });
 
-test("email confirmation, private profile, application approval and recovery work end to end", async ({
+test("signup without phone or confirmation, private profile, approval and recovery work end to end", async ({
   page,
   browser,
 }) => {
@@ -163,9 +163,15 @@ test("email confirmation, private profile, application approval and recovery wor
   await page
     .getByLabel("Puller profile visibility", { exact: true })
     .selectOption("public");
-  await page
-    .getByLabel("Cell phone number", { exact: true })
-    .fill("+14175550123");
+  await expect(
+    page.getByLabel("Phone country code", { exact: true }),
+  ).toHaveValue("US");
+  await expect(page.getByLabel("Profile country", { exact: true })).toHaveValue(
+    "US",
+  );
+  await expect(
+    page.getByLabel("Cell phone number (optional)", { exact: true }),
+  ).toHaveValue("");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page
     .getByLabel("Confirm password", { exact: true })
@@ -180,9 +186,17 @@ test("email confirmation, private profile, application approval and recovery wor
   await page
     .getByRole("button", { name: "Create account →", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Check your email");
-  await emailLink(page, email);
   await expect(page).toHaveURL(/\/dashboard$/);
+  const me = await (await page.request.get("/api/v1/me")).json();
+  expect(me.isPlatformAdmin).toBe(false);
+  const inbox = await (
+    await page.request.get("http://127.0.0.1:54324/api/v1/messages")
+  ).json();
+  expect(
+    inbox.messages?.some((item: { To?: { Address: string }[] }) =>
+      item.To?.some((to) => to.Address === email),
+    ) ?? false,
+  ).toBe(false);
   await page.goto("/profile");
   await expect(
     page.getByLabel("Nickname / tag name", { exact: true }),
@@ -191,8 +205,8 @@ test("email confirmation, private profile, application approval and recovery wor
     page.getByLabel("Publish my puller profile", { exact: true }),
   ).toBeChecked();
   await expect(
-    page.getByLabel("Cell phone number", { exact: true }),
-  ).toHaveValue("+14175550123");
+    page.getByLabel("Cell phone number (optional)", { exact: true }),
+  ).toHaveValue("");
   await page
     .getByLabel("Display name", { exact: true })
     .fill("Updated browser athlete");
@@ -200,6 +214,21 @@ test("email confirmation, private profile, application approval and recovery wor
   await expect(
     page.getByRole("status").filter({ hasText: "Profile saved" }),
   ).toBeVisible();
+  await page
+    .getByLabel("Cell phone number (optional)", { exact: true })
+    .fill("(417) 555-0123");
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/profile") &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Save profile", exact: true }).click(),
+  ]);
+  await page.reload();
+  await expect(
+    page.getByLabel("Cell phone number (optional)", { exact: true }),
+  ).toHaveValue("4175550123");
   const orgName = `Browser promoter ${randomUUID().slice(0, 8)}`;
   await page.goto("/organizations");
   await page.getByLabel("Promoter name", { exact: true }).fill(orgName);
@@ -239,6 +268,76 @@ test("email confirmation, private profile, application approval and recovery wor
   await page.getByLabel("Password", { exact: true }).fill(changed);
   await page.getByLabel("Confirm password", { exact: true }).fill(changed);
   await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+// Signup must preserve an international private contact and a safe return destination without issuing a verification email.
+test("international signup signs in immediately and duplicate signup cannot change its contact", async ({
+  page,
+  browser,
+}) => {
+  const email = `browser-phone-${randomUUID()}@example.invalid`,
+    password = `Initial-${randomUUID()}`;
+  await page.goto("/sign-up?next=%2Fprofile");
+  await page
+    .getByLabel("Display name", { exact: true })
+    .fill("Phone signup athlete");
+  await page.getByLabel("Email address", { exact: true }).fill(email);
+  await page
+    .getByLabel("Phone country code", { exact: true })
+    .selectOption("GB");
+  await page
+    .getByLabel("Cell phone number (optional)", { exact: true })
+    .fill("07700 900123");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await page
+    .getByRole("button", { name: "Create account →", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(
+    page.getByLabel("Phone country code", { exact: true }),
+  ).toHaveValue("GB");
+  await expect(
+    page.getByLabel("Cell phone number (optional)", { exact: true }),
+  ).toHaveValue("7700900123");
+  const other = await browser.newContext();
+  try {
+    const duplicate = await other.request.post(
+      "http://127.0.0.1:3000/api/v1/auth/sign-up",
+      {
+        headers: { Origin: "http://127.0.0.1:3000" },
+        data: {
+          displayName: "Duplicate attempt",
+          email,
+          password: `Other-${randomUUID()}`,
+          cellNumber: "+14175550123",
+        },
+      },
+    );
+    expect(duplicate.status()).toBe(200);
+    expect(await duplicate.json()).not.toHaveProperty("redirect");
+    expect(
+      (await other.cookies()).some(
+        (cookie) =>
+          cookie.name.startsWith("sb-") &&
+          !cookie.name.includes("code-verifier"),
+      ),
+    ).toBe(false);
+  } finally {
+    await other.close();
+  }
+  await page.reload();
+  await expect(
+    page.getByLabel("Phone country code", { exact: true }),
+  ).toHaveValue("GB");
+  await expect(
+    page.getByLabel("Cell phone number (optional)", { exact: true }),
+  ).toHaveValue("7700900123");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByLabel("Email address", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in →", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
