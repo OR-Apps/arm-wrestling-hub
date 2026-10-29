@@ -1,0 +1,52 @@
+{
+  "version": "0.8.1",
+  "commit": "c1aad5d9591c490a1fb8c22705e7713c6be951d4",
+  "pullRequest": 38,
+  "prWorkflow": "40817948438",
+  "releaseWorkflow": "40818650172",
+  "renderDeployment": "dep-dbhcspon74is73d1ifj0",
+  "liveAt": "2026-10-29T04:42:41.755883Z",
+  "autoDeploy": "off",
+  "applicationMigrations": 23,
+  "migrationFingerprintsMatch": true,
+  "deletedSampleEvents": 292,
+  "preservedSamplePullers": 113,
+  "demoTrash": {
+    "status": "completed",
+    "revision": 46,
+    "entries": 10,
+    "brackets": 2
+  },
+  "realTournamentsUnchanged": 1,
+  "buttonEdges": {
+    "dark-rest": {
+      "left": 1,
+      "right": 0
+    },
+    "dark-hover": {
+      "left": 1,
+      "right": 0
+    },
+    "light-rest": {
+      "left": 1,
+      "right": 0
+    },
+    "light-hover": {
+      "left": 0,
+      "right": 0
+    }
+  },
+  "publicRoutesAndMobile": true,
+  "pullerWorkspaceLabel": true,
+  "bothAdminSmokes": true,
+  "unitCases": 206,
+  "frozenFlaskGraphs": 132,
+  "databaseChecks": 134,
+  "historicalImports": true,
+  "browserFlows": 21,
+  "linuxWindows": true,
+  "credentialsCommitted": false,
+  "followEmails": "backlog-disabled",
+  "mfa": "deferred",
+  "signupConfirmation": "deferred"
+}

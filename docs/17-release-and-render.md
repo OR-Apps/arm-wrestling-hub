@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current verified release: **v0.8.0**, exact commit `6837be9788d197c09ce6cd9b9b995bd78c8aa1c5`. Release workflow `40810400863` succeeded; Render deployment `dep-dbhbjr08v5cc73819gg0` is live with exact readiness and Auto-Deploy Off. The navy/cyan/violet theme, bundled licensed Inter and current navigation pass both administrator and public/mobile checks. No schema operation was needed; 22 immutable migrations and hosted event baselines remain unchanged. [Guide 32](32-terrashade-theme.md) records the visual direction, font provenance, release and measured checks. Earlier references are history. Documentation-only merges do not move the published tag or redeploy production.
+Current verified release: **v0.8.1**, exact commit `c1aad5d9591c490a1fb8c22705e7713c6be951d4`. Release workflow `40818650172` succeeded; Render deployment `dep-dbhcspon74is73d1ifj0` is live with exact readiness and Auto-Deploy Off. Button edges, Pullers labels and retirement of all 292 sample events pass online; 113 puller samples remain. The expressly authorized DEMO is in recoverable Trash with its results retained. All 23 immutable migration fingerprints match. [Guide 33](33-button-edges-pullers-and-sample-retirement.md) records validation and preservation boundaries. Earlier release references are history; documentation-only merges do not move the tag.
 
 ## Development and release model
 
