@@ -40,3 +40,8 @@ Machine-readable, credential-free evidence: `docs/evidence/hosted-tournament-reh
 The resumable operator harness, exact request intents/idempotency keys, private exports and screenshots stay under ignored `.local/`. They must not enter Git. Ordinary application actions used its cookie-authenticated API and restricted runtime; the default integration/browser suites retain their loopback guards. No owner/service database credentials or direct SQL were used to construct results or bypass a denial. No token/cookie trace, HAR or video was captured.
 
 This completes an actual hosted simulated workflow, extending [guide 27](27-tournament-registration-workflow.md)'s earlier read-only release evidence. It does not replace physical event-day operator acceptance, real customer backup/import reconciliation, restore/load/concurrency drills, approved federation-specific forfeit/DQ policies or IFA certification. The app version and published tags remain unchanged.
+
+
+## Later owner-authorized cleanup
+
+On 28 October 2026 the owner explicitly chose to move this completed DEMO to recoverable Trash. The normal administrator API command preserved completed status, 10 entries and two brackets; revision 45 advanced to46. It no longer appears in active lists and its normal snapshot is hidden. This supersedes earlier instructions to retain it as an active unlisted event; the historical rehearsal evidence above remains unchanged. See [guide 33](33-button-edges-pullers-and-sample-retirement.md). No permanent deletion or change to other tournaments occurred.

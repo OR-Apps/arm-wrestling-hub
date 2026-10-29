@@ -257,7 +257,7 @@ export function TournamentWorkspace({
     ? [
         { id: "overview", label: "Event details" },
         { id: "registration", label: "Registration" },
-        { id: "entrants", label: "Entrants" },
+        { id: "entrants", label: "Pullers" },
         ...(!snapshot.ownedRegistrationOnly
           ? [
               { id: "brackets", label: "Brackets & results" },
@@ -270,7 +270,7 @@ export function TournamentWorkspace({
         ...(can("registration.manage")
           ? [{ id: "registration", label: "Registration" }]
           : []),
-        { id: "entrants", label: "Entrants" },
+        { id: "entrants", label: "Pullers" },
         { id: "brackets", label: "Bracket management" },
         { id: "tables", label: "Announcer & tables" },
         ...(can("tournament.configure")

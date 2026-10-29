@@ -169,14 +169,14 @@ export function RegistrationDesk({
             </span>
           </li>
           <li>
-            <strong>Share or add entrants</strong>
+            <strong>Share or add pullers</strong>
             <div className="toolbar">
               <button
                 type="button"
                 className="button quiet"
                 onClick={() => navigate("entrants")}
               >
-                Review entrants
+                Review pullers
               </button>
               <button
                 type="button"

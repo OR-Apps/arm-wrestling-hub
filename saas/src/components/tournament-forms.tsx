@@ -150,7 +150,7 @@ function settingsFields(
       type: "textarea",
       required: false,
       value: event?.waiver_text,
-      hint: "Entrants accept this version at registration. It is frozen after entries begin.",
+      hint: "Pullers accept this version at registration. It is frozen after entries begin.",
     },
   ];
 }

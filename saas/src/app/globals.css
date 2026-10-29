@@ -166,7 +166,7 @@ small {
   margin-top: 5px;
 }
 .brand-mark {
-  background: var(--action-gradient);
+  background: var(--action-gradient) no-repeat border-box;
   color: var(--on-action);
   border-radius: 12px;
   padding: 10px 8px;
@@ -224,7 +224,7 @@ small {
 /* Current destinations remain visible in both navigation layouts; this is presentation, never permission state. */
 .sidebar nav a[aria-current="page"],
 .mobile-navigation a[aria-current="page"] {
-  background: var(--selected);
+  background: var(--selected) no-repeat border-box;
   border-color: var(--accent-border);
   color: var(--text);
 }
@@ -322,14 +322,15 @@ main {
 .button:hover {
   border-color: var(--accent);
 }
+/* Paint across the border box: a repeating padding-box gradient swaps colors at the two transparent edges. */
 .button.primary {
-  background: var(--action-gradient);
+  background: var(--action-gradient) no-repeat border-box;
   border-color: transparent;
   color: var(--on-action);
   font-weight: 750;
 }
 .button.primary:hover:not(:disabled) {
-  background: var(--action-hover);
+  background: var(--action-hover) no-repeat border-box;
   box-shadow: 0 0 0 2px var(--accent-wash);
 }
 .button.quiet {
@@ -709,7 +710,7 @@ footer {
   left: 12px;
   z-index: 100;
   padding: 10px;
-  background: var(--action-gradient);
+  background: var(--action-gradient) no-repeat border-box;
   color: var(--on-action);
 }
 .skip-link:focus {
@@ -921,7 +922,7 @@ main,
   touch-action: manipulation;
 }
 .event-tabs button.active {
-  background: var(--selected);
+  background: var(--selected) no-repeat border-box;
   border-color: var(--accent-border);
   color: var(--text);
 }
@@ -1172,7 +1173,7 @@ body:has(.support-banner) .sidebar {
 .win-button {
   font-size: 9px;
   border: 0;
-  background: var(--action-gradient);
+  background: var(--action-gradient) no-repeat border-box;
   color: var(--on-action);
   border-radius: 3px;
   padding: 3px 5px;
@@ -3004,7 +3005,7 @@ body:has(.support-banner) .sidebar {
 }
 .filter-pill.selected {
   color: var(--on-action);
-  background: var(--action-gradient);
+  background: var(--action-gradient) no-repeat border-box;
   border-color: transparent;
   font-weight: 700;
 }
