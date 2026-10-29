@@ -65,21 +65,12 @@ test("roadmap milestones, deferred emails and sample catalogs work on desktop/mo
     await readFile("../.local/roadmap-fixture.json", "utf8"),
   );
   await page.goto("/events");
-  await page
-    .getByLabel("Search sample events", { exact: true })
-    .fill(fixture.search);
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.locator(".sample-event-card")).toHaveCount(1);
-  await page.locator(".sample-event-card").click();
+  await expect(page).toHaveURL(/\/tournaments$/);
   await expect(
-    page.getByRole("heading", { name: fixture.eventName, exact: true }),
-  ).toBeVisible();
-  await expect(page.locator(".notice")).toContainText(
-    "registrations, brackets",
-  );
-  const id = page.url().split("/").at(-1);
+    page.getByRole("link", { name: "Browse sample events", exact: true }),
+  ).toHaveCount(0);
   expect(
-    (await page.request.get(`/api/v1/public/tournaments/${id}`)).status(),
+    (await page.request.get("/events/" + fixture.retiredEventId)).status(),
   ).toBe(404);
   await page.goto("/pullers?view=samples");
   await page.getByLabel("Search pullers", { exact: true }).fill(fixture.search);

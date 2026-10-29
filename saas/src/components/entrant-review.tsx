@@ -64,7 +64,7 @@ export function EntrantReview({
           <h2>
             {snapshot.ownedRegistrationOnly
               ? "Your registered classes"
-              : "Registered competitors"}
+              : "Registered pullers"}
           </h2>
           <p className="muted">
             Check the arm, division and weight class before the first draw.
@@ -118,7 +118,7 @@ export function EntrantReview({
       <div className="table-scroll">
         <table className="entrant-table">
           <caption className="sr-only">
-            Registered competitors by arm, division and weight
+            Registered pullers by arm, division and weight
           </caption>
           <thead>
             <tr>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-// Reference IDs never become Auth identities. Identical event duplicates collapse; conflicting identities require review.
+// Archival source validation stays pure. Current operator imports use pullers only; reference IDs never become Auth identities.
 const count = z.number().int().min(0).max(10000000);
 const date = z
   .string()
@@ -57,14 +57,6 @@ export function normalizeSampleData(events: unknown, pullers: unknown) {
     duplicates,
   };
 }
-export type SampleEvent = {
-  id: string;
-  name: string;
-  slug: string;
-  event_date: string | null;
-  reported_pullers: number | null;
-  reported_matches: number | null;
-};
 export type SamplePuller = {
   id: string;
   display_name: string;

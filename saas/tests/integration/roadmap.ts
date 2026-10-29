@@ -11,7 +11,7 @@ import {
   createRoadmapPhase,
 } from "../../src/server/roadmap";
 import { importSampleData } from "../../scripts/import-sample-data";
-import { sampleCatalog } from "../../src/server/sample-catalog";
+import { samplePullerCatalog } from "../../src/server/sample-catalog";
 
 // Synthetic samples are generated in ignored storage; tests neither require nor copy the owner's source folders.
 for (const key of ["MIGRATION_DATABASE_URL", "DATABASE_URL"])
@@ -224,21 +224,24 @@ try {
     JSON.stringify([puller, { ...puller, athleteId: randomUUID() }]),
   );
   await check(
-    "sample import collapses identical events without merging homonyms or creating accounts",
+    "puller-only sample import creates no accounts or sample events",
     async () => {
       const before = (await db.query("select count(*) from auth.users")).rows[0]
-          .count,
-        result = await importSampleData(
-          eventPath,
-          pullerPath,
-          process.env.MIGRATION_DATABASE_URL!,
-        );
-      assert.equal(result.events, 1);
-      assert.equal(result.identicalEventDuplicates, 1);
+        .count;
+      const result = await importSampleData(
+        pullerPath,
+        process.env.MIGRATION_DATABASE_URL!,
+      );
+      assert.equal(result.events, 0);
       assert.equal(result.pullers, 2);
       assert.equal(
         (await db.query("select count(*) from auth.users")).rows[0].count,
         before,
+      );
+      assert.equal(
+        (await db.query("select count(*) from app.sample_events")).rows[0]
+          .count,
+        "0",
       );
       assert.equal(
         (
@@ -252,77 +255,91 @@ try {
     },
   );
   await check(
-    "sample import retries preserve reference IDs and source bytes",
+    "puller import retries preserve reference IDs and ignored source bytes",
     async () => {
+      const before = await readFile(pullerPath),
+        events = await readFile(eventPath);
       const id = (
-          await db.query(
-            "select id from app.sample_events where source_key=$1",
-            [`aers-event:${sourceId}`],
-          )
-        ).rows[0].id,
-        before = await readFile(eventPath);
-      await importSampleData(
-        eventPath,
-        pullerPath,
-        process.env.MIGRATION_DATABASE_URL!,
-      );
+        await db.query(
+          "select id from app.sample_pullers where source_key=$1",
+          ["aers-puller:" + athleteId],
+        )
+      ).rows[0].id;
+      await importSampleData(pullerPath, process.env.MIGRATION_DATABASE_URL!);
       assert.equal(
         (
           await db.query(
-            "select id from app.sample_events where source_key=$1",
-            [`aers-event:${sourceId}`],
+            "select id from app.sample_pullers where source_key=$1",
+            ["aers-puller:" + athleteId],
           )
         ).rows[0].id,
         id,
       );
-      assert.ok((await readFile(eventPath)).equals(before));
+      assert.ok((await readFile(pullerPath)).equals(before));
+      assert.ok((await readFile(eventPath)).equals(events));
     },
   );
   await check(
-    "conflicting duplicate records abort before changing sample data",
+    "conflicting puller identities abort before changing retained data",
     async () => {
       await writeFile(
-        eventPath,
-        JSON.stringify([event, { ...event, name: "Conflicting source" }]),
+        pullerPath,
+        JSON.stringify([puller, { ...puller, name: "Conflicting identity" }]),
       );
       await assert.rejects(
-        importSampleData(
-          eventPath,
-          pullerPath,
-          process.env.MIGRATION_DATABASE_URL!,
-        ),
+        importSampleData(pullerPath, process.env.MIGRATION_DATABASE_URL!),
       );
       assert.equal(
         (
           await db.query(
-            "select name from app.sample_events where source_key=$1",
-            [`aers-event:${sourceId}`],
+            "select display_name from app.sample_pullers where source_key=$1",
+            ["aers-puller:" + athleteId],
           )
-        ).rows[0].name,
-        event.name,
+        ).rows[0].display_name,
+        puller.name,
       );
     },
   );
   await check(
-    "sample catalogs are read-only and expose no source/account IDs",
+    "puller catalogs stay read-only and retired event imports cannot repopulate data",
     async () => {
-      const page = await sampleCatalog("events", run, 1);
-      assert.equal(page.rows.length, 1);
+      const page = await samplePullerCatalog(run, 1);
+      assert.equal(page.rows.length, 2);
       assert.ok(!JSON.stringify(page).includes("source_key"));
       await assert.rejects(
         withActor(null, null, (c) =>
           c.query(
-            "update app.sample_events set name='Modified' where source_key=$1",
-            [`aers-event:${sourceId}`],
+            "update app.sample_pullers set display_name='Modified' where source_key=$1",
+            ["aers-puller:" + athleteId],
           ),
         ),
+      );
+      assert.equal(
+        (
+          await withActor(null, null, (c) =>
+            c.query("select count(*) from app.sample_events"),
+          )
+        ).rows[0].count,
+        "0",
+      );
+      await assert.rejects(
+        db.query(
+          "insert into app.sample_events(source_key,name,slug) values($1,$2,$3)",
+          ["retired:" + sourceId, event.name, event.slug],
+        ),
+        (error: unknown) => (error as { code: string }).code === "55000",
+      );
+      assert.equal(
+        (await db.query("select count(*) from app.sample_events")).rows[0]
+          .count,
+        "0",
       );
     },
   );
   await writeFile(
     "../.local/roadmap-fixture.json",
     JSON.stringify({
-      eventName: event.name,
+      retiredEventId: randomUUID(),
       pullerName: puller.name,
       search: run,
     }),

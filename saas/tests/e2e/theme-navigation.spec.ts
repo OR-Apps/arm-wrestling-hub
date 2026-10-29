@@ -1,5 +1,39 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
+import sharp from "sharp";
+
+// Compare actual edge pixels: a repeated gradient previously painted the violet endpoint at the cyan edge and vice versa.
+async function expectContinuousButtonEdges(page: Page) {
+  const button = page.getByRole("link", {
+    name: "All public tournaments",
+    exact: true,
+  });
+  const read = async () => {
+    const { data, info } = await sharp(await button.screenshot())
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const pixel = (x: number) => [
+      ...data.subarray(
+        (Math.floor(info.height / 2) * info.width + x) * 4,
+        (Math.floor(info.height / 2) * info.width + x) * 4 + 3,
+      ),
+    ];
+    const delta = (a: number[], b: number[]) =>
+      Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+    return {
+      left: delta(pixel(0), pixel(1)),
+      right: delta(pixel(info.width - 1), pixel(info.width - 2)),
+    };
+  };
+  for (const state of ["rest", "hover"]) {
+    if (state === "hover") await button.hover();
+    else await page.mouse.move(0, 0);
+    const edges = await read();
+    expect(edges.left).toBeLessThan(12);
+    expect(edges.right).toBeLessThan(12);
+  }
+}
 
 // Check real text/background contrast and font delivery, rather than requiring particular decorative colors.
 async function contrast(page: Page) {
@@ -76,6 +110,7 @@ test("shared theme stays readable, local-font-only and navigable on desktop and 
   ).toHaveAttribute("aria-current", "page");
   await desktop.getByRole("link", { name: "Tournaments", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments$/);
+  await expectContinuousButtonEdges(page);
   await expect(
     desktop.getByRole("link", { name: "Tournaments", exact: true }),
   ).toHaveAttribute("aria-current", "page");
@@ -86,6 +121,7 @@ test("shared theme stays readable, local-font-only and navigable on desktop and 
     })
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expectContinuousButtonEdges(page);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.goto("/");

@@ -173,7 +173,7 @@ test("visible event filters, preset setup, entrant review and pre-start reshuffl
         .filter({ hasText: `Saved for Filter walk-in ${index + 1}` }),
     ).toBeVisible();
   }
-  await page.getByRole("button", { name: "Entrants", exact: true }).click();
+  await page.getByRole("button", { name: "Pullers", exact: true }).click();
   await expect(page.locator(".entrant-table tbody tr")).toHaveCount(6);
   await pill(page, "Arm", "Left");
   await pill(page, "Division", "Amateur");
@@ -181,7 +181,7 @@ test("visible event filters, preset setup, entrant review and pre-start reshuffl
   await expect(page.locator(".entrant-table tbody tr")).toHaveCount(3);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Registered competitors", exact: true }),
+    page.getByRole("heading", { name: "Registered pullers", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".entrant-table tbody tr")).toHaveCount(3);
   await page.getByLabel("Find a competitor", { exact: true }).fill("walk-in 2");

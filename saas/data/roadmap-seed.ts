@@ -148,7 +148,7 @@ export const roadmapSeed: [
   [
     "community",
     "sample-catalogs",
-    "Event and puller sample catalogs",
+    "Puller reference samples",
     "Read-only reference records with clear sample labels and no invented registrations or accounts.",
     "complete",
     "local",

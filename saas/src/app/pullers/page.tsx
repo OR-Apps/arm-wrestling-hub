@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Search, UserRound } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { PullerCard } from "@/components/puller-identity";
-import { SampleCatalog } from "@/components/sample-catalog";
+import { SamplePullerCatalog } from "@/components/sample-catalog";
 import { currentIdentity } from "@/server/identity";
-import { sampleCatalog } from "@/server/sample-catalog";
+import { samplePullerCatalog } from "@/server/sample-catalog";
 import { pullerDirectory } from "@/server/pullers";
 export const dynamic = "force-dynamic";
 // Published accounts and reference samples have different tabs, identifiers, counts and capabilities.
@@ -23,7 +23,7 @@ export default async function Pullers({
   const base = (n: number) =>
     `/pullers?${new URLSearchParams({ q, page: String(n) })}`;
   if (samples) {
-    const data = await sampleCatalog("pullers", q, page);
+    const data = await samplePullerCatalog(q, page);
     return (
       <Shell actor={actor} title="Sample pullers">
         <div className="stack">
@@ -39,7 +39,7 @@ export default async function Pullers({
               Reference samples
             </Link>
           </nav>
-          <SampleCatalog kind="pullers" {...data} query={q} />
+          <SamplePullerCatalog {...data} query={q} />
         </div>
       </Shell>
     );

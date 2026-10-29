@@ -66,19 +66,16 @@ export default async function Tournaments({
             </Link>
           ))}
         </nav>
-        <div className="toolbar">
-          {promoters.length > 0 && (
+        {promoters.length > 0 && (
+          <div className="toolbar">
             <Link
               className="button primary"
               href={`/tournaments/new${selected ? `?promoter=${selected}` : ""}`}
             >
               Create tournament
             </Link>
-          )}
-          <Link className="button" href="/events">
-            Browse sample events
-          </Link>
-        </div>
+          </div>
+        )}
         {scope === "trash" ? (
           <TournamentTrashList events={trashed} />
         ) : (
