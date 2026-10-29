@@ -4,7 +4,7 @@
       "id": "auth-sign-in-sign-up",
       "group": "Accounts \u0026 sessions",
       "name": "Sign-in and sign-up with email/password",
-      "desc": "A visitor submits the sign-in or sign-up form. The router checks the configured Origin and rate limits, calls Supabase Auth, then verifies the resulting identity is an active app user before returning a redirect. Sign-up auto-confirms (email confirmation is deferred) and may store an optional private cell number.",
+      "desc": "A visitor submits the sign-in, sign-up or password-recovery form. Every POST first passes the Origin check; these three endpoints also pass hashed rate limits, and all auth/profile POSTs except sign-out are refused with 403 while a support-session cookie is present. Sign-in and sign-up call Supabase Auth; sign-in then requires the account to resolve to an active app user (otherwise the new session is signed out). Sign-up returns a redirect only when Supabase returns a session immediately (auto-confirmation, the current policy) and then stores an optional private cell number; otherwise it returns a generic 'check your email' message. Recovery only asks Supabase to send a reset email and returns a generic message.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/auth/sign-in · /auth/sign-up · /auth/recover",
       "emphasis": true,
@@ -23,7 +23,7 @@
       "id": "auth-oauth-email-link",
       "group": "Accounts \u0026 sessions",
       "name": "Social sign-in and email-link return (PKCE)",
-      "desc": "Social sign-in starts at the API router, which asks Supabase for a provider URL (only for providers in AUTH_PROVIDERS). After the provider and Supabase redirect back, /auth/callback exchanges the single-use code for session cookies and redirects only to an allow-listed local destination. Email confirmation and password-recovery links return through the same route.",
+      "desc": "Social sign-in starts at the API router, which asks Supabase for a provider URL only if the provider is listed in AUTH_PROVIDERS (otherwise 400); the browser then navigates to that URL. After the provider and Supabase redirect back, /auth/callback exchanges the single-use code for session cookies and redirects to an allow-listed local destination (authDestination); a missing or failed exchange redirects to /sign-in?message=link-expired. Password-recovery links use the same route (and email-confirmation links would, if confirmation were re-enabled).",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/auth/social → GET /auth/callback?code=…",
       "emphasis": false,
@@ -33,18 +33,18 @@
       "id": "session-identity",
       "group": "Accounts \u0026 sessions",
       "name": "Session refresh and identity resolution on every private page",
-      "desc": "Each protected navigation passes through the proxy (cookie refresh), then a server component calls requireIdentity(). Identity is never trusted from a cookie: the Supabase user is verified, the JWT claims are verified, the app.users row must exist and be active, the Auth session must still be valid, and an optional support-grant cookie is resolved server-side.",
+      "desc": "Each protected navigation reaches a server component that calls requireIdentity() (or currentIdentity() on public pages). The proxy runs first for matcher paths and refreshes the Supabase session cookies only when SUPABASE_URL/KEY are set and an sb-* cookie is present. Identity is never trusted from a cookie: configuration must be complete, the Supabase user must have a confirmed email, getUser() and the verified JWT claims must agree and carry a session_id, an app.users row must exist, private.valid_auth_session must hold (live session of an active user), and an optional hub-support cookie is resolved server-side to a live support grant.",
       "entryType": "browser",
       "entryLabel": "GET /dashboard, /tournaments, /t/… (any page with sb-* cookies)",
       "emphasis": true,
       "annotations": [
         {
           "label": "Layers",
-          "value": "proxy refresh → getUser → getClaims → app.users → valid_auth_session → resolve_support"
+          "value": "proxy refresh (conditional) → getUser → getClaims → app.users → valid_auth_session → resolve_support (only with a hub-support cookie)"
         },
         {
           "label": "Cache policy",
-          "value": "Responses are private, no-store; React cache() dedupes identity per request only."
+          "value": "The proxy sets Cache-Control: private, no-store only after it performs a session refresh (sb-* cookie present and Supabase env set); API responses set it themselves via json(); React cache() dedupes identity per request only."
         }
       ]
     },
@@ -52,7 +52,7 @@
       "id": "admin-support-session",
       "group": "Accounts \u0026 sessions",
       "name": "Administrator support session (acting as a user)",
-      "desc": "A platform administrator with a recent primary sign-in starts a reason-bound support session for a user. The server stores only the hash of an opaque token bound to the Auth session and sets an HttpOnly cookie; later requests resolve the grant live, and every support query is audited.",
+      "desc": "A platform administrator whose primary sign-in is within the last 15 minutes (and who is not already in a support session) starts a reason-bound support session for a user; it is refused with 409 if a support cookie already exists. The server stores only the hash of an opaque token bound to the Auth session and sets an HttpOnly cookie; while the cookie is valid, each request resolves the grant live and every transaction run under it also records a support.access audit row. An expired or revoked grant makes the identity null until the session is ended explicitly.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/support/start",
       "emphasis": true,
@@ -71,7 +71,7 @@
       "id": "promoter-application-review",
       "group": "Accounts \u0026 sessions",
       "name": "Promoter application and administrator review",
-      "desc": "A signed-in user applies for a promoter workspace; the application row and an audit event are written in one actor transaction. A platform administrator approves or declines through private.review_application, which creates the organization on approval.",
+      "desc": "A signed-in active user applies for a promoter workspace; the application row and an audit event are written in one actor transaction (a duplicate pending application returns 409). A platform administrator then approves or declines via private.review_application, which requires an elevated actor and an active applicant, creates the organization and owner membership only on approval, is a no-op for an already-reviewed application, and audits the decision.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/promoter-applications · /promoter-applications/{id}/review",
       "emphasis": false,
@@ -81,14 +81,14 @@
       "id": "tournament-create-open",
       "group": "Tournaments",
       "name": "Create a tournament (optionally publish and open registration)",
-      "desc": "The wizard posts one request with an Idempotency-Key. Creation, class-preset seeding, the optional publish-and-open transition and the audit event commit together or not at all; a repeated key returns the original receipt.",
+      "desc": "The wizard posts one request with an Idempotency-Key. In one transaction: validate dates (an administrator creating for a promoter must give a reason), take the promoter creation lock, insert the event, seed classes from presets or default classes if requested, optionally publish and open registration (409 and full rollback if there is no active class or the deadline is invalid), and write audit. A repeated key with the same payload returns the original receipt; a changed payload under the same key is rejected (409).",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/tournaments",
       "emphasis": true,
       "annotations": [
         {
           "label": "Atomicity",
-          "value": "create + presets + registration_open in one transaction; failed deadline/class check leaves no partial event"
+          "value": "create + class seeding (+ registration_open when requested) in one transaction; a failed deadline/class check leaves no partial event"
         },
         {
           "label": "Idempotency",
@@ -100,7 +100,7 @@
       "id": "registration-self-service",
       "group": "Tournaments",
       "name": "Athlete self-registration for classes and arms",
-      "desc": "A signed-in athlete registers from the public event link. The request must be for a published event, present the current revision and waiver, and pass eligibility for every selected class; capacity/waitlist, the participant identity and the private eligibility details are written under the event lock, then the revision is bumped.",
+      "desc": "A signed-in athlete registers from the public event link. The event must be published (404 otherwise), registration_open and before its deadline; the request must carry the current revision (412 if stale) and display consent, and accept the current waiver if the event has waiver text. Every selected class must pass eligibility; capacity is enforced (a full class is waitlisted only if the athlete allowed it, otherwise 409). Participant identity, entries and private eligibility details are written under the event lock, then the revision is bumped.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/tournaments/{id}/register",
       "emphasis": true,
@@ -119,7 +119,7 @@
       "id": "registration-desk-assisted",
       "group": "Tournaments",
       "name": "Registration desk: account search and assisted entry",
-      "desc": "Staff search eligible account names (rate-limited and audited), then register the athlete — as a linked account or a walk-in — through the same tournament command pipeline and the same registerEntries() rules as self-registration.",
+      "desc": "Staff with registration.manage search eligible account names (rate-limited to 60 per minute and audited), then register the athlete as a linked account or a walk-in through the tournament command pipeline. It reuses registerEntries() in assisted mode, which differs from self-service: it is allowed during check-in/running, skips the deadline, may attach an existing competitor, and waives the Men/Women declaration for 'Open'.",
       "entryType": "browser",
       "entryLabel": "POST …/registration-accounts/search → POST …/commands (registration.account | registration.assisted)",
       "emphasis": false,
@@ -129,14 +129,14 @@
       "id": "bracket-start-score-finalize",
       "group": "Tournaments",
       "name": "Run a bracket: start, call tables, score and finalize",
-      "desc": "Every competition change is a tournament command. After the event lock and expected-revision check and a capability re-check, the command mutates brackets/table assignments/results, bumps the revision, writes an audit row and a competition event, and stores the receipt — all in one transaction. The bracket math itself is a pure domain module.",
+      "desc": "Every competition change is a tournament command. After the event lock and expected-revision check and a capability re-check (match.record can be scoped to an assigned table), the command mutates brackets/table assignments/results, bumps the revision, writes an audit row and a competition event, and stores the receipt — all in one transaction. Most commands are rejected (409) on completed/archived/cancelled/postponed events, and bracket.start needs a registration-open, registration-closed, check-in or running event. Table rebalancing runs only for commands that can change which matches are ready. The bracket math itself is a pure domain module.",
       "entryType": "browser",
       "entryLabel": "POST /api/v1/tournaments/{id}/commands (bracket.start · table.assign · match.score · bracket.finalize)",
       "emphasis": true,
       "annotations": [
         {
           "label": "Command capability map",
-          "value": "bracket.manage / table.manage / match.record / results.publish / match.correct"
+          "value": "bracket.manage / table.manage / match.record (may be table-scoped) / results.publish / match.correct"
         },
         {
           "label": "Draw",
@@ -148,18 +148,18 @@
       "id": "public-event-view-polling",
       "group": "Tournaments",
       "name": "Public event page load and live polling with ETag",
-      "desc": "A printed/QR link renders the public projection on the server; the hydrated client then polls the (public or staff) snapshot endpoint with If-None-Match. The ETag combines revision, current capability string and actor/support identity so stale authority is never served from cache; unchanged data answers 304.",
+      "desc": "A printed/QR link renders the public projection on the server (404 unless the event is published). The hydrated client then polls the public snapshot endpoint every 2.5 s (and on focus), skipping while the tab is hidden, sending If-None-Match; the same component polls /api/v1/tournaments/{id} on staff workspace pages. The ETag combines revision, a capability string (fixed 'public' on the public endpoint) and actor/support identity so stale authority is never served from cache; unchanged data answers 304.",
       "entryType": "browser",
       "entryLabel": "GET /t/{id}/live · /results · /register  then  GET /api/v1/public/tournaments/{id}",
       "emphasis": false,
       "annotations": [
         {
           "label": "Privacy",
-          "value": "Unpublished events return 404 to the public projection; entrants see only their own registration"
+          "value": "Unpublished events return 404 from the public projection; in that projection a signed-in entrant sees only their own entries"
         },
         {
           "label": "Cache",
-          "value": "private, no-store plus ETag conditional requests"
+          "value": "API responses (including 304) carry Cache-Control: private, no-store plus an ETag; clients revalidate with If-None-Match"
         }
       ]
     },
@@ -167,7 +167,7 @@
       "id": "staff-export-share-qr",
       "group": "Tournaments",
       "name": "Staff export (CSV/JSON) and registration QR/flyer",
-      "desc": "Staff with the matching capability download the roster export or the registration QR. Each read re-checks capability inside the actor transaction and writes an audit event; the QR is generated server-side from the configured APP_ORIGIN, never a Host header.",
+      "desc": "Staff with tournament.export download the roster export (CSV or JSON, default JSON); staff with registration.share get the registration QR/flyer, which exists only for a published public or unlisted event (409 otherwise). Each read re-checks the capability inside the actor transaction (404 if missing) and writes an audit event; the QR URL is built server-side from the configured APP_ORIGIN, never a Host header.",
       "entryType": "browser",
       "entryLabel": "GET /api/v1/tournaments/{id}/export?format= · /registration-share · /qr.svg",
       "emphasis": false,
@@ -177,14 +177,14 @@
       "id": "tournament-trash-restore",
       "group": "Tournaments",
       "name": "Move a tournament to Trash and restore it",
-      "desc": "Owners/administrators trash or restore an event with a typed confirmation, the expected revision and an Idempotency-Key. Cleanup is an aggregate-locked SQL mutation under the same receipt protocol; entries and results are preserved.",
+      "desc": "Promoter owners/admins and platform administrators (private.can_create_tournament for the promoter) trash or restore an event. The request needs the expected revision, an Idempotency-Key, a reason of 8–500 characters and a typed confirmation equal to the exact tournament name. Cleanup is an aggregate-locked SQL mutation under the same receipt protocol: trashing sets deleted_at and clears table assignments but keeps entries, brackets and results; restoring never reopens registration (open, check-in and running events return as registration_closed).",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/tournaments/{id}/trash · /restore",
       "emphasis": true,
       "annotations": [
         {
           "label": "Recoverable",
-          "value": "Trash hides but never deletes entries, brackets or results"
+          "value": "Trash sets deleted_at and clears table assignments; entries, brackets and results are kept; restore never reopens registration"
         }
       ]
     },
@@ -192,33 +192,33 @@
       "id": "puller-profile-photo-challenge",
       "group": "Pullers \u0026 promoters",
       "name": "Puller profile, photo upload and supermatch challenge",
-      "desc": "Owned writes always target the caller's own profile. Photos are base64-decoded, size/format checked, decoded with a pixel limit and re-encoded to a 192px JPEG with sharp before the private function stores the bytes. Challenges follow a request/accept lifecycle with revision checks.",
+      "desc": "Profile and photo writes always target the caller's own profile (revision-checked, Idempotency-Key required, 401 when signed out). For a photo upload the base64 payload must be 16–21,000 bytes and JPEG/PNG/WebP; it is decoded with a 1 MP pixel limit and re-encoded to a 192×192 JPEG with sharp before the private function stores the bytes (a null payload removes the photo). Challenges go to another puller through private.challenge_command with request/accept/other state changes and revision checks.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/pullers/me · /pullers/me/photo · /challenges",
       "emphasis": false,
       "annotations": [
         {
           "label": "Photo pipeline",
-          "value": "≤21 KB upload, JPEG/PNG/WebP only, 1 MP decode limit, EXIF stripped by re-encode"
+          "value": "16–21,000 bytes, JPEG/PNG/WebP only, 1 MP decode limit, re-encoded to a 192×192 JPEG without source metadata; null clears the photo"
         }
       ]
     },
     {
       "id": "promoter-update-follow-email",
       "group": "Pullers \u0026 promoters",
-      "name": "Promoter announcement → notification outbox → local mailbox",
-      "desc": "A promoter owner (or administrator, with a reason) publishes an update. A database trigger enqueues a notification event and per-follower deliveries. Follow emails are currently in the roadmap backlog, so follow endpoints return 409 and the operator mail pump refuses to process deliveries; when enabled, the pump re-checks eligibility and sends to the local Mailpit mailbox only.",
+      "name": "Promoter announcement → notification outbox (when enabled) → local mailbox",
+      "desc": "A promoter owner/admin member (or a platform administrator, who must give a reason) publishes an update; the update row is always written and appears on the promoter profile. Follow emails are in the roadmap backlog (private.product_features 'follow_emails' is seeded false), so while the flag is off the promoter_update_email trigger calls private.enqueue_promoter_event, which returns immediately: NO notification event and NO deliveries are enqueued, follow requests are rejected with 409, and the operator mail pump exits without processing. Only when the flag is enabled (and the promoter is public) does the trigger enqueue a notification event plus one delivery per eligible follower, which the local-only pump then re-checks and sends to Mailpit.",
       "entryType": "browser form",
       "entryLabel": "POST /api/v1/promoters/{id}/updates  →  npm run notifications:local",
       "emphasis": false,
       "annotations": [
         {
           "label": "Current state",
-          "value": "Backlog: private.follow_emails_enabled() is false; worker is not run"
+          "value": "Backlog by default: follow_emails is seeded false, so nothing is enqueued and the pump exits; the worker is not run"
         },
         {
           "label": "Delivery",
-          "value": "FOR UPDATE SKIP LOCKED, bounded retries, stable Message-ID, List-Unsubscribe token"
+          "value": "Only when enabled: FOR UPDATE SKIP LOCKED claim, up to 5 attempts with capped backoff, stable Message-ID, List-Unsubscribe token"
         }
       ]
     },
@@ -226,18 +226,18 @@
       "id": "public-browse-directories",
       "group": "Public discovery",
       "name": "Public browse: events, pullers, promoters and roadmap",
-      "desc": "Public pages render on the server by calling service modules directly — no API hop. Sample events/pullers come from a fixed-allowlist, paginated query; the roadmap and promoter directory use the actor-aware projections (guest reads run as withActor(null)). Administrators can additionally edit the roadmap through the API with revision checks.",
+      "desc": "Public pages render on the server by calling service modules directly — no API hop. /events always reads the sample catalog; /pullers reads the community directory by default and the sample catalog only with ?view=samples; /organizations lists the promoter directory; /roadmap reads the roadmap. Guest reads run as withActor(null), signed-in reads as withIdentity. Sample queries use a fixed table/field allowlist and 24 rows per page (page capped at 1000). Platform administrators (not in a support session) can edit the roadmap through the API: item updates are revision-checked, phases are not.",
       "entryType": "browser",
-      "entryLabel": "GET /events · /pullers · /promoters · /roadmap  (+ POST /api/v1/roadmap/items for admins)",
+      "entryLabel": "GET /events · /pullers · /organizations · /roadmap (+ POST /api/v1/roadmap/items for platform administrators)",
       "emphasis": false,
       "annotations": [
         {
           "label": "No private fields",
-          "value": "Projections enumerate display fields; contact details are never selected"
+          "value": "These queries select explicit display fields (puller_card, sample columns, roadmap fields); email and cell numbers are not selected, and puller profiles are listed only for active, confirmed, unbanned accounts"
         },
         {
           "label": "Roadmap writes",
-          "value": "Administrators only, Idempotency-Key and expectedRevision"
+          "value": "Platform administrators only (not in support); Idempotency-Key required; item updates need expectedRevision, new items start at 0"
         }
       ]
     },
@@ -245,7 +245,7 @@
       "id": "sample-data-import",
       "group": "Operations \u0026 delivery",
       "name": "Operator import of labeled sample data",
-      "desc": "An operator imports owner-supplied sample event/puller JSON from ignored local files. Hosted targets require explicit confirmation; files are size-capped, normalised, written in one advisory-locked transaction and re-checked for source changes. No accounts, ratings or registrations are created.",
+      "desc": "An operator imports sample event/puller JSON from local files (defaults ../additional_AW_data/events_2026.json and pullers_from_events.json, overridable with --events/--pullers) using MIGRATION_DATABASE_URL. Non-local databases require CONFIRM_HOSTED_SAMPLE_IMPORT=yes; files over 4 MB are rejected; data is normalised and written in one advisory-locked transaction that rolls back if the source files change during import. No accounts, ratings or registrations are created.",
       "entryType": "operator CLI",
       "entryLabel": "npm run db:import:samples (CONFIRM_HOSTED_SAMPLE_IMPORT=yes for hosted)",
       "emphasis": false,
@@ -260,7 +260,7 @@
       "id": "db-migrate",
       "group": "Operations \u0026 delivery",
       "name": "Operator database migration",
-      "desc": "Operators apply additive SQL migrations with a migration-only connection string. A session advisory lock serialises runners; each applied file's SHA-256 (CRLF-normalised) is recorded and a changed applied migration aborts the run.",
+      "desc": "Operators apply the SQL files in db/migrations with MIGRATION_DATABASE_URL (required). A session advisory lock serialises runners; files run in filename order, each in its own transaction; the SHA-256 of each applied file (CRLF-normalised) is recorded, and a changed applied migration aborts the run. Additive-only migrations are a project policy, not enforced by the runner.",
       "entryType": "operator CLI",
       "entryLabel": "npm run db:migrate (MIGRATION_DATABASE_URL)",
       "emphasis": false,
@@ -275,7 +275,7 @@
       "id": "legacy-import",
       "group": "Operations \u0026 delivery",
       "name": "Operator import of legacy Flask tournament data",
-      "desc": "An explicit operator import reads the legacy source, creates an archived, private tournament with divisions, participants, entries and bracket graphs, stores the source hash/snapshot in app.legacy_archives, and records an audit event, all in one transaction; an identical source hash is not imported twice.",
+      "desc": "An explicit operator import (applyLegacy) requires an active platform administrator and an existing promoter. It creates an archived, private tournament with divisions, participants, entries and bracket graphs, stores the source hash/snapshot in app.legacy_archives, checks that target counts reconcile with the source (rolling back otherwise) and records an audit event, all in one transaction. If the same source hash was already imported for that promoter, nothing is written and the existing tournament is reused.",
       "entryType": "operator CLI",
       "entryLabel": "scripts/import-legacy.ts (applyLegacy)",
       "emphasis": false,
@@ -285,18 +285,18 @@
       "id": "release-deploy-readiness",
       "group": "Operations \u0026 delivery",
       "name": "Versioned release → CI → Render deploy → readiness verification",
-      "desc": "Publishing a versioned GitHub Release runs the full CI workflow on the tag, then a deploy job validates tag/version/ancestry, triggers the protected Render deploy hook for the exact commit, and polls /api/ready until the running service reports that commit as healthy and configured. Ordinary branch pushes never deploy.",
+      "desc": "Publishing a non-draft, non-prerelease GitHub Release runs the full CI workflow on the tag; if it passes, the deploy job requires the tag to equal package.json's vX.Y.Z and the tagged commit to be an ancestor of origin/main, requires the RENDER_DEPLOY_HOOK secret and RENDER_SERVICE_URL variable, triggers the Render deploy hook for that exact commit, and polls /api/ready (up to 120 tries, 10 s apart) until the running service reports that commit, the package version, ready and configured. Branch pushes do not run this workflow.",
       "entryType": "release event",
       "entryLabel": "release: published (v*.*.*) → .github/workflows/release.yml",
       "emphasis": true,
       "annotations": [
         {
           "label": "Auto-Deploy",
-          "value": "Render Auto-Deploy is Off; this release hook is the only production trigger"
+          "value": "render.yaml sets autoDeployTrigger: off (its comment notes existing services must also have Auto-Deploy turned off in Render Settings); this release workflow is the only deploy trigger defined in the repo"
         },
         {
           "label": "Readiness",
-          "value": "restricted app_runtime role + reachable Supabase Auth + exact commit"
+          "value": "ready only when configured: restricted app_runtime role + reachable Supabase Auth; the deploy script additionally requires the exact commit and version"
         }
       ]
     },
@@ -304,7 +304,7 @@
       "id": "liveness-health",
       "group": "Operations \u0026 delivery",
       "name": "Platform liveness probe",
-      "desc": "Render probes /api/health. The route starts without any infrastructure secret and reports only version, commit and whether configuration is complete (it does not touch the database or Auth).",
+      "desc": "Render probes /api/health (healthCheckPath in render.yaml). The route needs no infrastructure secret and reports status, version, commit and whether configuration is complete (isConfigured()); it does not touch the database or Auth, so a 200 does not prove either works.",
       "entryType": "platform probe",
       "entryLabel": "GET /api/health (healthCheckPath)",
       "emphasis": false,
@@ -321,7 +321,7 @@
         "auth-sign-in-sign-up",
         "auth-oauth-email-link"
       ],
-      "desc": "ActionForm / SocialButtons client components POST JSON to /api/v1/auth/*; the server answers with a redirect target.",
+      "desc": "ActionForm / SocialButtons client components POST JSON to /api/v1/auth/*; the server answers with a redirect target or a message (e.g. password recovery).",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/components/forms.tsx#L26"
     },
     {
@@ -346,7 +346,7 @@
         "promoter-update-follow-email",
         "public-browse-directories"
       ],
-      "desc": "Refreshes Supabase session cookies before rendering and marks matched responses private/no-store; authorization is never decided from a cookie alone.",
+      "desc": "Matcher-scoped proxy (/dashboard, /profile, /pullers, /challenges, /organizations, /promoters, /roadmap, /admin, /users, /tournaments, /t, /api/v1, /auth; not /, /events, /discover or the sign-in pages). Only when SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set and an sb-* cookie is present does it call auth.getUser() to refresh the session cookies and set Cache-Control: private, no-store; otherwise it returns the request unchanged with no cache header. It makes no authorization decision.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L5"
     },
     {
@@ -392,7 +392,7 @@
         "promoter-update-follow-email",
         "public-browse-directories"
       ],
-      "desc": "requestBody() enforces the configured Origin, JSON content type, 32 KB cap and support-session consistency; authRateLimit() hashes limiter keys.",
+      "desc": "requestBody(): requires the Origin header to equal APP_ORIGIN; only when X-Acting-User/X-Support-Session headers are sent (except for support/end and sign-out) checks they still match the current identity; requires application/json and caps the body at 32 KB. authRateLimit() — called only by sign-in, sign-up and recover — consumes hashed per-source and per-account counters.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/http.ts#L11"
     },
     {
@@ -414,7 +414,7 @@
         "puller-profile-photo-challenge",
         "legacy-import"
       ],
-      "desc": "Append-only audit events, request receipts, hashed rate-limit counters, session validity and support grants.",
+      "desc": "Audit events (the runtime role can only insert and read them), request receipts, hashed rate-limit counters, session validity and support grants.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/db/migrations/0001_foundation.sql#L62"
     },
     {
@@ -442,7 +442,7 @@
         "admin-support-session",
         "promoter-application-review"
       ],
-      "desc": "Verifies the Supabase user and JWT claims, checks the live app.users activation and auth session, then applies any support grant.",
+      "desc": "Returns null unless configuration is complete, the Supabase user has a confirmed email, getUser() and the verified JWT claims agree and carry a session_id, an app.users row exists and private.valid_auth_session holds (live session of an active user). If a hub-support cookie is present it resolves a live support grant; otherwise the real identity is used.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L13"
     },
     {
@@ -467,7 +467,7 @@
         "public-browse-directories",
         "release-deploy-readiness"
       ],
-      "desc": "Every query runs in a short transaction on the restricted app_runtime role with transaction-local actor/reason/support settings.",
+      "desc": "Web-runtime database access: borrows a pooled connection, BEGINs, sets transaction-local actor/reason/real-actor/support/session settings, runs the work and COMMITs or rolls back (inserting a support.access audit row when acting under a support grant). The role is whatever DATABASE_URL supplies; /api/ready checks it is the restricted app_runtime role.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/database.ts#L22"
     },
     {
@@ -503,7 +503,7 @@
       "flows": [
         "auth-oauth-email-link"
       ],
-      "desc": "Exchanges the PKCE code on the server and redirects only to an allow-listed local path.",
+      "desc": "Exchanges the single-use PKCE code on the server and redirects to an allow-listed local path (authDestination); when the code is missing or the exchange fails it redirects to /sign-in?message=link-expired.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L14"
     },
     {
@@ -517,7 +517,7 @@
         "public-browse-directories",
         "sample-data-import"
       ],
-      "desc": "Server components call server modules directly (no HTTP hop) after requireIdentity()/currentIdentity().",
+      "desc": "Browser lands on the validated destination (/dashboard or the hub-return path) after a successful exchange.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/layout.tsx#L19"
     },
     {
@@ -528,7 +528,7 @@
       "flows": [
         "session-identity"
       ],
-      "desc": "Any navigation carrying Supabase session cookies.",
+      "desc": "A navigation to a path covered by the proxy matcher (normally carrying Supabase sb-* session cookies).",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L37"
     },
     {
@@ -601,7 +601,7 @@
       "flows": [
         "tournament-create-open"
       ],
-      "desc": "Atomic create (and optional publish/open) with creation lock, class presets and audit.",
+      "desc": "createTournament(): validates dates (an administrator creating for a promoter must give a reason), takes the promoter creation lock (404 if not permitted), inserts the event, seeds classes from presets or default classes if requested, optionally publishes and opens registration (409 and full rollback on a class/deadline problem), and writes audit — all in one idempotent transaction.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L29"
     },
     {
@@ -664,7 +664,7 @@
         "registration-self-service",
         "registration-desk-assisted"
       ],
-      "desc": "Validates deadline, waiver, eligibility, capacity/waitlist and creates participant, entries and private eligibility details in one transaction.",
+      "desc": "registerEntries(): requires registration_open (staff-assisted entry is also allowed in check_in/running); enforces the registration deadline for self-service only; requires display consent; requires waiver acceptance only if the event has waiver text; validates eligibility per class; rejects duplicates; a full class is waitlisted only if the entrant allowed it, otherwise 409; writes participant, entries and private eligibility details in one transaction.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/registration.ts#L38"
     },
     {
@@ -675,7 +675,7 @@
       "flows": [
         "registration-self-service"
       ],
-      "desc": "Pure age/weight/guardian/date validation applied to every registration.",
+      "desc": "Pure validation: birth-date plausibility; each class's configured age and weight limits (only when set); guardian name and confirmation for entrants under 18 (when a birth date is given); Men/Women class declarations (waived for staff-assisted entries declared 'Open').",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/domain/eligibility.ts#L84"
     },
     {
@@ -698,7 +698,7 @@
         "registration-desk-assisted",
         "bracket-start-score-finalize"
       ],
-      "desc": "One aggregate transaction per command: event lock, expected revision, capability check, mutation, revision bump, audit and competition event.",
+      "desc": "One aggregate transaction per command: event lock, expected-revision check, capability check (skipped only for an entrant cancelling their own entry), a 409 for most commands on completed/archived/cancelled/postponed events, the mutation, revision bump, audit row and competition event, with an idempotency receipt.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L217"
     },
     {
@@ -709,7 +709,7 @@
       "flows": [
         "bracket-start-score-finalize"
       ],
-      "desc": "createDraw/generateGraph on bracket.start, recordWinner on match.score, correction on match.undo.",
+      "desc": "createDraw/generateGraph on bracket.start (and reshuffle/reset), recordWinner on match.score, correction on match.undo.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/domain/bracket.ts#L245"
     },
     {
@@ -744,7 +744,7 @@
         "release-deploy-readiness",
         "liveness-health"
       ],
-      "desc": "Lazy validation of APP_ORIGIN, SUPABASE_*, DATABASE_URL and AUTH_PROVIDERS; HTTPS enforced in production.",
+      "desc": "Lazy zod validation of APP_ORIGIN, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DATABASE_URL and AUTH_PROVIDERS; configuration() throws if incomplete, and in production APP_ORIGIN must be HTTPS unless its host is localhost/127.0.0.1.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/config.ts#L12"
     },
     {
@@ -766,7 +766,7 @@
       "flows": [
         "puller-profile-photo-challenge"
       ],
-      "desc": "Routes pullers, challenges and affiliations; owned writes always use the caller's identity, never a posted id.",
+      "desc": "Routes pullers, challenges and affiliations. POSTs require a signed-in actor and an Idempotency-Key (public profile reads need neither); profile and photo writes always target the caller's own profile, never a posted id.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/puller-api.ts#L25"
     },
     {
@@ -821,9 +821,10 @@
       "type": "service",
       "kind": "service",
       "flows": [
-        "promoter-update-follow-email"
+        "promoter-update-follow-email",
+        "public-browse-directories"
       ],
-      "desc": "Profile and announcement transactions; follow endpoints are gated by the follow-email feature flag.",
+      "desc": "Profile and announcement transactions require promoter owner/admin authority (private.lock_creation) or a platform administrator who gives a reason. Following is rejected with 409 while the follow-email flag is off; unfollowing is always allowed.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L151"
     },
     {
@@ -832,9 +833,10 @@
       "type": "store",
       "kind": "store",
       "flows": [
-        "promoter-update-follow-email"
+        "promoter-update-follow-email",
+        "public-browse-directories"
       ],
-      "desc": "promoter_updates insert fires trigger promoter_update_email → private.enqueue_promoter_event → promoter_email_deliveries (one per active follower).",
+      "desc": "Promoter profiles, follows, announcements and the private notification/delivery outbox. Outbox rows are created only when follow_emails_enabled() is true and the promoter is public; while follow emails are in the backlog the promoter_updates trigger enqueues nothing.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L171"
     },
     {
@@ -845,7 +847,7 @@
       "flows": [
         "promoter-update-follow-email"
       ],
-      "desc": "Local mailbox pump for queued promoter notification deliveries (paused while follow emails are in the backlog).",
+      "desc": "Operator-run local mailbox pump (one pass, or every 5 s with --watch). Prints that follow emails are in the backlog and exits without processing when the feature flag is off; fails if the loopback configuration is missing.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/dispatch-promoter-emails.ts#L11"
     },
     {
@@ -856,7 +858,7 @@
       "flows": [
         "promoter-update-follow-email"
       ],
-      "desc": "SKIP LOCKED delivery loop with eligibility re-check, opt-out token creation and bounded retries.",
+      "desc": "Local-only pump: requires loopback MIGRATION_DATABASE_URL, APP_ORIGIN and mailbox URLs; returns immediately (paused) if private.follow_emails_enabled() is false; otherwise claims one pending delivery at a time FOR UPDATE SKIP LOCKED, re-checks eligibility and follow generation, creates an opt-out token, sends, and retries up to 5 attempts.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L35"
     },
     {
@@ -867,18 +869,18 @@
       "flows": [
         "promoter-update-follow-email"
       ],
-      "desc": "Local-only message store; this path never releases mail to an external SMTP relay.",
+      "desc": "Local Mailpit at LOCAL_MAILPIT_URL (default http://127.0.0.1:54324; loopback http only). The dispatcher posts to its /api/v1/send and never calls an external relay.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L103"
     },
     {
       "id": "ui-browse-pages",
-      "label": "Browse pages (browser)\n/events · /pullers · /promoters",
+      "label": "Browse pages (browser)\n/events · /pullers · /organizations",
       "type": "entry",
       "kind": "entry",
       "flows": [
         "public-browse-directories"
       ],
-      "desc": "Public directory pages for imported sample events/pullers, puller profiles and promoters.",
+      "desc": "Public pages: /events (sample events), /pullers (community directory; sample pullers with ?view=samples), /organizations (promoter directory, plus workspaces and applications for signed-in users) and /promoters/{slug} profiles.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/pullers/page.tsx#L11"
     },
     {
@@ -911,7 +913,7 @@
       "flows": [
         "public-browse-directories"
       ],
-      "desc": "Revision-checked roadmap phase/item writes behind a current-admin SQL check.",
+      "desc": "Roadmap writes require a platform administrator who is not in a support session and who passes private.can_manage_roadmap(); item updates are revision-checked (new items must start at revision 0); phase creation has no revision check.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap.ts#L31"
     },
     {
@@ -946,7 +948,7 @@
       "flows": [
         "sample-data-import"
       ],
-      "desc": "Imports owner-supplied sample event/puller JSON as clearly labeled catalog rows.",
+      "desc": "Imports sample event/puller JSON from local files (defaults ../additional_AW_data/events_2026.json and pullers_from_events.json; override with --events/--pullers) into the sample_* tables using MIGRATION_DATABASE_URL; non-local hosts require CONFIRM_HOSTED_SAMPLE_IMPORT=yes.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-sample-data.ts#L9"
     },
     {
@@ -957,7 +959,7 @@
       "flows": [
         "db-migrate"
       ],
-      "desc": "Applies immutable SQL migrations with an owner-level connection that the web runtime never holds.",
+      "desc": "Applies the SQL files in db/migrations using MIGRATION_DATABASE_URL (required), a connection separate from the web runtime's DATABASE_URL.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/migrate.ts#L10"
     },
     {
@@ -979,7 +981,7 @@
       "flows": [
         "legacy-import"
       ],
-      "desc": "Reads the original Flask data and creates an archived, private tournament with reconciled counts.",
+      "desc": "Reads normalised legacy Flask data and, for an active platform administrator and an existing promoter, creates an archived, private tournament; counts must reconcile or the transaction rolls back, and a source hash already imported for that promoter is reused.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/import-legacy.ts#L15"
     },
     {
@@ -990,7 +992,7 @@
       "flows": [
         "release-deploy-readiness"
       ],
-      "desc": "The only production deployment trigger: a non-draft, non-prerelease versioned release.",
+      "desc": "Release workflow trigger (release: published); the checks job runs only for non-draft, non-prerelease releases.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/.github/workflows/release.yml#L5"
     },
     {
@@ -1012,7 +1014,7 @@
       "flows": [
         "release-deploy-readiness"
       ],
-      "desc": "Validates tag==package.json version and ancestry on main, triggers the Render hook, then polls /api/ready for the exact commit.",
+      "desc": "Requires RELEASE_TAG to equal package.json's vX.Y.Z, the tagged commit to be an ancestor of origin/main, and RENDER_DEPLOY_HOOK/RENDER_SERVICE_URL to be configured (otherwise it throws); posts the hook for that commit, then polls /api/ready up to 120 times at 10 s intervals for ready, version, commit and configured, failing if not reached.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L44"
     },
     {
@@ -1034,7 +1036,7 @@
       "flows": [
         "release-deploy-readiness"
       ],
-      "desc": "Proves a restricted (non-owner, non-superuser) DB role and a reachable Supabase Auth.",
+      "desc": "Returns ready=true (HTTP 200) only when configuration is complete, the DB connection is the restricted role (not superuser/bypassrls/owner of app.users) and Supabase Auth /auth/v1/health answers within 3 s; otherwise 503 with ready=false and no provider details.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/ready/route.ts#L9"
     },
     {
@@ -1056,7 +1058,7 @@
       "flows": [
         "liveness-health"
       ],
-      "desc": "Liveness: version, commit and whether configuration is complete; no secrets.",
+      "desc": "Liveness: returns status ok, version, commit and the configured flag with no-store; needs no secrets and makes no database or Auth call.",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/health/route.ts#L8"
     }
   ],
@@ -1100,7 +1102,7 @@
         "public-browse-directories"
       ],
       "emphasis": false,
-      "label": "request continues with refreshed cookies",
+      "label": "continues to the route; session refreshed first only if an sb-* cookie and Supabase env are present",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L14"
     },
     {
@@ -1154,7 +1156,7 @@
         "auth-oauth-email-link"
       ],
       "emphasis": true,
-      "label": "signInWithPassword / signUp / resetPasswordForEmail",
+      "label": "signInWithPassword (sign-in) · signUp (sign-up) · resetPasswordForEmail (recover)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L78"
     },
     {
@@ -1169,7 +1171,7 @@
         "promoter-application-review"
       ],
       "emphasis": false,
-      "label": "currentIdentity() — active-user gate",
+      "label": "currentIdentity() — active-user gate (sign-in, and sign-up when a session is returned)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L84"
     },
     {
@@ -1199,7 +1201,7 @@
         "promoter-application-review"
       ],
       "emphasis": false,
-      "label": "withIdentity(): store signup contact",
+      "label": "withIdentity(): store signup contact (only if a session is returned and a cell number was given)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L126"
     },
     {
@@ -1230,7 +1232,7 @@
         "auth-oauth-email-link"
       ],
       "emphasis": false,
-      "label": "302 to provider authorize URL (returned as {redirect})",
+      "label": "app returns {redirect: provider URL}; the browser navigates to the provider",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/api/v1/[...path]/route.ts#L168"
     },
     {
@@ -1244,7 +1246,7 @@
         "auth-oauth-email-link"
       ],
       "emphasis": false,
-      "label": "provider → Supabase → 302 GET /auth/callback?code=",
+      "label": "provider → Supabase → redirect to /auth/callback?code=",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L11"
     },
     {
@@ -1272,7 +1274,7 @@
         "auth-oauth-email-link"
       ],
       "emphasis": false,
-      "label": "302 → authDestination(next | hub-return)",
+      "label": "redirect to authDestination(next | hub-return cookie); on failure /sign-in?message=link-expired",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/auth/callback/route.ts#L21"
     },
     {
@@ -1286,7 +1288,7 @@
         "session-identity"
       ],
       "emphasis": false,
-      "label": "matched route (sb-* cookies present)",
+      "label": "path matches the proxy matcher",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L37"
     },
     {
@@ -1300,7 +1302,7 @@
         "session-identity"
       ],
       "emphasis": false,
-      "label": "auth.getUser() — refresh tokens, rewrite cookies",
+      "label": "auth.getUser() — only if Supabase env is set and an sb-* cookie exists; refreshes tokens, rewrites cookies",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L32"
     },
     {
@@ -1314,7 +1316,7 @@
         "session-identity"
       ],
       "emphasis": false,
-      "label": "NextResponse.next() with refreshed cookies, private/no-store",
+      "label": "NextResponse.next(); only after a refresh does it carry rewritten cookies and Cache-Control: private, no-store",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/proxy.ts#L33"
     },
     {
@@ -1362,7 +1364,7 @@
         "staff-export-share-qr"
       ],
       "emphasis": true,
-      "label": "private.valid_auth_session($1,$2) · private.resolve_support($1,$2)",
+      "label": "private.valid_auth_session($1,$2) · private.resolve_support($1,$2) (only when a hub-support cookie is present)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/identity.ts#L65"
     },
     {
@@ -1548,7 +1550,7 @@
         "tournament-trash-restore"
       ],
       "emphasis": true,
-      "label": "lock_creation · insert tournaments/divisions · promote to registration_open",
+      "label": "lock_creation · insert tournaments · seed divisions (if requested) · set registration_open (only when openRegistration)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournaments.ts#L55"
     },
     {
@@ -1686,7 +1688,7 @@
         "registration-desk-assisted"
       ],
       "emphasis": true,
-      "label": "registerEntries(…, assisted=true, accountProfileId?)",
+      "label": "registerEntries(…, assisted=true, accountProfileId?) for registration.assisted | registration.account",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/tournament-commands.ts#L550"
     },
     {
@@ -2011,7 +2013,8 @@
         "in-process"
       ],
       "flows": [
-        "promoter-update-follow-email"
+        "promoter-update-follow-email",
+        "public-browse-directories"
       ],
       "emphasis": false,
       "label": "withIdentity(actor, reason)",
@@ -2025,11 +2028,12 @@
         "sql"
       ],
       "flows": [
-        "promoter-update-follow-email"
+        "promoter-update-follow-email",
+        "public-browse-directories"
       ],
       "emphasis": true,
-      "label": "lock_creation · insert promoter_updates → trigger enqueues deliveries",
-      "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/promoters.ts#L171"
+      "label": "lock_creation · insert promoter_updates (trigger → enqueue_promoter_event: no-op while follow emails are off)",
+      "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/e857022a9e73137396f823940014bce5e90151da/saas/src/server/promoters.ts#L171"
     },
     {
       "source": "op-mail-dispatch",
@@ -2056,7 +2060,7 @@
         "promoter-update-follow-email"
       ],
       "emphasis": false,
-      "label": "follow_emails_enabled · claim pending delivery FOR UPDATE SKIP LOCKED · mark sent",
+      "label": "follow_emails_enabled() (pump exits if off) · claim one pending delivery FOR UPDATE SKIP LOCKED · mark sent/retry/failed",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/promoter-mailer.ts#L54"
     },
     {
@@ -2098,7 +2102,7 @@
         "public-browse-directories"
       ],
       "emphasis": false,
-      "label": "sampleCatalog(kind, q, page)",
+      "label": "sampleCatalog(kind, q, page) — /events always; /pullers only with ?view=samples",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/events/page.tsx#L17"
     },
     {
@@ -2112,7 +2116,7 @@
         "public-browse-directories"
       ],
       "emphasis": false,
-      "label": "pullerDirectory(q, page)",
+      "label": "pullerDirectory(q, page) — default /pullers view",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/app/pullers/page.tsx#L47"
     },
     {
@@ -2212,6 +2216,20 @@
       "emphasis": true,
       "label": "saveRoadmapItem(actor, id, input, key)",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/src/server/roadmap-api.ts#L22"
+    },
+    {
+      "source": "rsc-pages",
+      "target": "promoter-svc",
+      "transport": "in-process",
+      "transports": [
+        "in-process"
+      ],
+      "flows": [
+        "public-browse-directories"
+      ],
+      "emphasis": false,
+      "label": "promoterDirectory(actor) — /organizations",
+      "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/e857022a9e73137396f823940014bce5e90151da/saas/src/app/organizations/page.tsx#L15"
     },
     {
       "source": "op-import-samples",
@@ -2350,7 +2368,7 @@
         "release-deploy-readiness"
       ],
       "emphasis": true,
-      "label": "poll GET /api/ready (≤20 min): ready ∧ version ∧ commit ∧ configured",
+      "label": "poll GET /api/ready (≤120 tries × 10 s): ready ∧ version ∧ commit ∧ configured",
       "url": "https://github.com/OR-Apps/arm-wrestling-hub/blob/d0f7a9c30efbd80b20ab4e92724ad08af032f780/saas/scripts/deploy-render.mjs#L65"
     },
     {
