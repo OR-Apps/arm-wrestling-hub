@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 import type { Identity } from "@/server/identity";
 import { ThemeToggle, SignOutButton } from "./forms";
+import { WorkspaceNavLink } from "./workspace-nav-link";
 import project from "../../package.json";
 
 // Named destinations preserve the legacy operational areas while each event remains selected in its URL.
@@ -81,10 +82,10 @@ export function Shell({
         <p className="nav-caption">WORKSPACE</p>
         <nav aria-label="Main navigation">
           {links.map((link) => (
-            <Link key={link.href} href={link.href}>
-              <link.icon size={18} />
+            <WorkspaceNavLink key={link.href} href={link.href}>
+              <link.icon size={18} aria-hidden="true" />
               <span>{link.label}</span>
-            </Link>
+            </WorkspaceNavLink>
           ))}
         </nav>
         <div className="sidebar-bottom">
@@ -131,10 +132,10 @@ export function Shell({
       </div>
       <nav className="mobile-navigation" aria-label="Mobile navigation">
         {links.map((link) => (
-          <Link href={link.href} key={link.href}>
-            <link.icon size={19} />
+          <WorkspaceNavLink href={link.href} key={link.href}>
+            <link.icon size={19} aria-hidden="true" />
             <small>{link.label}</small>
-          </Link>
+          </WorkspaceNavLink>
         ))}
       </nav>
     </div>

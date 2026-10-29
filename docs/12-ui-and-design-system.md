@@ -1,5 +1,7 @@
 # UI and design system
 
+The owner's later TerraShade reference supersedes this initial purple palette for the application. See [guide 32](32-terrashade-theme.md) for current navy/cyan/violet tokens, bundled typography, behavior boundaries and actual release state. This file and its standalone preview retain the original design history.
+
 Updated 26 October 2026 from the user's chosen reference: `example-project-tsm-manager-hub-main/tsm-manager-hub-main/`. This visual direction applies to the planned Arm Wrestling SaaS; it is not a redesign of either original source project.
 
 Open the [clickable local preview](design-preview/index.html) to explore the promoter overview, tournament workspace, event controls and signup. The preview uses sample information and makes no network requests, account registrations or live scoring changes. It is a design artifact; application implementation remains a separate milestone.

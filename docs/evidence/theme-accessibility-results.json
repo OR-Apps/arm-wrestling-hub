@@ -1,0 +1,22 @@
+{
+  "dark": {
+    "body": 15.87811753304514,
+    "muted": 8.393952385216878,
+    "actionMinimum": 6.537414269511291,
+    "fontReady": true
+  },
+  "light": {
+    "body": 14.734998208365093,
+    "muted": 6.029194206673876,
+    "actionMinimum": 8.78439527192858,
+    "fontReady": true
+  },
+  "fontRequestsFirstParty": true,
+  "mobileWidths": [
+    430,
+    320
+  ],
+  "navigationPassed": true,
+  "reducedMotion": true,
+  "localOnly": true
+}
