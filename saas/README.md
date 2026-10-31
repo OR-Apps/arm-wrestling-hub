@@ -1,5 +1,7 @@
 # Arm Wrestling Hub
 
+Adding another developer or agent? Start with root `AGENTS.md` and [the collaboration handoff](../docs/34-multi-agent-collaboration.md) for repository access, independent working copies, a first discovery assignment and the shared verification/release process.
+
 Released **0.8.1** fixes reversed color seams on gradient buttons, changes tournament tabs to Pullers and retires all 292 sample events. The 113 puller reference samples remain. The expressly authorized completed DEMO is in recoverable Trash with its entries/results retained; the other real event is unchanged. All 23 migration hashes match and both administrators pass online. [Guide 33](../docs/33-button-edges-pullers-and-sample-retirement.md) records the exact tagged rollout and passing acceptance.
 
 Released **0.8.0** applies the owner’s TerraShade-inspired navy/cyan/violet theme, bundled licensed Inter, rounded controls and current-destination navigation across the app. Dark default, saved light appearance, private contacts and tournament behavior remain. Local and release checks pass206 unit cases,134 database checks plus imports and 21 browser flows; both online administrators, public/signup/font/mobile checks and sequential privacy smokes pass. See [guide 32](../docs/32-terrashade-theme.md) for palette/provenance, sampled contrast and exact deployment evidence. No schema or API change was needed; 22 migrations remain immutable.
