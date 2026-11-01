@@ -1,6 +1,6 @@
 # Git strategy, tagged releases and Render setup
 
-Current verified release: **v0.8.1**, exact commit `c1aad5d9591c490a1fb8c22705e7713c6be951d4`. Release workflow `40818650172` succeeded; Render deployment `dep-dbhcspon74is73d1ifj0` is live with exact readiness and Auto-Deploy Off. Button edges, Pullers labels and retirement of all 292 sample events pass online; 113 puller samples remain. The expressly authorized DEMO is in recoverable Trash with its results retained. All 23 immutable migration fingerprints match. [Guide 33](33-button-edges-pullers-and-sample-retirement.md) records validation and preservation boundaries. Earlier release references are history; documentation-only merges do not move the tag.
+Current verified release: **v0.9.0**, exact commit `f99e185e63a94ad5635024bb3d84c603a8a3872b`, release workflow `41336829208`, live Render deployment `dep-dbjoca6tlv9c73dr7960`. All 24 immutable migration hashes match. Optional private signup/profile birth dates and numeric registration reuse pass with both administrators and unchanged events/Trash. Auto-Deploy stays Off. [Guide 35](35-numeric-birth-date-entry.md) records the verified evidence. Earlier release references are history; documentation-only merges do not move the tag.
 
 ## Development and release model
 

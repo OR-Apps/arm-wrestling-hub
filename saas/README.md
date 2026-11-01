@@ -1,6 +1,6 @@
 # Arm Wrestling Hub
 
-Candidate **0.9.0** adds optional private birth dates to signup/My profile, editable and clearable at any time, with eight-digit numeric entry and safe reuse in new self-registrations. Existing tournament dates remain unchanged. [Guide 35](../docs/35-numeric-birth-date-entry.md) records privacy, local acceptance and the pending tagged rollout.
+Released **0.9.0** adds optional private birth dates to signup/My profile, editable and clearable at any time, with eight-digit numeric entry and safe reuse in new self-registrations. Existing tournament dates/results remain unchanged. All 24 migration hashes, 230 units, 145 database checks, 22 browser flows, Linux/Windows release checks and both online administrators pass. [Guide 35](../docs/35-numeric-birth-date-entry.md) records the exact rollout.
 
 Adding another developer or agent? Start with root `AGENTS.md` and [the collaboration handoff](../docs/34-multi-agent-collaboration.md) for repository access, independent working copies, a first discovery assignment and the shared verification/release process.
 

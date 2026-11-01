@@ -19,7 +19,7 @@ Production Render/Supabase credentials, the release deploy hook, administrator p
 ## Reading order
 
 1. Root `AGENTS.md`: current release, instruction precedence, product rules, protected data and required skills.
-2. `docs/33-button-edges-pullers-and-sample-retirement.md`: latest recorded verified application checkpoint at the time this handoff was written.
+2. `docs/35-numeric-birth-date-entry.md`: current recorded verified application checkpoint; guide 33 retains button/sample-retirement history.
 3. `docs/16-implementation-log.md`: recent verified work and outstanding limits. Earlier candidate paragraphs are history.
 4. `docs/17-release-and-render.md`: feature branches, PR checks, immutable tags and release-triggered deployment.
 5. `saas/README.md`: platform requirements, local setup and real test commands.
