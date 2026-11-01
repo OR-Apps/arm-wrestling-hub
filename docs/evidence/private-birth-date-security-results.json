@@ -1,0 +1,6 @@
+{
+  "checks": 11,
+  "passed": 11,
+  "remoteServices": false,
+  "scope": "Private self-only birth dates; contacts unchanged; support/anonymous/cross-account denial; concurrent collection and public privacy"
+}

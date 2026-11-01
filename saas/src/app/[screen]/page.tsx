@@ -18,8 +18,16 @@ import { PullerAffiliations } from "@/components/puller-affiliations";
 import { myPuller, myAffiliations } from "@/server/pullers";
 import { promoterDirectory } from "@/server/promoters";
 import { phoneCountries } from "@/domain/contact-phone";
+import { ownBirthDate } from "@/server/private-profile";
 
 export const dynamic = "force-dynamic";
+const birthDateField: Field = {
+  name: "birthDate",
+  label: "Birth date (optional, private)",
+  type: "birth-date",
+  required: false,
+  hint: "You can add, change or clear this in My profile. It is never shown on your public puller profile.",
+};
 const email: Field = {
   name: "email",
   label: "Email address",
@@ -204,6 +212,7 @@ export default async function Screen({
                         autoComplete: "country",
                       },
                       email,
+                      birthDateField,
                       cell,
                       newPassword,
                       confirmation,
@@ -267,10 +276,11 @@ export default async function Screen({
       </Shell>
     );
   if (screen === "profile") {
-    const [puller, affiliations, promoters] = await Promise.all([
+    const [puller, affiliations, promoters, birthDate] = await Promise.all([
       myPuller(actor),
       myAffiliations(actor),
       promoterDirectory(actor),
+      ownBirthDate(actor),
     ]);
     const contacts = await withIdentity(actor, null, (client) =>
       rows<{ cell_number: string }>(
@@ -292,13 +302,18 @@ export default async function Screen({
             <h2>Private account details</h2>
             <p className="muted">
               Signed in as {actor.email}. Your cell number is private contact
-              information.
+              information. Your birth date is private and can be changed here at
+              any time. Changes prefill new registrations; existing tournament
+              records keep their recorded date.
             </p>
             <ActionForm
               endpoint="/api/v1/profile"
               fields={[
                 { ...displayName, value: actor.display_name },
                 { ...cell, value: contacts[0]?.cell_number ?? "" },
+                ...(!actor.support
+                  ? [{ ...birthDateField, value: birthDate }]
+                  : []),
               ]}
               label="Save profile"
             />

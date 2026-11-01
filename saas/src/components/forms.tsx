@@ -1,4 +1,6 @@
 "use client";
+import { BirthDateField } from "./birth-date-input";
+import { birthDateIso } from "../domain/birth-date";
 import { useId, useState } from "react";
 import { useFormReady } from "./use-form-ready";
 import type { FormEvent } from "react";
@@ -60,6 +62,9 @@ export function ActionForm({
     }
     delete values.confirmPassword;
     try {
+      // Keep the existing private API date format while users type digits instead of operating a date picker.
+      for (const field of fields.filter((item) => item.type === "birth-date"))
+        values[field.name] = birthDateIso(String(values[field.name] ?? ""));
       // Country selectors are presentation helpers; the API still receives only an optional private E.164 contact.
       for (const field of fields.filter((item) => item.type === "phone")) {
         try {
@@ -107,7 +112,14 @@ export function ActionForm({
             {field.type !== "phone" && (
               <label htmlFor={`${prefix}-${field.name}`}>{field.label}</label>
             )}
-            {field.type === "phone" ? (
+            {field.type === "birth-date" ? (
+              <BirthDateField
+                id={`${prefix}-${field.name}`}
+                name={field.name}
+                value={String(field.value ?? "")}
+                required={field.required ?? false}
+              />
+            ) : field.type === "phone" ? (
               <ContactPhone
                 id={`${prefix}-${field.name}`}
                 name={field.name}

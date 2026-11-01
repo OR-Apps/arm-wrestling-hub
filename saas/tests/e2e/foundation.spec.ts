@@ -157,6 +157,9 @@ test("signup without phone or confirmation, public profile, approval and recover
     .fill("Browser athlete");
   await page.getByLabel("Email address", { exact: true }).fill(email);
   await page
+    .getByLabel("Birth date (optional, private)", { exact: true })
+    .fill("07041990");
+  await page
     .getByLabel("Nickname / tag name", { exact: true })
     .fill("Signup nickname");
   await page.getByLabel("State / region", { exact: true }).fill("MO");
@@ -199,6 +202,9 @@ test("signup without phone or confirmation, public profile, approval and recover
     ) ?? false,
   ).toBe(false);
   await page.goto("/profile");
+  await expect(
+    page.getByLabel("Birth date (optional, private)", { exact: true }),
+  ).toHaveValue("07041990");
   await expect(
     page.getByLabel("Nickname / tag name", { exact: true }),
   ).toHaveValue("Signup nickname");

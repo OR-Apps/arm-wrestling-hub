@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  ownBirthDate,
+  setBirthDate,
+  collectBirthDate,
+} from "@/server/private-profile";
 import { authClient } from "@/server/supabase";
 import { configuration } from "@/server/config";
 import { currentIdentity, withIdentity } from "@/server/identity";
@@ -129,6 +134,10 @@ export async function POST(
               input.cellNumber,
             ]),
           );
+        if (input.birthDate)
+          await withIdentity(actor, null, (client) =>
+            collectBirthDate(client, actor, input.birthDate!),
+          );
         jar.delete("hub-return");
         return json({ redirect: destination });
       }
@@ -192,6 +201,8 @@ export async function POST(
     if (path.join("/") === "profile") {
       const input = profileSchema.parse(body);
       await withIdentity(actor, null, async (client) => {
+        if (input.birthDate !== undefined)
+          await setBirthDate(client, actor, input.birthDate);
         await client.query("update app.users set display_name=$1 where id=$2", [
           input.displayName,
           actor.id,
@@ -326,6 +337,21 @@ export async function GET(
   if (isTournamentPath(path.split("/"))) {
     try {
       return await tournamentGet(path.split("/"), _request);
+    } catch (error) {
+      return apiError(error);
+    }
+  }
+  if (path === "profile") {
+    try {
+      const actor = await currentIdentity();
+      if (!actor) throw new HttpError(401, "Sign in required.");
+      // Support may test tournament operations but cannot read reusable private account settings.
+      if ((await cookies()).has("hub-support") || actor.support)
+        throw new HttpError(
+          403,
+          "End support before accessing private account details.",
+        );
+      return json({ birthDate: await ownBirthDate(actor) });
     } catch (error) {
       return apiError(error);
     }

@@ -17,6 +17,7 @@ import type {
   RegistrationInput,
 } from "../contracts/tournaments";
 import { validateEligibility } from "../domain/eligibility";
+import { collectBirthDate } from "./private-profile";
 
 export function divisionRules(division: Division): DivisionFields {
   return {
@@ -265,6 +266,7 @@ export async function registerEntries(
       input.waiverAccepted,
     ],
   );
+  if (!assisted) await collectBirthDate(client, actor, input.birthDate);
   await audit(
     client,
     actor,

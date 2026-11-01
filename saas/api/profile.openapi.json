@@ -1,0 +1,302 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Arm Wrestling Hub — private account birth dates",
+    "version": "0.9.0",
+    "description": "Implemented account slice only. ISO date or empty string; profile dates cannot be in the future. Omitted profile birthDate preserves its value; empty clears it. Account settings are self-only, unavailable during support, and never rewrite event records. Signup needs a real active provider session before collection; duplicates do not authorize changes."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SupabaseCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-{project-ref}-auth-token",
+        "description": "Provider-managed HttpOnly cookie family, including project-specific names/chunks."
+      }
+    }
+  },
+  "paths": {
+    "/profile": {
+      "get": {
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "description": "The active caller's birth date only. No target account parameter. Private no-store response; support denied.",
+        "responses": {
+          "200": {
+            "description": "Own saved date or empty string.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "birthDate"
+                  ],
+                  "properties": {
+                    "birthDate": {
+                      "$schema": "https://json-schema.org/draft/2020-12/schema",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        {
+                          "type": "string",
+                          "const": ""
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "401": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "403": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "413": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "415": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "429": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "500": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN; existing session/support guards apply."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "cellNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{7,14}$"
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "birthDate": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "displayName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved or existing safe signup response; no private birth date is returned."
+          },
+          "400": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "401": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "403": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "413": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "415": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "429": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "500": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          }
+        }
+      }
+    },
+    "/auth/sign-up": {
+      "post": {
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN; existing session/support guards apply."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "cellNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{7,14}$"
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "birthDate": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "nickname": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "state": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "private",
+                      "public"
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "displayName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved or existing safe signup response; no private birth date is returned."
+          },
+          "400": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "401": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "403": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "413": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "415": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "429": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "500": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          }
+        }
+      }
+    }
+  }
+}

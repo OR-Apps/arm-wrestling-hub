@@ -197,9 +197,19 @@ test("create, share, register and operate an event across both arms", async ({
       .click();
     await signIn(entrantPage, entrant, false);
     await expect(entrantPage).toHaveURL(url);
+    const privateReset = await entrantPage.request.post("/api/v1/profile", {
+      headers: { Origin: origin },
+      data: { displayName: entrant.name, birthDate: "" },
+    });
+    expect(privateReset.ok()).toBe(true);
+    await entrantPage.reload();
     await entrantPage
       .getByLabel("Competitor display name", { exact: true })
       .fill("Browser self entry");
+    // A self-entered date fills an empty reusable profile within the same registration transaction.
+    await entrantPage
+      .getByLabel("Birth date (private, when age rules apply)", { exact: true })
+      .fill("02292000");
     await entrantPage
       .locator(".division-picker label")
       .filter({ hasText: "Right arm" })
@@ -219,6 +229,10 @@ test("create, share, register and operate an event across both arms", async ({
         .getByRole("status")
         .filter({ hasText: "Saved for Browser self entry" }),
     ).toBeVisible();
+    expect(
+      (await (await entrantPage.request.get("/api/v1/profile")).json())
+        .birthDate,
+    ).toBe("2000-02-29");
     await expect(
       entrantPage.getByRole("heading", { name: "Your entries", exact: true }),
     ).toBeVisible();
@@ -456,6 +470,7 @@ test("administrator can manage users and perform audited support actions", async
   const cookies = await page.context().cookies();
   expect(cookies.find((c) => c.name === "hub-support")?.httpOnly).toBe(true);
   expect((await page.request.get("/api/v1/me")).ok()).toBe(true);
+  expect((await page.request.get("/api/v1/profile")).status()).toBe(403);
   expect(
     (
       await page.request.post("/api/v1/auth/password", {
