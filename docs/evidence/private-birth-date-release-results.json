@@ -42,7 +42,14 @@
     ],
     "existingEventsAndTrashUnchanged": true,
     "profileWrites": 0,
-    "tournamentWrites": 0
+    "tournamentWrites": 0,
+    "runtimeLogReview": {
+      "refreshTokenMessagesFollowingVerificationSignOut": 10,
+      "freshSequentialAdministratorRunPassed": true,
+      "freshSessionRuntimeErrors": 0,
+      "authSettingsChanged": false,
+      "httpLatencySamplesAvailable": false
+    }
   },
   "limits": [
     "No historical birth-date backfill",
