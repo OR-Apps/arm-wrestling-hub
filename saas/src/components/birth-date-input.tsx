@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { birthDateIso } from "../domain/birth-date";
+import { useEffect, useRef, useState } from "react";
+import { birthDateDigits, birthDateIso } from "../domain/birth-date";
 
 // One eight-digit text field avoids native date-picker dropdowns while preserving accessible browser validation.
 export function BirthDateInput({
@@ -9,11 +9,13 @@ export function BirthDateInput({
   value,
   onChange,
   required = false,
+  name,
 }: {
   id: string;
   value: string;
   onChange: (digits: string) => void;
   required?: boolean;
+  name?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -29,6 +31,7 @@ export function BirthDateInput({
       <input
         ref={input}
         id={id}
+        name={name}
         type="text"
         inputMode="numeric"
         autoComplete="bday"
@@ -60,5 +63,29 @@ export function BirthDateInput({
         MMDDYYYY · 8 numbers, for example 07041990 for July 4, 1990.
       </small>
     </>
+  );
+}
+
+// Account forms own their draft locally; their shared submit adapter converts the named value to ISO.
+export function BirthDateField({
+  id,
+  name,
+  value = "",
+  required = false,
+}: {
+  id: string;
+  name: string;
+  value?: string;
+  required?: boolean;
+}) {
+  const [digits, setDigits] = useState(() => birthDateDigits(value));
+  return (
+    <BirthDateInput
+      id={id}
+      name={name}
+      value={digits}
+      onChange={setDigits}
+      required={required}
+    />
   );
 }

@@ -495,6 +495,27 @@ export function RegistrationForm({
     [unit, setUnit] = useState("lb"),
     [guardian, setGuardian] = useState(""),
     [guardianConfirmed, setGuardianConfirmed] = useState(false);
+  const birthDateTouched = useRef(false);
+  const [birthDatePrefillFailed, setBirthDatePrefillFailed] = useState(false);
+  useEffect(() => {
+    if (assisted || participantId || !ready) return;
+    const controller = new AbortController();
+    // Fetch only the effective user's private account value, never an account selected by staff or a public snapshot.
+    fetch("/api/v1/profile", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if ([401, 403].includes(response.status)) return null;
+        if (!response.ok) throw new Error();
+        return response.json();
+      })
+      .then((data) => {
+        if (!controller.signal.aborted && data && !birthDateTouched.current)
+          setBirthDate(birthDateDigits(data.birthDate));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBirthDatePrefillFailed(true);
+      });
+    return () => controller.abort();
+  }, [assisted, participantId, ready]);
   const [pending, setPending] = useState(false),
     [message, setMessage] = useState(""),
     [failed, setFailed] = useState(false),
@@ -788,8 +809,17 @@ export function RegistrationForm({
             <BirthDateInput
               id="entry-birth"
               value={birthDate}
-              onChange={setBirthDate}
+              onChange={(digits) => {
+                birthDateTouched.current = true;
+                setBirthDate(digits);
+              }}
             />
+            {birthDatePrefillFailed && (
+              <small role="status">
+                Your saved birth date could not be loaded. You can enter it here
+                for this tournament.
+              </small>
+            )}
           </div>
           <div className="field">
             <label htmlFor="entry-weight">

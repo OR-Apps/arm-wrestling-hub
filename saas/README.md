@@ -1,5 +1,7 @@
 # Arm Wrestling Hub
 
+Candidate **0.9.0** adds optional private birth dates to signup/My profile, editable and clearable at any time, with eight-digit numeric entry and safe reuse in new self-registrations. Existing tournament dates remain unchanged. [Guide 35](../docs/35-numeric-birth-date-entry.md) records privacy, local acceptance and the pending tagged rollout.
+
 Adding another developer or agent? Start with root `AGENTS.md` and [the collaboration handoff](../docs/34-multi-agent-collaboration.md) for repository access, independent working copies, a first discovery assignment and the shared verification/release process.
 
 Released **0.8.1** fixes reversed color seams on gradient buttons, changes tournament tabs to Pullers and retires all 292 sample events. The 113 puller reference samples remain. The expressly authorized completed DEMO is in recoverable Trash with its entries/results retained; the other real event is unchanged. All 23 migration hashes match and both administrators pass online. [Guide 33](../docs/33-button-edges-pullers-and-sample-retirement.md) records the exact tagged rollout and passing acceptance.

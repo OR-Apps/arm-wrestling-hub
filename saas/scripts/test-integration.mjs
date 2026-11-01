@@ -12,6 +12,7 @@ for (const [file, server] of [
   ["promoters.ts", true],
   ["roadmap.ts", true],
   ["pullers.ts", true],
+  ["private-profile.ts", true],
 ]) {
   const result = spawnSync(
     process.execPath,

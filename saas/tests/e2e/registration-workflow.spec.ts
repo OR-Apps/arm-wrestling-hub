@@ -85,6 +85,27 @@ test("promoter opens a draft and adds an existing account across both arms", asy
   expect((await snapshot(page.request, id)).tournament.revision).toBe(
     before + 1,
   );
+  // A user's own new entry prefills its saved date, but staff account selection must not expose that account value.
+  const personalContext = await browser.newContext(),
+    personalPage = await personalContext.newPage();
+  try {
+    await signIn(personalPage, data.target);
+    const me = await (await personalPage.request.get("/api/v1/me")).json();
+    const saved = await personalPage.request.post("/api/v1/profile", {
+      headers: { Origin: "http://127.0.0.1:3000" },
+      data: { displayName: me.displayName, birthDate: "1990-07-04" },
+    });
+    expect(saved.ok()).toBe(true);
+    await personalPage.goto(`/t/${id}/register`);
+    await expect(
+      personalPage.getByLabel("Birth date (private, when age rules apply)", {
+        exact: true,
+      }),
+    ).toHaveValue("07041990");
+  } finally {
+    await personalContext.close();
+    await page.bringToFront();
+  }
   await page
     .getByRole("button", {
       name: "Add existing account or walk-in",
@@ -201,6 +222,9 @@ test("promoter opens a draft and adds an existing account across both arms", asy
     userPage = await entrant.newPage();
   try {
     await signIn(userPage, data.target);
+    expect(
+      (await (await userPage.request.get("/api/v1/profile")).json()).birthDate,
+    ).toBe("1990-07-04");
     await userPage.goto("/tournaments?scope=entries");
     const card = userPage.locator(".event-card").filter({ hasText: title });
     await expect(card).toContainText("2 active class entries");
@@ -217,6 +241,26 @@ test("promoter opens a draft and adds an existing account across both arms", asy
         exact: true,
       }),
     ).toHaveValue("02292000");
+    const registrationRevision = (await snapshot(page.request, id)).tournament
+      .revision;
+    const me = await (await userPage.request.get("/api/v1/me")).json();
+    const changed = await userPage.request.post("/api/v1/profile", {
+      headers: { Origin: "http://127.0.0.1:3000" },
+      data: { displayName: me.displayName, birthDate: "1991-07-04" },
+    });
+    expect(changed.ok()).toBe(true);
+    await userPage.reload();
+    await userPage
+      .getByRole("button", { name: "Registration", exact: true })
+      .click();
+    await expect(
+      userPage.getByLabel("Birth date (private, when age rules apply)", {
+        exact: true,
+      }),
+    ).toHaveValue("02292000");
+    expect((await snapshot(page.request, id)).tournament.revision).toBe(
+      registrationRevision,
+    );
     for (const box of await userPage.locator(".division-picker input").all())
       await expect(box).toBeDisabled();
     // Return the staff window to the foreground before testing its next command; the entrant's window was active above.

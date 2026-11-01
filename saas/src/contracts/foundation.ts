@@ -18,12 +18,24 @@ export const passwordSchema = z
 export const signInSchema = z
   .object({ email: emailSchema, password: z.string().min(1).max(128) })
   .strict();
+// Calendar validation is authoritative on the server; browser constraints are a convenience, not an access boundary.
+export const profileBirthDateSchema = z.union([
+  z.iso
+    .date()
+    .refine(
+      (value) =>
+        value >= "0001-01-01" && value <= new Date().toISOString().slice(0, 10),
+      "Enter a birth date that is not in the future.",
+    ),
+  z.literal(""),
+]);
 export const signUpSchema = z
   .object({
     email: emailSchema,
     password: passwordSchema,
     displayName: z.string().trim().min(1).max(100),
     cellNumber: z.union([phoneSchema, z.literal("")]).optional(),
+    birthDate: profileBirthDateSchema.optional(),
     nickname: z.string().trim().max(60).optional(),
     state: z.string().trim().max(80).optional(),
     country: z
@@ -47,6 +59,7 @@ export const profileSchema = z
   .object({
     displayName: z.string().trim().min(1).max(100),
     cellNumber: z.union([phoneSchema, z.literal("")]).optional(),
+    birthDate: profileBirthDateSchema.optional(),
   })
   .strict();
 export const organizationSchema = z
