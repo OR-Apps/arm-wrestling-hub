@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Map,
   Swords,
+  Compass,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Identity } from "@/server/identity";
@@ -21,16 +22,19 @@ export function Shell({
   title,
   eyebrow,
   children,
+  layout = "standard",
 }: {
   actor?: Identity | null;
   title: string;
   eyebrow?: string;
   children: ReactNode;
+  layout?: "standard" | "discovery";
 }) {
   const links = actor
     ? [
         { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
+        { href: "/discover", label: "Discover clubs", icon: Compass },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/pullers", label: "Pullers", icon: UserRound },
         { href: "/challenges", label: "Challenges", icon: Swords },
@@ -46,6 +50,7 @@ export function Shell({
     : [
         { href: "/", label: "Welcome", icon: Trophy },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
+        { href: "/discover", label: "Discover clubs", icon: Compass },
         { href: "/organizations", label: "Promoters", icon: UsersRound },
         { href: "/pullers", label: "Pullers", icon: UserRound },
         { href: "/roadmap", label: "Roadmap", icon: Map },
@@ -53,7 +58,9 @@ export function Shell({
         { href: "/sign-up", label: "Create account", icon: UsersRound },
       ];
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell${layout === "discovery" ? " discovery-workspace" : ""}`}
+    >
       <a className="skip-link" href="#main">
         Skip to content
       </a>

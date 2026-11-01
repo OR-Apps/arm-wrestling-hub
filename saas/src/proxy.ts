@@ -39,6 +39,8 @@ export const config = {
     "/profile/:path*",
     "/pullers/:path*",
     "/challenges/:path*",
+    "/discover/:path*",
+    "/clubs/:path*",
     "/organizations/:path*",
     "/promoters/:path*",
     "/roadmap/:path*",

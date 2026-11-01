@@ -78,6 +78,13 @@ export function authDestination(value: string | null) {
     value === "/organizations" ||
     value === "/profile" ||
     value === "/challenges" ||
+    value === "/discover" ||
+    value === "/clubs" ||
+    value === "/clubs/new" ||
+    (value &&
+      /^\/clubs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/edit)?$/i.test(
+        value,
+      )) ||
     (value && /^\/pullers\/[0-9a-f-]{36}$/.test(value)) ||
     (value && /^\/promoters\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))
   )

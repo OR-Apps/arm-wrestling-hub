@@ -1,0 +1,1300 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Arm Wrestling Hub — clubs discovery",
+    "version": "0.10.0",
+    "description": "Implemented clubs-only slice. Viewer GPS stays in POST bodies/page memory; no account location tracking. Future entity kinds are rejected. Apple signing keys are server-only; a short-lived domain-scoped mapkit_js token is public. All responses are private/no-store."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SupabaseCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-{project-ref}-auth-token",
+        "description": "Provider-verified cookie family; current activation, session and effective support actor are checked."
+      }
+    },
+    "schemas": {
+      "PublicPoint": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/discovery/search": {
+      "post": {
+        "description": "Anonymous public-only projection even for signed-in members. Center/radius use geography meters; west > east crosses the antimeridian. Page size 24; at most 1,000 markers with mapTruncated/total. Distances/bounds/sorting use public pins only; approximate pins snap to 0.05 degrees. Returns clubs, features, total, mapTruncated; no Auth IDs, contacts, private venue or requests.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "club"
+                  },
+                  "text": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "center": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "latitude": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                          },
+                          "longitude": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          }
+                        },
+                        "required": [
+                          "latitude",
+                          "longitude"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "bounds": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "west": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "south": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                          },
+                          "east": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "north": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                          }
+                        },
+                        "required": [
+                          "west",
+                          "south",
+                          "east",
+                          "north"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "radiusKm": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 20040
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "offset": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 24000
+                  },
+                  "beginnersOnly": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "withTableOnly": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "center",
+                  "bounds",
+                  "radiusKm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/maps/token": {
+      "get": {
+        "security": [],
+        "description": "Five-minute ES256 MapKit JS token scoped to the configured app hostname, never a caller-selected domain. Returns token/expiresAt. Separate hashed rate bucket; 503 with safe fallback if Apple is not configured. No private key or diagnostics.",
+        "responses": {
+          "200": {
+            "description": "MapKit JS authorization token and expiration timestamp."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/clubs": {
+      "get": {
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "manage"
+              ]
+            }
+          }
+        ],
+        "description": "Own club/request history, or manage summaries allowed by current effective grants. Administrators manage all clubs. No private practice fields or owner Auth ID.",
+        "responses": {
+          "200": {
+            "description": "Summary array: id/name/city/region/country/status/revision/role, optional membershipStatus or ownerLabel."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      },
+      "post": {
+        "description": "Any active eligible account creates and publishes immediately, expectedRevision=0. Server chooses owner. Exact mode requires confirmPublicVenue and identical public/venue points. Approximate public point is independent of private venue. Ownership grants no promoter/platform authority.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Actor-bound receipt. Reusing a key with different input conflicts."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "region": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "publicLocation": {
+                    "type": "object",
+                    "properties": {
+                      "latitude": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "longitude": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "required": [
+                      "latitude",
+                      "longitude"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "locationMode": {
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "approximate"
+                    ]
+                  },
+                  "confirmPublicVenue": {
+                    "type": "boolean"
+                  },
+                  "venue": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "location": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "latitude": {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                              },
+                              "longitude": {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                              }
+                            },
+                            "required": [
+                              "latitude",
+                              "longitude"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "instructions": {
+                        "type": "string",
+                        "maxLength": 1500
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "location",
+                      "instructions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "practiceSchedule": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "socials": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "facebook",
+                        "instagram",
+                        "youtube",
+                        "tiktok",
+                        "x",
+                        "twitch",
+                        "threads",
+                        "snapchat",
+                        "linkedin",
+                        "website"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "welcomesBeginners": {
+                    "type": "boolean"
+                  },
+                  "hasTable": {
+                    "type": "boolean"
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "description",
+                  "city",
+                  "region",
+                  "country",
+                  "publicLocation",
+                  "locationMode",
+                  "confirmPublicVenue",
+                  "venue",
+                  "practiceSchedule",
+                  "timeZone",
+                  "socials",
+                  "welcomesBeginners",
+                  "hasTable",
+                  "expectedRevision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/clubs/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "security": [
+          {},
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "description": "ClubDetail: club public metadata/status/revision, current membership or null, manage/owner/administer permissions, approved public members using separate profile/membership UUIDs, manager-only requests, and privateVenue or null. Private address/coordinates/instructions require currently approved eligible membership or management. Pending/rejected/removed/deactivated viewers never receive them. Unpublished club detail requires management; ordinary former members can withdraw/leave through their history. No account contacts/Auth IDs.",
+        "responses": {
+          "200": {
+            "description": "Current viewer's explicit ClubDetail projection or 404."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      },
+      "post": {
+        "description": "Current club manager/owner or audited platform administrator edits at expectedRevision>0. Archived clubs must first be restored. Club lock serializes concurrent mutations.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Actor-bound receipt. Reusing a key with different input conflicts."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "region": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "publicLocation": {
+                    "type": "object",
+                    "properties": {
+                      "latitude": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "longitude": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "required": [
+                      "latitude",
+                      "longitude"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "locationMode": {
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "approximate"
+                    ]
+                  },
+                  "confirmPublicVenue": {
+                    "type": "boolean"
+                  },
+                  "venue": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "location": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "latitude": {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                              },
+                              "longitude": {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                              }
+                            },
+                            "required": [
+                              "latitude",
+                              "longitude"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "instructions": {
+                        "type": "string",
+                        "maxLength": 1500
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "location",
+                      "instructions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "practiceSchedule": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "socials": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "facebook",
+                        "instagram",
+                        "youtube",
+                        "tiktok",
+                        "x",
+                        "twitch",
+                        "threads",
+                        "snapchat",
+                        "linkedin",
+                        "website"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "welcomesBeginners": {
+                    "type": "boolean"
+                  },
+                  "hasTable": {
+                    "type": "boolean"
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "description",
+                  "city",
+                  "region",
+                  "country",
+                  "publicLocation",
+                  "locationMode",
+                  "confirmPublicVenue",
+                  "venue",
+                  "practiceSchedule",
+                  "timeZone",
+                  "socials",
+                  "welcomesBeginners",
+                  "hasTable",
+                  "expectedRevision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/clubs/{id}/memberships": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "description": "Request requires public membership consent; intro visible only to managers. User cannot choose a role/identity. Withdraw/leave is self-only; approve/reject/remove require club management. Owner/admin alone can promote/demote/transfer ownership; those operations are denied in support sessions. Last owner cannot leave. Stale revisions and duplicate pending/active membership conflict.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Actor-bound receipt. Reusing a key with different input conflicts."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "request"
+                      },
+                      "expectedRevision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "message": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "confirmPublicMembership": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "expectedRevision",
+                      "message",
+                      "confirmPublicMembership"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "withdraw",
+                          "leave"
+                        ]
+                      },
+                      "expectedRevision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "expectedRevision"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "approve",
+                          "reject",
+                          "remove",
+                          "make-manager",
+                          "make-member",
+                          "transfer-owner"
+                        ]
+                      },
+                      "membershipId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "expectedRevision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "membershipId",
+                      "expectedRevision"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/clubs/{id}/status": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "description": "Owner/audited platform admin only. Publish/unpublish, archive with exact typed club name, restore to private draft. Retain membership records; archived ordinary members cannot read private detail but may leave.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Actor-bound receipt. Reusing a key with different input conflicts."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "publish",
+                      "unpublish",
+                      "archive",
+                      "restore"
+                    ]
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "action",
+                  "expectedRevision",
+                  "confirmation"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    },
+    "/clubs/{id}/photo": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "security": [
+          {},
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "description": "Same visibility as club; metadata-stripped JPEG. No remote source URLs.",
+        "responses": {
+          "200": {
+            "description": "JPEG bytes, private/no-store.",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      },
+      "post": {
+        "description": "Current club manager/owner/audited admin, revision-checked. Bounded JPEG/PNG/WebP is decoded/re-encoded without metadata; empty data removes the photo. Raw image storage has no runtime/browser grants.",
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match APP_ORIGIN."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Actor-bound receipt. Reusing a key with different input conflicts."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 28000,
+                        "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private/no-store response. Writes return a revision and safe message; create/edit also return the club profile redirect."
+          },
+          "400": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "401": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "403": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "404": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "409": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "413": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "415": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "429": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "500": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          },
+          "503": {
+            "description": "Validation, missing/inactive actor, denied access, absent club, stale revision/state, request limits or sanitized service failure."
+          }
+        }
+      }
+    }
+  }
+}

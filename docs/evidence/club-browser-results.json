@@ -1,0 +1,21 @@
+{
+  "localOnly": true,
+  "fullBrowserFlowsPassed": 25,
+  "clubFlowsPassed": 3,
+  "checkedWidths": [1440, 430, 320],
+  "checkedThemes": ["dark", "light"],
+  "syntheticAccountsOnly": true,
+  "clubPublicationAndRecovery": true,
+  "approvedMembershipAndRevocation": true,
+  "privateVenueAbsentFromAnonymousHtmlAndApi": true,
+  "photosReencoded": true,
+  "gpsSuccessAndDenial": true,
+  "radiusUnitsAndFailedSearchRetry": true,
+  "safeSignInReturn": true,
+  "mapRoutesHaveScopedHeaders": true,
+  "mapUnavailableListFallback": true,
+  "realAppleMapAccepted": false,
+  "realProviderBlocker": "Apple enrollment and signing keys pending",
+  "hostedMigrationApplied": false,
+  "productionReleasePublished": false
+}

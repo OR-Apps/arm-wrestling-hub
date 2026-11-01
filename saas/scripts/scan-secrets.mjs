@@ -32,6 +32,7 @@ for (const name of [
   "saas/.env.local",
   ".local/hosted-operator.env",
   ".local/hosted-render.env",
+  ".local/apple-maps-setup.env",
 ]) {
   const envFile = resolve(root, name);
   if (existsSync(envFile))
@@ -42,10 +43,21 @@ for (const name of [
         value = line.slice(index + 1);
       if (
         /KEY|SECRET|PASSWORD|TOKEN|DATABASE_URL/.test(key) &&
+        !key.endsWith("_PATH") &&
         value.length > 15
       )
         secrets.push(value);
     }
+}
+// Apple signing files stay server/operator-only; also detect a PEM body or encoded key accidentally copied into a bundle.
+for (const name of ["development", "hosted"]) {
+  const file = resolve(root, `.local/apple-maps-${name}.p8`);
+  if (existsSync(file)) {
+    const key = readFileSync(file, "utf8");
+    secrets.push(key, Buffer.from(key).toString("base64"));
+    for (const line of key.split(/\r?\n/))
+      if (line.length > 20 && !line.startsWith("-----")) secrets.push(line);
+  }
 }
 const runtimeFile = resolve(root, ".local/hosted-runtime.json");
 if (existsSync(runtimeFile)) {
