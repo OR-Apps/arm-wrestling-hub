@@ -134,6 +134,46 @@ test("promoter opens a draft and adds an existing account across both arms", asy
     await box.check();
   await page.getByLabel(/I accept this waiver/).check();
   await page.getByLabel(/I have permission to display this competitor/).check();
+  // The typed date rejects non-digits, overlength input and impossible dates before any registration is saved.
+  const birth = page.getByLabel("Birth date (private, when age rules apply)", {
+    exact: true,
+  });
+  await expect(birth).toHaveAttribute("type", "text");
+  await expect(birth).toHaveAttribute("inputmode", "numeric");
+  await expect(birth).toHaveAttribute("maxlength", "8");
+  await birth.pressSequentially("letters");
+  await expect(birth).toHaveValue("");
+  await birth.pressSequentially("123119901234");
+  await expect(birth).toHaveValue("12311990");
+  await birth.fill("02291900");
+  await expect
+    .poll(() =>
+      birth.evaluate((input: HTMLInputElement) => input.validity.valid),
+    )
+    .toBe(false);
+  await page
+    .getByRole("button", { name: "Register competitor", exact: true })
+    .click();
+  expect((await snapshot(page.request, id)).entries).toHaveLength(0);
+  await birth.fill("0229200");
+  await expect
+    .poll(() =>
+      birth.evaluate((input: HTMLInputElement) => input.validity.valid),
+    )
+    .toBe(false);
+  await birth.selectText();
+  await birth.evaluate((input) => {
+    const clipboard = new DataTransfer();
+    clipboard.setData("text/plain", "02/29/2000");
+    input.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: clipboard,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+  await expect(birth).toHaveValue("02292000");
   await page
     .getByRole("button", { name: "Register competitor", exact: true })
     .click();
@@ -143,6 +183,17 @@ test("promoter opens a draft and adds an existing account across both arms", asy
       .filter({ hasText: `Saved for ${data.target.name}` }),
   ).toBeVisible();
   const current = await snapshot(page.request, id);
+  await expect(birth).toHaveValue("02292000");
+  const privateDetails = await page.request.get(
+    `/api/v1/tournaments/${id}/participants/${current.participants[0].id}`,
+  );
+  expect(privateDetails.ok()).toBe(true);
+  expect((await privateDetails.json()).details.birth_date).toBe("2000-02-29");
+  const publicDetails = await page.request.get(
+    `/api/v1/public/tournaments/${id}`,
+  );
+  expect(publicDetails.ok()).toBe(true);
+  expect(await publicDetails.text()).not.toContain("2000-02-29");
   expect(current.participants).toHaveLength(1);
   expect(current.participants[0].account_linked).toBe(true);
   expect(current.entries).toHaveLength(2);
@@ -161,6 +212,11 @@ test("promoter opens a draft and adds an existing account across both arms", asy
       userPage.getByRole("heading", { name: "Your entries", exact: true }),
     ).toBeVisible();
     await expect(userPage.locator(".division-picker input")).toHaveCount(2);
+    await expect(
+      userPage.getByLabel("Birth date (private, when age rules apply)", {
+        exact: true,
+      }),
+    ).toHaveValue("02292000");
     for (const box of await userPage.locator(".division-picker input").all())
       await expect(box).toBeDisabled();
     // Return the staff window to the foreground before testing its next command; the entrant's window was active above.

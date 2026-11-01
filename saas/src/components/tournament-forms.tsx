@@ -1,4 +1,6 @@
 "use client";
+import { BirthDateInput } from "./birth-date-input";
+import { birthDateDigits, birthDateIso } from "../domain/birth-date";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   DataForm,
@@ -512,7 +514,7 @@ export function RegistrationForm({
       .then((data) => {
         if (controller.signal.aborted) return;
         setName(data.person.display_name);
-        setBirthDate(data.details?.birth_date ?? "");
+        setBirthDate(birthDateDigits(data.details?.birth_date ?? ""));
         setWeight(data.details?.weight ?? "");
         setUnit(data.details?.weight_unit ?? "lb");
         setCategory(data.details?.category ?? "Open");
@@ -599,7 +601,7 @@ export function RegistrationForm({
             : {}),
           guardianConfirmed,
           guardianName: guardian,
-          birthDate,
+          birthDate: birthDateIso(birthDate),
           weight,
           weightUnit: unit,
           category,
@@ -783,11 +785,10 @@ export function RegistrationForm({
             <label htmlFor="entry-birth">
               Birth date (private, when age rules apply)
             </label>
-            <input
+            <BirthDateInput
               id="entry-birth"
-              type="date"
               value={birthDate}
-              onChange={(event) => setBirthDate(event.target.value)}
+              onChange={setBirthDate}
             />
           </div>
           <div className="field">
