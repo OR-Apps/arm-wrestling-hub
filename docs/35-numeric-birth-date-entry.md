@@ -1,6 +1,6 @@
-# Private editable profile birth date — v0.9.0 candidate
+# Private editable profile birth date — verified v0.9.0
 
-The owner clarified that a skipped registration birth date must be addable and editable from My profile. This supersedes the earlier profile-scope question in the implementation log. The implementation is on `codex/numeric-birth-date-fields`, PR 41. Production remains v0.8.1 until the checked release and online verification are recorded below.
+The owner clarified that a skipped registration birth date must be addable and editable from My profile. This supersedes the earlier profile-scope question in the implementation log. PR 41 merged and immutable v0.9.0 is live at exact commit `f99e185e63a94ad5635024bb3d84c603a8a3872b`. The verified checkpoint below supersedes the candidate continuation instructions.
 
 ## User behavior
 
@@ -28,10 +28,22 @@ The implemented API contract slice is `saas/api/profile.openapi.json`, generated
 - All 22 browser flows pass, covering optional signup, later add/change/clear/reload, future dates, duplicate signup, numeric/length/calendar/paste behavior, self-registration prefill/collection, assisted isolation and unchanged existing event date/revision after a profile edit. Phone layouts at 430 and 320 pixels fit.
 - Reviewed skills verify ten packages and 139 files. Integration fixtures refuse remote services; hosted synthetic accounts, real profile edits and tournament mutations are outside this acceptance.
 
-## Release continuation
+## Rollout procedure used
 
-Migration 24 is applied locally and immutable. Hosted metadata confirms 23 existing migrations and no proposed table before rollout. Use an isolated native-CLI wrapper checking all 23 SHA-256 fingerprints before atomically applying the unchanged canonical migration, ledger entry and operator audit. Never use owner SQL for ordinary hosted application reads.
+Migration 24 was applied locally first and remains immutable. Hosted metadata confirmed 23 existing migrations and no proposed table before rollout. The isolated native-CLI wrapper checked all 23 SHA-256 fingerprints before atomically applying the unchanged canonical migration, ledger entry and operator audit. Owner SQL was not used for ordinary hosted application reads.
 
-Capture a fresh normal-app administrator baseline of existing event status/revisions/divisions/entries/bracket hashes and recoverable Trash. After checked PR merge and guarded migration, publish immutable v0.9.0 at the exact merge commit with Auto-Deploy Off. Verify the release workflow, Render exact live commit/readiness, all 24 fingerprints, sequential administrator access and read-only profile/signup/privacy/mobile behavior. Never save real administrator dates or submit synthetic profile edits online. Append exact release evidence when complete.
+A fresh normal-app administrator baseline captured existing event status/revisions/divisions/entries/bracket hashes and recoverable Trash. After checked PR merge and guarded migration, immutable v0.9.0 was published at the exact merge commit with Auto-Deploy Off. The release workflow, Render exact live commit/readiness, all 24 fingerprints, sequential administrator access and read-only profile/signup/privacy/mobile behavior were verified. Real administrator dates were not saved and synthetic profile edits were not submitted online.
 
 Follow emails, MFA, signup confirmation and supermatch scheduling/scoring remain deferred. The older pending signup, credentials, roles, mail worker and retained tournament records remain outside this change.
+
+## Verified release
+
+PR 41 passed workflow 41336254245 and merged at `f99e185e63a94ad5635024bb3d84c603a8a3872b`. The isolated native CLI applied wrapper 20261101181349 after its exact-23-fingerprint guard. All 24 canonical hashes match locally and hosted (metadata aggregate MD5 `5fa02c58593e149c063047a2acaeb321`); self-only RLS, support exclusion and runtime-only select/insert/update grants are verified. No existing row or historical date was backfilled.
+
+Published v0.9.0 passed workflow 41336829208 and became live as `dep-dbjoca6tlv9c73dr7960` at 2026-11-01T18:35:49.779001Z. Local and online readiness report the exact version/commit; Render Auto-Deploy remains Off. Both real administrators passed sequential read-only profile/signup/privacy/numeric/calendar checks and 1440/430/320px profile layouts. Unsaved input was discarded by reload, with no hosted profile or tournament writes. Fresh app-authorized event and recoverable-Trash baselines are unchanged. Credential-free release evidence is `docs/evidence/private-birth-date-release-results.json`.
+
+An initial read-only numeric assertion combined letters and an overlong date in Playwright's native fill operation, which truncates to maxLength before React sanitization. Separating the letter and digit-limit checks, matching the passing local suite, passed online without an application change. Validation assertions wait for React's validity update. No failed check submitted profile data.
+
+All 230 units, 145 database checks plus imports, 22 browser flows and Linux/Windows release checks pass. Public birth dates remain absent and anonymous own-profile access returns 401. The application API and SQL tests separately verify support/cross-user/admin restrictions without creating hosted support sessions. Existing accounts/contacts/roles, pending signup, mail worker and deferred features remain untouched. Documentation is recorded in a separate checked PR without moving the tag. Rollback requires a compatible earlier application release; leave additive migration 24 and its ledger immutable.
+
+Runtime log review found ten refresh-token-not-found messages immediately following verification sign-outs. Both administrators passed a fresh sequential read-only run without sign-out; its bounded runtime-log interval contains no application errors. No account, Auth configuration or application change was made for these stale-session messages. Early CPU/memory data was available; HTTP latency had no samples, so no load/performance claim is made.

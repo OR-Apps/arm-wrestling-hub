@@ -1,0 +1,60 @@
+{
+  "version": "0.9.0",
+  "commit": "f99e185e63a94ad5635024bb3d84c603a8a3872b",
+  "pullRequest": 41,
+  "prWorkflow": 41336254245,
+  "releaseWorkflow": 41336829208,
+  "deployment": "dep-dbjoca6tlv9c73dr7960",
+  "liveAt": "2026-11-01T18:35:49.779001Z",
+  "autoDeploy": "off",
+  "migrations": {
+    "count": 24,
+    "allFingerprintsMatch": true,
+    "fingerprintsMd5": "5fa02c58593e149c063047a2acaeb321",
+    "atomicBaselineGuard": 23,
+    "additiveOnly": true
+  },
+  "acceptance": {
+    "unitCases": 230,
+    "frozenFlaskGraphs": 132,
+    "databaseChecks": 145,
+    "historicalImports": true,
+    "browserFlows": 22,
+    "linuxWindows": true,
+    "productionBuild": true,
+    "typecheck": true,
+    "lint": true,
+    "format": true,
+    "sqlLint": true,
+    "credentialScan": true
+  },
+  "online": {
+    "administrators": 2,
+    "ownProfilePrivateNoStore": true,
+    "anonymousProfileDenied": true,
+    "publicBirthDateAbsent": true,
+    "unsavedNumericCalendarChecks": true,
+    "optionalSignup": true,
+    "widths": [
+      1440,
+      430,
+      320
+    ],
+    "existingEventsAndTrashUnchanged": true,
+    "profileWrites": 0,
+    "tournamentWrites": 0,
+    "runtimeLogReview": {
+      "refreshTokenMessagesFollowingVerificationSignOut": 10,
+      "freshSequentialAdministratorRunPassed": true,
+      "freshSessionRuntimeErrors": 0,
+      "authSettingsChanged": false,
+      "httpLatencySamplesAvailable": false
+    }
+  },
+  "limits": [
+    "No historical birth-date backfill",
+    "Existing event dates and results stay separate",
+    "Follow emails, MFA and signup confirmation remain deferred",
+    "Real-event cutover and IFA certification are not claimed"
+  ]
+}
