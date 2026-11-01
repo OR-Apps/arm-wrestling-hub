@@ -12,6 +12,7 @@
 !.env.*.example
 *.pem
 *.key
+*.p8
 .session_secret
 .aws/
 .codex/

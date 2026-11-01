@@ -1,0 +1,6 @@
+{
+  "checks": 29,
+  "passed": 29,
+  "remoteServices": false,
+  "scope": "Independent club scope; public/precise venue separation; request/approval/revocation; actor and ownership guards; spatial bounds; deterministic idempotent commands"
+}

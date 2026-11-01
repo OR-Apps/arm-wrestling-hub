@@ -21,8 +21,11 @@ export default function Home() {
           Create your account, register for an event and follow every round.
         </p>
         <div className="hero-actions">
-          <Link className="button primary" href="/discover">
+          <Link className="button primary" href="/tournaments?scope=browse">
             Find a tournament →
+          </Link>
+          <Link className="button" href="/discover">
+            Find clubs near you
           </Link>
           <Link className="button primary" href="/sign-up">
             Create your account →

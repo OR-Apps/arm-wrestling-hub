@@ -18,6 +18,7 @@ import { endSupport } from "@/server/support";
 import { promoterPost, promoterGet } from "@/server/promoter-api";
 import { roadmapPost, roadmapGet } from "@/server/roadmap-api";
 import { pullerPost, pullerGet } from "@/server/puller-api";
+import { isClubPath, clubPost, clubGet } from "@/server/club-api";
 import { HttpError, authRateLimit, json, requestBody } from "@/server/http";
 import {
   signInSchema,
@@ -40,6 +41,7 @@ export async function POST(
   try {
     const path = (await context.params).path;
     let body = await requestBody(request);
+    if (isClubPath(path)) return await clubPost(path, request, body);
     if (["pullers", "challenges", "affiliations"].includes(path[0]))
       return await pullerPost(path, request, body);
     if (path[0] === "roadmap") return await roadmapPost(path, request, body);
@@ -272,6 +274,7 @@ export async function POST(
     }
     throw new HttpError(404, "Not found.");
   } catch (error) {
+    if (isClubPath((await context.params).path)) return apiError(error);
     if (
       ["pullers", "challenges", "affiliations"].includes(
         (await context.params).path[0],
@@ -313,6 +316,13 @@ export async function GET(
   context: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await context.params).path.join("/");
+  if (isClubPath(path.split("/"))) {
+    try {
+      return await clubGet(path.split("/"), _request);
+    } catch (error) {
+      return apiError(error);
+    }
+  }
   if (["pullers", "challenges", "affiliations"].includes(path.split("/")[0])) {
     try {
       return await pullerGet(path.split("/"));
