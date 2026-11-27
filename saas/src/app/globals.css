@@ -3321,3 +3321,50 @@ body:has(.support-banner) .sidebar {
     flex: 1 1 140px;
   }
 }
+
+/* Event staff keep their current panel mounted while the shared site navigation yields its space to event operations. */
+.app-shell:has(.tournament-workspace[data-day-mode="true"])
+  > :is(.sidebar, .mobile-navigation),
+.app-shell:has(.tournament-workspace[data-day-mode="true"])
+  > .main-column
+  > :is(.topbar, footer) {
+  display: none;
+}
+.app-shell:has(.tournament-workspace[data-day-mode="true"]) > .main-column {
+  width: 100%;
+  margin-left: 0;
+}
+.day-mode-switch {
+  white-space: nowrap;
+}
+.day-mode-switch[aria-checked="true"] {
+  background: var(--selected);
+  border-color: var(--accent);
+}
+.day-switch-track {
+  width: 32px;
+  height: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+}
+.day-switch-track::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.day-mode-switch[aria-checked="true"] .day-switch-track {
+  justify-content: flex-end;
+}
+.day-mode-switch[aria-checked="true"] .day-switch-track::after {
+  background: var(--accent);
+}
+.day-operator {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
