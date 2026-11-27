@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useFormReady } from "./use-form-ready";
 import { useEffect, useRef, useState } from "react";
 import { BracketView } from "./bracket-view";
 import { RegistrationShare } from "./registration-share";
@@ -73,6 +74,7 @@ export function TournamentWorkspace({
   const publicView = publicEndpoint || !snapshot.permissions.length;
   // A URL preference survives reloads on this event and never supplies staff authority.
   const query = useSearchParams();
+  const ready = useFormReady();
   const dayMode = !publicView && query.get("mode") === "day";
   const [selectedPerson, setSelectedPerson] = useState(""),
     [feedback, setFeedback] = useState("");
@@ -315,7 +317,8 @@ export function TournamentWorkspace({
         url.searchParams.set("view", "overview");
       }
     }
-    history.replaceState(history.state, "", url);
+    // A fresh state lets Next synchronize useSearchParams with this same-document URL update.
+    history.replaceState(null, "", url);
   }
   function navigate(next: string) {
     setTab(next);
@@ -340,6 +343,7 @@ export function TournamentWorkspace({
               type="button"
               className="button day-mode-switch"
               role="switch"
+              disabled={!ready}
               aria-checked={dayMode}
               onClick={toggleDayMode}
             >
