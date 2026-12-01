@@ -13,7 +13,7 @@ import {
   tournamentTrashSchema,
 } from "../contracts/tournaments";
 import { currentIdentity, withIdentity, type Identity } from "./identity";
-import { HttpError, json } from "./http";
+import { authRateLimit, HttpError, json } from "./http";
 import {
   eventList,
   eventSnapshot,
@@ -39,6 +39,8 @@ import type { Bracket, Division } from "../contracts/tournament-view";
 import { classWeight, competitionDivision } from "../domain/tournament-classes";
 import { withActor } from "./database";
 import { csvCell } from "../domain/exports";
+import { adminPasswordResetSchema } from "../contracts/password-reset";
+import { resetManagedPassword } from "./password-reset";
 
 const needed = (actor: Identity | null) => {
   if (!actor)
@@ -141,6 +143,17 @@ export async function tournamentPost(
             ]),
     );
     return json({ users: result.rows });
+  }
+  if (
+    path[0] === "users" &&
+    path.length === 3 &&
+    path[2] === "password-reset"
+  ) {
+    requireRecentAdministrator(actor);
+    const subject = uuidSchema.parse(path[1]),
+      input = adminPasswordResetSchema.parse(body);
+    await authRateLimit(request, "managed-password-reset:" + subject);
+    return json(await resetManagedPassword(actor, subject, input));
   }
   if (path[0] === "users" && path.length === 2) {
     requireRecentAdministrator(actor);
