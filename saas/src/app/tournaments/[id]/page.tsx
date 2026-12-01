@@ -24,6 +24,7 @@ export default async function Workspace({
   });
   return (
     <Shell
+      tournamentEditor={!!snapshot.permissions.length}
       actor={actor}
       title={snapshot.tournament.name}
       eyebrow="TOURNAMENT WORKSPACE"

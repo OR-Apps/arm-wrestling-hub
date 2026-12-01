@@ -14,20 +14,36 @@ import type { Identity } from "@/server/identity";
 import { ThemeToggle, SignOutButton } from "./forms";
 import { WorkspaceNavLink } from "./workspace-nav-link";
 import project from "../../package.json";
+import {
+  alphaWorkspaces,
+  hiddenWorkspaces,
+  managerMode,
+  operatorKey,
+} from "@/server/workspace-navigation";
+import { changeManagerMode } from "@/server/navigation-actions";
 
 // Named destinations preserve the legacy operational areas while each event remains selected in its URL.
-export function Shell({
+export async function Shell({
   actor,
   title,
   eyebrow,
+  tournamentEditor = false,
   children,
 }: {
   actor?: Identity | null;
   title: string;
   eyebrow?: string;
+  tournamentEditor?: boolean;
   children: ReactNode;
 }) {
-  const links = actor
+  const [hidden, managing] = await Promise.all([
+    // Keep sign-in and recovery reachable during an outage, without revealing hidden alpha links.
+    hiddenWorkspaces().catch(
+      () => new Set<string>(alphaWorkspaces.map((item) => item.path)),
+    ),
+    managerMode(actor),
+  ]);
+  const destinations = actor
     ? [
         { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
         { href: "/tournaments", label: "Tournaments", icon: Trophy },
@@ -52,8 +68,9 @@ export function Shell({
         { href: "/sign-in", label: "Sign in", icon: UserRound },
         { href: "/sign-up", label: "Create account", icon: UsersRound },
       ];
+  const links = destinations.filter((item) => !hidden.has(item.href));
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-manager-mode={managing}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -111,6 +128,37 @@ export function Shell({
             <ThemeToggle />
           </div>
         </header>
+        {actor && (
+          <div className="manager-bar">
+            <form
+              action={changeManagerMode.bind(
+                null,
+                operatorKey(actor),
+                !managing,
+                tournamentEditor,
+              )}
+            >
+              <button
+                type="submit"
+                role="switch"
+                aria-checked={managing}
+                className="button day-mode-switch"
+              >
+                <span className="day-switch-track" aria-hidden="true" />
+                Tournament manager mode
+              </button>
+            </form>
+            {managing && (
+              <>
+                <Link className="button quiet" href="/tournaments?scope=manage">
+                  Staff tournaments
+                </Link>
+                <span className="muted">{actor.display_name}</span>
+                <SignOutButton />
+              </>
+            )}
+          </div>
+        )}
         <main id="main">
           <div className="page-heading">
             <div>

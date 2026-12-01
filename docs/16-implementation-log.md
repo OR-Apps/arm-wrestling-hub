@@ -290,3 +290,13 @@ The UI uses the existing staff permission projection and commands. The public ev
 Local verification passed the production build and the targeted Chromium flow for administrator/scorekeeper access, spectator exclusion, tab preservation, refresh, and 430px/320px navigation. The browser test caught a URL synchronization issue on the first click. The switch now waits for hydration and uses the Next.js native history integration. The pinned Next.js build emitted a security advisory and succeeded on retry.
 
 Prepared the tournament day mode release as v0.9.1. The hosted workflow requires matching package and tag versions. PR 44 passed all four checks on 703fe35 and the version commit must pass before merging. The release uses the existing schema.
+
+## Workspace navigation and tournament manager mode
+
+Administration → Workspace navigation controls the Pullers, Promoters and Challenges links independently for the whole site. Each switch saves immediately. All three default to shown. A change affects desktop and mobile menus on the next page load. Direct URLs, tournament rosters, profile links and permission checks continue to work. Administration stays reachable when all alpha links are hidden.
+
+Signed-in operators can also switch on Tournament manager mode above the page heading. It opens Staff workspaces, keeps event creation and editing available to authorized staff, and retains the choice across refresh for the same signed-in browser session. The existing event-level Tournament day mode continues to control the panels within a single event.
+
+The additive migration 20261201041000_workspace_navigation.sql seeds three public presentation settings. Only an active, non-impersonating administrator can save updates through the app, and the setting and audit entry commit together. Apply this migration before releasing the new UI to Render. It is independent of the Clubs migration on its separate branch.
+
+Local validation passed 230 units, the 12-check roadmap/navigation database suite, lint, a production build and both targeted Chromium workflows. The browser checks cover saving and restoring each switch, public mobile navigation, the dashboard manager switch, refresh and event-day controls. The pinned Next.js build reported a security advisory during validation. Production remains on v0.9.1.

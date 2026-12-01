@@ -19,7 +19,12 @@ export default async function NewTournament({
       ? query.promoter
       : undefined;
   return (
-    <Shell actor={actor} title="Create tournament" eyebrow="PROMOTER WORKSPACE">
+    <Shell
+      tournamentEditor
+      actor={actor}
+      title="Create tournament"
+      eyebrow="PROMOTER WORKSPACE"
+    >
       {promoters.length ? (
         <TournamentCreation
           promoters={promoters}
