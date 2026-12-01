@@ -313,3 +313,11 @@ Local checks used synthetic users and the local inbox. Browser verification cove
 For a future hosted rollout, apply 20261201060000_admin_password_resets.sql as an operator, then deploy admin-password-reset from saas/supabase/functions with the project config (verify_jwt=false; the handler consumes its server-issued ticket). The worker uses its Supabase-provided service-role key. Keep this key off Render. Keep the project’s HTTPS /auth/callback in the Auth redirect allowlist and verify external Auth mail delivery with an approved test identity. The browser and database tests run locally or in isolated CI. This change does not configure production SMTP or reset real accounts.
 
 The requested release is v0.9.3. Its database prerequisite is the exact 25-migration v0.9.2 ledger plus the single password-reset migration. Deploy the reviewed Edge Function before publishing the matching GitHub Release. A production test that sends mail or changes a password needs a designated recipient.
+
+## Dashboard overview
+
+Removed the Open promoters shortcut, Your promoters count and Pending applications card for every signed-in role. Overview now renders without querying promoter records. Navigation visibility and promoter management are still configured in Administration.
+
+Prepared v0.9.4 for the tagged Render release. The local signed-in Chromium test confirmed the three removals and the tournament and profile destinations. It ran against a Webpack preview after the local Turbopack CSS worker exited. The release workflow validates the standard production build. The rollout uses the existing database schema.
+
+Share & QR now retrieves the existing registration URL automatically on every visit, including a direct link to the Share tab. The URL uses the immutable tournament ID, so previously printed flyers and saved links continue to work. Each visit checks current sharing permission and tournament visibility. The browser regression checks return navigation, retry after a failed read, refresh and decoded PNG/SVG downloads. This fix joins the dashboard change in v0.9.4.

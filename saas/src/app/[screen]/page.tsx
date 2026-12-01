@@ -331,28 +331,6 @@ export default async function Screen({
       </Shell>
     );
   }
-  const reason = actor.is_platform_admin
-    ? "Platform administrator workspace overview"
-    : null;
-  const data = await withIdentity(actor, reason, async (client) => {
-    if (actor.is_platform_admin)
-      await client.query(
-        "insert into app.audit_events(actor_id,action,reason) values($1,'platform.workspace.read',$2)",
-        [actor.id, reason],
-      );
-    const organizations = await orm(client).select().from(organizationTable);
-    const applications = await rows<{
-      id: string;
-      organization_name: string;
-      description: string;
-      status: string;
-      created_at: string;
-    }>(
-      client,
-      "select id,organization_name,description,status,created_at from app.promoter_applications order by created_at desc limit 100",
-    );
-    return { organizations, applications };
-  });
   if (screen === "dashboard")
     return (
       <Shell
@@ -375,9 +353,6 @@ export default async function Screen({
             <Link className="button primary" href="/tournaments">
               Open tournaments →
             </Link>
-            <Link className="button primary" href="/organizations">
-              Open promoters →
-            </Link>
             <Link className="button" href="/profile">
               Complete your profile
             </Link>
@@ -388,43 +363,39 @@ export default async function Screen({
             )}
           </div>
         </section>
-        <div className="grid">
-          <section className="card">
-            <Trophy className="stat-icon" />
-            <small>YOUR PROMOTERS</small>
-            <div className="stat">{data.organizations.length}</div>
-            <p className="muted">
-              {actor.is_platform_admin
-                ? "Full platform access with audited actions."
-                : "Workspaces available to your account."}
-            </p>
-          </section>
-          <section className="card">
-            <UsersRound className="stat-icon" />
-            <small>PENDING APPLICATIONS</small>
-            <div className="stat">
-              {
-                data.applications.filter((item) => item.status === "pending")
-                  .length
-              }
-            </div>
-            <p className="muted">
-              {actor.is_platform_admin
-                ? "Promoter requests awaiting a decision."
-                : "Your requests awaiting review."}
-            </p>
-          </section>
-          <section className="card">
-            <ShieldCheck className="stat-icon" />
-            <h2>Your contact stays private.</h2>
-            <p className="muted">
-              Your phone number is used for contact, while your email and
-              password handle sign-in.
-            </p>
-          </section>
-        </div>
+        <section className="card">
+          <ShieldCheck className="stat-icon" />
+          <h2>Your contact stays private.</h2>
+          <p className="muted">
+            Your phone number is used for contact, while your email and password
+            handle sign-in.
+          </p>
+        </section>
       </Shell>
     );
+  // Only the promoter workspace and administration screens need these records.
+  const reason = actor.is_platform_admin
+    ? "Platform administrator workspace overview"
+    : null;
+  const data = await withIdentity(actor, reason, async (client) => {
+    if (actor.is_platform_admin)
+      await client.query(
+        "insert into app.audit_events(actor_id,action,reason) values($1,'platform.workspace.read',$2)",
+        [actor.id, reason],
+      );
+    const organizations = await orm(client).select().from(organizationTable);
+    const applications = await rows<{
+      id: string;
+      organization_name: string;
+      description: string;
+      status: string;
+      created_at: string;
+    }>(
+      client,
+      "select id,organization_name,description,status,created_at from app.promoter_applications order by created_at desc limit 100",
+    );
+    return { organizations, applications };
+  });
   if (screen === "organizations")
     return (
       <Shell actor={actor} title="Promoters" eyebrow="PROMOTER WORKSPACES">
