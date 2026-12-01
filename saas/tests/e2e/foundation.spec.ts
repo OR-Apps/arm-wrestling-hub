@@ -71,6 +71,115 @@ test("public landing and health start as a real Node service", async ({
   expect((await ready.json()).ready).toBe(true);
 });
 
+// Each reset targets a new synthetic account. The recipient opens mail in a
+// separate browser context with no administrator cookies or PKCE state.
+test("administrator direct and emailed password resets work across separate browsers", async ({
+  page,
+  browser,
+}) => {
+  const headers = { Origin: "http://127.0.0.1:3000" };
+  const email = "reset-" + randomUUID() + "@example.invalid",
+    initial = "Initial-" + randomUUID(),
+    direct = "Direct-" + randomUUID(),
+    final = "Recipient-" + randomUUID();
+  const recipient = await browser.newPage();
+  try {
+    const signup = await recipient.request.post("/api/v1/auth/sign-up", {
+      headers,
+      data: { email, password: initial, displayName: "Reset test athlete" },
+    });
+    expect(signup.ok()).toBe(true);
+    await signIn(page, "admin");
+    await page.goto("/users");
+    await page.getByLabel("Search names or emails").fill(email);
+    await page.getByRole("button", { name: "Search users" }).click();
+    await page
+      .getByRole("button", {
+        name: "Manage Reset test athlete · " + email,
+        exact: true,
+      })
+      .click();
+    const lookup = await page.request.post("/api/v1/users/search", {
+      headers,
+      data: { search: email, offset: 0 },
+    });
+    const user = (await lookup.json()).users[0],
+      endpoint = "/api/v1/users/" + user.id + "/password-reset";
+    const input = {
+      method: "email",
+      expectedVersion: user.authority_version,
+      reason: "Local recovery test",
+    };
+    expect(
+      (
+        await recipient.request.post(endpoint, { headers, data: input })
+      ).status(),
+    ).toBe(404);
+    expect(
+      (
+        await page.request.post(endpoint, {
+          headers: { ...headers, "X-Acting-User": user.id },
+          data: input,
+        })
+      ).status(),
+    ).toBe(409);
+    const controls = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Password reset", exact: true }),
+    });
+    expect(
+      (
+        await page.request.post(endpoint, {
+          headers,
+          data: { ...input, expectedVersion: user.authority_version + 1 },
+        })
+      ).status(),
+    ).toBe(404);
+    await controls.getByLabel("Reset method").selectOption("direct");
+    await controls.getByLabel("New password", { exact: true }).fill(direct);
+    await controls.getByLabel("Confirm new password").fill(direct);
+    await controls.getByLabel("Reason for password reset").fill(input.reason);
+    await controls.getByRole("button", { name: "Set new password" }).click();
+    await expect(controls.getByRole("status")).toHaveText("New password set.");
+    await expect
+      .poll(async () => (await recipient.request.get("/api/v1/me")).status())
+      .toBe(401);
+    await expect(
+      controls.getByLabel("New password", { exact: true }),
+    ).toHaveValue("");
+    const login = (password: string) =>
+      recipient.request.post("/api/v1/auth/sign-in", {
+        headers,
+        data: { email, password },
+      });
+    expect((await login(initial)).status()).toBe(401);
+    expect((await login(direct)).ok()).toBe(true);
+    await recipient.request.post("/api/v1/auth/sign-out", {
+      headers,
+      data: {},
+    });
+    await controls.getByLabel("Reset method").selectOption("email");
+    await controls.getByLabel("Reason for password reset").fill(input.reason);
+    await controls.getByRole("button", { name: "Send reset email" }).click();
+    await expect(controls.getByRole("status")).toContainText(
+      "Reset email requested",
+    );
+    await emailLink(recipient, email, true);
+    await expect(recipient).toHaveURL(/\/reset-password$/);
+    await recipient.getByLabel("Password", { exact: true }).fill(final);
+    await recipient.getByLabel("Confirm password", { exact: true }).fill(final);
+    await recipient.getByRole("button", { name: "Save new password" }).click();
+    await expect(recipient).toHaveURL(/\/dashboard$/);
+    expect((await login(direct)).status()).toBe(401);
+    expect((await login(final)).ok()).toBe(true);
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Users & roles" }),
+    ).toBeVisible();
+  } finally {
+    await recipient.close();
+  }
+});
+
 test("admin login, audited workspace and private server cookies", async ({
   page,
   context,

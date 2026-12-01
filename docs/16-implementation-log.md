@@ -301,3 +301,15 @@ The additive migration 20261201041000_workspace_navigation.sql seeds three publi
 
 Local validation passed 230 units, the 12-check roadmap/navigation database suite, lint, a production build and both targeted Chromium workflows. The browser checks cover saving and restoring each switch, public mobile navigation, the dashboard manager switch, refresh and event-day controls. The pinned Next.js build reported a security advisory during validation. Production remains on v0.9.1.
 Prepared v0.9.2 for the owner-requested navigation rollout. The release requires all 24 production migration fingerprints to match before adding the independent navigation migration.
+
+## Administrator password resets in Users & roles
+
+Platform administrators can open Users & roles, search for a user, select Manage and use the Password reset panel. Email a reset link opens the existing password-choice flow in the recipient’s browser. Set a new password applies immediately, requires matching entries and uses the existing 12–128 character policy. Both actions require a recent verified administrator sign-in, an active confirmed target, the displayed authority version and an audit reason. Support sessions cannot reset credentials.
+
+The web service keeps its publishable Auth key and restricted database role. The admin-password-reset Supabase Edge Function holds Auth admin authority and accepts a short-lived one-use ticket for one server-selected user. The email path sends through Supabase Auth using server-held PKCE state, so the recipient needs only their own browser. Audit events record the administrator, subject, method and reason. The API contract is in saas/api/admin-password-reset.openapi.json.
+
+Local checks used synthetic users and the local inbox. Browser verification covered both reset paths, rejection of the previous passwords, invalidation of the recipient’s prior session after direct reset, and denial for a standard user, stale tab and stale target version. Database tests covered credential-table isolation, restricted worker RPC access, expiry and one-time redemption.
+
+For a future hosted rollout, apply 20261201060000_admin_password_resets.sql as an operator, then deploy admin-password-reset from saas/supabase/functions with the project config (verify_jwt=false; the handler consumes its server-issued ticket). The worker uses its Supabase-provided service-role key. Keep this key off Render. Keep the project’s HTTPS /auth/callback in the Auth redirect allowlist and verify external Auth mail delivery with an approved test identity. The browser and database tests run locally or in isolated CI. This change does not configure production SMTP or reset real accounts.
+
+The requested release is v0.9.3. Its database prerequisite is the exact 25-migration v0.9.2 ledger plus the single password-reset migration. Deploy the reviewed Edge Function before publishing the matching GitHub Release. A production test that sends mail or changes a password needs a designated recipient.
