@@ -161,13 +161,35 @@ test("create, share, register and operate an event across both arms", async ({
   );
   expect(state.participants).toHaveLength(2);
   await page.getByRole("button", { name: "Share & QR", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Create registration link & QR", exact: true })
-    .click();
   const url = `${origin}/t/${id}/register`;
-  await expect(
-    page.getByLabel("Registration link", { exact: true }),
-  ).toHaveValue(url);
+  const registrationLink = page.getByLabel("Registration link", {
+    exact: true,
+  });
+  await expect(registrationLink).toHaveValue(url);
+  const qr = page.getByRole("img", {
+    name: "Tournament registration QR code",
+    exact: true,
+  });
+  const originalImage = await qr.getAttribute("src");
+  expect(originalImage).toBeTruthy();
+  // Reopening the tab and refreshing its direct URL must recover the same printable code.
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await page.route(
+    `**/tournaments/${id}/registration-share`,
+    (route) =>
+      route.fulfill({
+        status: 503,
+        json: { error: "Sharing temporarily unavailable" },
+      }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Share & QR", exact: true }).click();
+  await expect(page.getByText("Sharing temporarily unavailable")).toBeVisible();
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(registrationLink).toHaveValue(url);
+  await page.reload();
+  await expect(registrationLink).toHaveValue(url);
+  await expect(qr).toHaveAttribute("src", originalImage!);
   for (const [button, mime] of [
     ["Download PNG", "image/png"],
     ["Download SVG", "image/svg+xml"],

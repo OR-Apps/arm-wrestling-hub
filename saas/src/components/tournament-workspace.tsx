@@ -834,7 +834,10 @@ export function TournamentWorkspace({
         </section>
       )}
       {activeTab === "share" && can("registration.share") && (
-        <RegistrationShare eventId={event.id} />
+        <RegistrationShare
+          key={`${event.id}:${event.visibility}:${event.status}`}
+          eventId={event.id}
+        />
       )}
       {activeTab === "staff" && can("tournament.staff") && (
         <section className="card">

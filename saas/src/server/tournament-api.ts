@@ -369,7 +369,7 @@ export async function tournamentGet(path: string[], request: Request) {
           if (!snapshot)
             throw new HttpError(
               409,
-              "Publish a public or unlisted event before creating its registration flyer.",
+              "Publish this tournament as public or unlisted to share its registration link and QR code.",
             );
           const event = (
             await client.query("select * from app.tournaments where id=$1", [

@@ -319,3 +319,5 @@ The requested release is v0.9.3. Its database prerequisite is the exact 25-migra
 Removed the Open promoters shortcut, Your promoters count and Pending applications card for every signed-in role. Overview now renders without querying promoter records. Navigation visibility and promoter management are still configured in Administration.
 
 Prepared v0.9.4 for the tagged Render release. The local signed-in Chromium test confirmed the three removals and the tournament and profile destinations. It ran against a Webpack preview after the local Turbopack CSS worker exited. The release workflow validates the standard production build. The rollout uses the existing database schema.
+
+Share & QR now retrieves the existing registration URL automatically on every visit, including a direct link to the Share tab. The URL uses the immutable tournament ID, so previously printed flyers and saved links continue to work. Each visit checks current sharing permission and tournament visibility. The browser regression checks return navigation, retry after a failed read, refresh and decoded PNG/SVG downloads. This fix joins the dashboard change in v0.9.4.

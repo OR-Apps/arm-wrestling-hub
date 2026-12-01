@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { Tournament } from "../contracts/tournament-view";
 
@@ -13,24 +13,30 @@ type Share = {
 export function RegistrationShare({ eventId }: { eventId: string }) {
   const [share, setShare] = useState<Share | null>(null),
     [message, setMessage] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = async () => {
-    setBusy(true);
-    setMessage("");
-    try {
-      const response = await fetch(
-        `/api/v1/tournaments/${eventId}/registration-share`,
-        { cache: "no-store" },
-      );
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      setShare(data);
-    } catch (error) {
-      setMessage((error as Error).message);
-    } finally {
-      setBusy(false);
+    [loadError, setLoadError] = useState(""),
+    [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    // Reopen the tournament's permanent link through the permission-checked endpoint.
+    const controller = new AbortController();
+    async function load() {
+      const fallback = "Unable to load the registration link and QR code.";
+      try {
+        const response = await fetch(
+          `/api/v1/tournaments/${eventId}/registration-share`,
+          { cache: "no-store", signal: controller.signal },
+        );
+        const data = await response.json();
+        if (!controller.signal.aborted) {
+          if (response.ok) setShare(data);
+          else setLoadError(data.error || fallback);
+        }
+      } catch {
+        if (!controller.signal.aborted) setLoadError(fallback);
+      }
     }
-  };
+    void load();
+    return () => controller.abort();
+  }, [eventId, attempt]);
   function download(blob: Blob, extension: string) {
     const url = URL.createObjectURL(blob),
       link = document.createElement("a");
@@ -68,9 +74,22 @@ export function RegistrationShare({ eventId }: { eventId: string }) {
         Let competitors scan from your phone, or print a flyer.
       </p>
       {!share ? (
-        <button className="button primary" disabled={busy} onClick={load}>
-          {busy ? "Preparing…" : "Create registration link & QR"}
-        </button>
+        <>
+          <p role="status">
+            {loadError || "Loading registration link and QR code…"}
+          </p>
+          {loadError && (
+            <button
+              className="button"
+              onClick={() => {
+                setLoadError("");
+                setAttempt((previous) => previous + 1);
+              }}
+            >
+              Try again
+            </button>
+          )}
+        </>
       ) : (
         <>
           <div className="share-preview">
