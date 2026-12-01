@@ -646,3 +646,71 @@ test("administrator can manage users and perform audited support actions", async
     admin.id,
   );
 });
+
+// The mode belongs to one workspace URL. Staff permissions and the public event projection still govern every action.
+test("tournament day mode focuses the current staff workspace across refresh and screen sizes", async ({
+  page,
+  browser,
+}) => {
+  const data = await fixture();
+  await signIn(
+    page,
+    data.users.find((user) => user.name === "admin")!,
+  );
+  await page.goto(`/tournaments/${data.eventId}?view=brackets`);
+  const toggle = page.getByRole("switch", { name: "Tournament day mode" });
+  const areas = page.getByRole("navigation", { name: "Tournament areas" });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(
+    areas.getByRole("button", { name: "Bracket management" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeHidden();
+  await expect(areas.getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await areas.getByRole("button", { name: "Announcer & tables" }).click();
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  await expect(
+    areas.getByRole("button", { name: "Announcer & tables" }),
+  ).toHaveAttribute("aria-current", "page");
+  for (const width of [430, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(
+      page.getByRole("navigation", { name: "Mobile navigation" }),
+    ).toBeHidden();
+    await expect(toggle).toBeVisible();
+  }
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(
+    page.getByRole("navigation", { name: "Mobile navigation" }),
+  ).toBeVisible();
+  await expect(areas.getByRole("button", { name: "Settings" })).toBeVisible();
+  const staff = await browser.newPage();
+  try {
+    await signIn(
+      staff,
+      data.users.find((user) => user.name === "scorekeeper")!,
+    );
+    await staff.goto(`/tournaments/${data.eventId}?mode=day&view=settings`);
+    await expect(
+      staff.getByRole("switch", { name: "Tournament day mode" }),
+    ).toBeChecked();
+    await expect(
+      staff.getByRole("button", { name: "Staff & roles" }),
+    ).toHaveCount(0);
+    await expect(
+      staff.getByRole("button", { name: "Bracket management" }),
+    ).toBeVisible();
+  } finally {
+    await staff.close();
+  }
+  await page.goto(`/t/${data.eventId}?mode=day`);
+  await expect(
+    page.getByRole("navigation", { name: "Tournament areas" }),
+  ).toBeVisible();
+  await expect(toggle).toHaveCount(0);
+});

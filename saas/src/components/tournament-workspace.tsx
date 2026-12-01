@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useFormReady } from "./use-form-ready";
 import { useEffect, useRef, useState } from "react";
 import { BracketView } from "./bracket-view";
 import { RegistrationShare } from "./registration-share";
@@ -70,6 +72,10 @@ export function TournamentWorkspace({
   );
   const divisionId = classFilters.selected;
   const publicView = publicEndpoint || !snapshot.permissions.length;
+  // A URL preference survives reloads on this event and never supplies staff authority.
+  const query = useSearchParams();
+  const ready = useFormReady();
+  const dayMode = !publicView && query.get("mode") === "day";
   const [selectedPerson, setSelectedPerson] = useState(""),
     [feedback, setFeedback] = useState("");
   const [preview, setPreview] = useState<{
@@ -286,7 +292,34 @@ export function TournamentWorkspace({
           ? [{ id: "share", label: "Share & QR" }]
           : []),
       ];
-  const activeTab = tabs.some((item) => item.id === tab) ? tab : "overview";
+  const dayTabs = [
+    "overview",
+    "registration",
+    "entrants",
+    "brackets",
+    "tables",
+    "share",
+  ];
+  const visibleTabs = dayMode
+    ? tabs.filter((item) => dayTabs.includes(item.id))
+    : tabs;
+  const activeTab = visibleTabs.some((item) => item.id === tab)
+    ? tab
+    : "overview";
+  function toggleDayMode() {
+    const url = new URL(location.href);
+    if (dayMode) url.searchParams.delete("mode");
+    else {
+      url.searchParams.set("mode", "day");
+      // Keep an operational tab and its in-progress inputs mounted when switching layouts.
+      if (!dayTabs.includes(activeTab)) {
+        setTab("overview");
+        url.searchParams.set("view", "overview");
+      }
+    }
+    // A fresh state lets Next synchronize useSearchParams with this same-document URL update.
+    history.replaceState(null, "", url);
+  }
   function navigate(next: string) {
     setTab(next);
     const url = new URL(location.href);
@@ -294,7 +327,7 @@ export function TournamentWorkspace({
     history.replaceState(history.state, "", url);
   }
   return (
-    <div className="stack tournament-workspace">
+    <div className="stack tournament-workspace" data-day-mode={dayMode}>
       <section className="event-heading">
         <div>
           <span className="tag">{event.status.replaceAll("_", " ")}</span>
@@ -305,14 +338,31 @@ export function TournamentWorkspace({
           <p>{event.venue}</p>
         </div>
         <div className="toolbar">
-          {!publicView &&
+          {!publicView && (
+            <button
+              type="button"
+              className="button day-mode-switch"
+              role="switch"
+              disabled={!ready}
+              aria-checked={dayMode}
+              onClick={toggleDayMode}
+            >
+              <span className="day-switch-track" aria-hidden="true" />{" "}
+              Tournament day mode
+            </button>
+          )}
+          {dayMode && (
+            <span className="muted day-operator">Operating as {actorName}</span>
+          )}
+          {!dayMode &&
+            !publicView &&
             event.published_at &&
             event.visibility !== "private" && (
               <Link className="button" href={`/t/${event.id}`}>
                 Open public event
               </Link>
             )}
-          {can("tournament.export") && (
+          {!dayMode && can("tournament.export") && (
             <>
               <a
                 className="button"
@@ -351,13 +401,14 @@ export function TournamentWorkspace({
           {notice}
         </p>
       )}
-      {snapshot.legacy && activeTab === "overview" && (
+      {!dayMode && snapshot.legacy && activeTab === "overview" && (
         <LegacyHistory archive={snapshot.legacy} />
       )}
       <nav className="event-tabs" aria-label="Tournament areas">
-        {tabs.map((item) => (
+        {visibleTabs.map((item) => (
           <button
             className={activeTab === item.id ? "active" : ""}
+            aria-current={activeTab === item.id ? "page" : undefined}
             key={item.id}
             onClick={() => navigate(item.id)}
           >
@@ -374,6 +425,7 @@ export function TournamentWorkspace({
             clock={clock}
             mutate={mutate}
             navigate={navigate}
+            showSetup={!dayMode}
           />
         )}
       {activeTab === "entrants" && (
@@ -432,28 +484,30 @@ export function TournamentWorkspace({
               </section>
             )}
           </div>
-          <section className="card">
-            <h2>About the tournament</h2>
-            <p className="preserve-lines">
-              {event.description ||
-                (snapshot.ownedRegistrationOnly
-                  ? "Your registration is managed by the promoter. Open Registration to review your class entries and check-in status."
-                  : "Choose Registration for class availability, or follow the brackets and live tables.")}
-            </p>
-            <p>
-              {event.registration_closes_at
-                ? `Registration deadline: ${when(event.registration_closes_at, event.time_zone)}`
-                : "Registration availability is controlled by the promoter."}
-            </p>
-            {publicView && (
-              <button
-                className="button primary"
-                onClick={() => setTab("registration")}
-              >
-                View registration
-              </button>
-            )}
-          </section>
+          {!dayMode && (
+            <section className="card">
+              <h2>About the tournament</h2>
+              <p className="preserve-lines">
+                {event.description ||
+                  (snapshot.ownedRegistrationOnly
+                    ? "Your registration is managed by the promoter. Open Registration to review your class entries and check-in status."
+                    : "Choose Registration for class availability, or follow the brackets and live tables.")}
+              </p>
+              <p>
+                {event.registration_closes_at
+                  ? `Registration deadline: ${when(event.registration_closes_at, event.time_zone)}`
+                  : "Registration availability is controlled by the promoter."}
+              </p>
+              {publicView && (
+                <button
+                  className="button primary"
+                  onClick={() => setTab("registration")}
+                >
+                  View registration
+                </button>
+              )}
+            </section>
+          )}
           {can("tournament.publish") && (
             <TournamentStatusControls
               event={event}
@@ -1306,7 +1360,8 @@ export function TournamentWorkspace({
           🏆 {feedback}
         </div>
       )}
-      {!publicView &&
+      {!dayMode &&
+        !publicView &&
         can("tournament.delete") &&
         ["overview", "settings"].includes(activeTab) && (
           <DeleteTournament
