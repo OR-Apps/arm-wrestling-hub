@@ -301,3 +301,7 @@ The additive migration 20261201041000_workspace_navigation.sql seeds three publi
 
 Local validation passed 230 units, the 12-check roadmap/navigation database suite, lint, a production build and both targeted Chromium workflows. The browser checks cover saving and restoring each switch, public mobile navigation, the dashboard manager switch, refresh and event-day controls. The pinned Next.js build reported a security advisory during validation. Production remains on v0.9.1.
 Prepared v0.9.2 for the owner-requested navigation rollout. The release requires all 24 production migration fingerprints to match before adding the independent navigation migration.
+
+## Dashboard overview action
+
+Removed the Open promoters shortcut from the signed-in dashboard. The existing administrator browser flow checks its absence and the destinations for Open tournaments and Complete your profile.

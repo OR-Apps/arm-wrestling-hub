@@ -375,9 +375,6 @@ export default async function Screen({
             <Link className="button primary" href="/tournaments">
               Open tournaments →
             </Link>
-            <Link className="button primary" href="/organizations">
-              Open promoters →
-            </Link>
             <Link className="button" href="/profile">
               Complete your profile
             </Link>

@@ -76,6 +76,17 @@ test("admin login, audited workspace and private server cookies", async ({
   context,
 }) => {
   await signIn(page, "admin");
+  const overview = page.getByRole("main");
+  // Check the overview actions independently of administrator-configured navigation.
+  await expect(
+    overview.getByRole("link", { name: /Open tournaments/ }),
+  ).toHaveAttribute("href", "/tournaments");
+  await expect(
+    overview.getByRole("link", { name: /Open promoters/i }),
+  ).toHaveCount(0);
+  await expect(
+    overview.getByRole("link", { name: "Complete your profile" }),
+  ).toHaveAttribute("href", "/profile");
   await page
     .getByRole("link", { name: "Administration", exact: true })
     .first()
