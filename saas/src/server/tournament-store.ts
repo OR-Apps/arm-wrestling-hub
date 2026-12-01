@@ -6,6 +6,7 @@ import { withIdentity, type Identity } from "./actor-context";
 import { HttpError } from "./http-errors";
 import { capabilities } from "../contracts/tournaments";
 import { competitionDivision } from "../domain/tournament-classes";
+import { readyMatches, type ReadyBoard } from "../domain/ready-matches";
 import type {
   EventSnapshot,
   Tournament,
@@ -20,6 +21,27 @@ import type {
 export const readReason = (actor: Identity, action: string) =>
   actor.support?.reason ??
   (actor.is_platform_admin ? `Platform administrator: ${action}` : null);
+
+// Load names, draws and holds in one committed snapshot using only spectator projections.
+async function publishedCompetition(client: PoolClient, eventId: string) {
+  const data = (
+    await client.query(
+      "select private.public_snapshot($1) || jsonb_build_object('queueHolds', private.public_queue_holds($1)) as snapshot",
+      [eventId],
+    )
+  ).rows[0]?.snapshot;
+  if (!data) throw new HttpError(404, "Not found.");
+  return data;
+}
+export async function publicReadyBoard(eventId: string): Promise<ReadyBoard> {
+  return withActor(null, null, async (client) => {
+    const snapshot = await publishedCompetition(client, eventId);
+    return {
+      tournament: snapshot.tournament.name,
+      matches: readyMatches(snapshot),
+    };
+  });
+}
 export async function permission(
   client: PoolClient,
   eventId: string,
@@ -285,10 +307,7 @@ async function publicSnapshot(
   eventId: string,
   actorId?: string,
 ): Promise<EventSnapshot> {
-  const data = (
-    await client.query("select private.public_snapshot($1) snapshot", [eventId])
-  ).rows[0]?.snapshot;
-  if (!data) throw new HttpError(404, "Not found.");
+  const data = await publishedCompetition(client, eventId);
   const own = actorId
     ? (
         await client.query(

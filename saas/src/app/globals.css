@@ -1095,6 +1095,36 @@ body:has(.support-banner) .sidebar {
   display: block;
   font-weight: 400;
 }
+/* Scale the dedicated venue screen for phones and TVs without changing the staff workspace. */
+.ready-match-heading {
+  flex-wrap: wrap;
+}
+.ready-match-display {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 64px);
+  overflow-wrap: anywhere;
+}
+.ready-match-display h1 {
+  font-size: clamp(1.8rem, 4vw, 4rem);
+  line-height: 1.08;
+}
+.ready-match-display .queue-list {
+  margin-top: 1.5rem;
+  padding-left: 1.8em;
+  font-size: clamp(1.35rem, 3vw, 3rem);
+}
+.ready-match-display li::marker {
+  color: var(--accent);
+}
+.ready-match-display small {
+  color: var(--muted);
+  font-size: 0.65em;
+}
+.ready-match-display p,
+.ready-match-display [role="status"] {
+  font-size: clamp(1rem, 1.8vw, 1.6rem);
+}
 .bracket-scroll {
   overflow: auto;
   max-height: 780px;

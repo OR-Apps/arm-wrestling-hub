@@ -112,6 +112,7 @@ export type EventSnapshot = {
   entries: Entry[];
   brackets: Bracket[];
   tables: TableCall[];
+  queueHolds?: Pick<TableCall, "bracket_id" | "node_key">[];
   staff: {
     user_id: string;
     display_name?: string;
