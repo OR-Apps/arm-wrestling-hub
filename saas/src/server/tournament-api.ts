@@ -17,6 +17,7 @@ import { authRateLimit, HttpError, json } from "./http";
 import {
   eventList,
   eventSnapshot,
+  publicReadyBoard,
   audit,
   permission,
   readReason,
@@ -243,8 +244,9 @@ async function snapshotResponse(
   eventId: string,
   actor: Identity | null,
   request: Request,
-  publicOnly = false,
+  view: "workspace" | "public" | "ready-matches" = "workspace",
 ) {
+  const publicOnly = view !== "workspace";
   const read = async (client: import("pg").PoolClient) => {
     const row = (
       await client.query(
@@ -266,7 +268,8 @@ async function snapshotResponse(
             .map((item) => (item.allowed ? "1" : "0"))
             .join("")
         : "public";
-    return `"${row.revision}-${authority}-${actor?.id ?? "guest"}-${actor?.support?.id ?? "ordinary"}"`;
+    const scope = view === "ready-matches" ? `ready-matches-${eventId}-` : "";
+    return `"${scope}${row.revision}-${authority}-${actor?.id ?? "guest"}-${actor?.support?.id ?? "ordinary"}"`;
   };
   const etag = actor
     ? await withIdentity(actor, readReason(actor, "tournament revision"), read)
@@ -276,17 +279,39 @@ async function snapshotResponse(
       status: 304,
       headers: { ETag: etag, "Cache-Control": "private, no-store" },
     });
-  const response = json(await eventSnapshot(eventId, actor, publicOnly));
+  const response = json(
+    view === "ready-matches"
+      ? await publicReadyBoard(eventId)
+      : await eventSnapshot(eventId, actor, publicOnly),
+  );
   response.headers.set("ETag", etag);
   return response;
 }
 export async function tournamentGet(path: string[], request: Request) {
+  // Always read as a spectator, including when the display is launched by an administrator.
+  if (
+    path.length === 4 &&
+    path[0] === "public" &&
+    path[1] === "tournaments" &&
+    path[3] === "ready-matches"
+  )
+    return snapshotResponse(
+      uuidSchema.parse(path[2]),
+      null,
+      request,
+      "ready-matches",
+    );
   const url = new URL(request.url),
     actor = await currentIdentity();
   if (path.join("/") === "public/tournaments")
     return json(await eventList(null, true));
   if (path[0] === "public" && path[1] === "tournaments" && path.length === 3)
-    return snapshotResponse(uuidSchema.parse(path[2]), actor, request, true);
+    return snapshotResponse(
+      uuidSchema.parse(path[2]),
+      actor,
+      request,
+      "public",
+    );
   if (path.join("/") === "tournaments")
     return json(await eventList(needed(actor)));
   if (path.join("/") === "tournaments/trash")

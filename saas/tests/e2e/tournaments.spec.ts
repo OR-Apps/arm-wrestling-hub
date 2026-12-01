@@ -87,6 +87,8 @@ test("create, share, register and operate an event across both arms", async ({
   page,
   browser,
 }) => {
+  // Includes multiple live poll intervals and two independently visible browser windows.
+  test.setTimeout(90000);
   test.setTimeout(150000);
   const data = await fixture(),
     admin = data.users.find((u) => u.name === "admin")!,
@@ -104,6 +106,8 @@ test("create, share, register and operate an event across both arms", async ({
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/);
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
+  const boardApi = `/api/v1/public/tournaments/${id}/ready-matches`;
+  expect((await page.request.get(boardApi)).status()).toBe(404);
   await page.getByRole("button", { name: "Classes", exact: true }).click();
   await page.getByLabel("Class name", { exact: true }).fill("Browser Open");
   await page.getByRole("button", { name: "Add class", exact: true }).click();
@@ -265,6 +269,44 @@ test("create, share, register and operate an event across both arms", async ({
   await expect(page.locator(".connection-badge")).toContainText(
     `revision ${(await snapshot(page.request, id)).tournament.revision}`,
   );
+  // Leave matches in the waiting list so the second window can observe the scored bout advance.
+  await command(page.request, id, {
+    type: "table.configure",
+    tableCount: 1,
+    autoAssign: false,
+    reason: "Exercise live waiting-match display",
+  });
+  await page
+    .getByRole("button", { name: "Announcer & tables", exact: true })
+    .click();
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Open display in new window" }).click();
+  const launched = await popup;
+  await expect(launched).toHaveURL(`${origin}/t/${id}/ready-matches`);
+  const display = await browser.newPage();
+  await display.goto(launched.url());
+  await launched.close();
+  const boardResponse = await display.request.get(boardApi);
+  expect(boardResponse.status()).toBe(200);
+  expect(
+    (
+      await display.request.get(boardApi, {
+        headers: { "If-None-Match": boardResponse.headers().etag },
+      })
+    ).status(),
+  ).toBe(304);
+  await expect(
+    display.getByRole("heading", { name: "Upcoming & ready matches" }),
+  ).toBeVisible();
+  await expect(
+    display.getByText("No matches are waiting for a table."),
+  ).toBeVisible();
+  await expect(display.getByRole("navigation")).toHaveCount(0);
+  await expect(display.getByRole("button")).toHaveCount(0);
+  await page.bringToFront();
+  await expect(page.locator(".connection-badge")).toContainText(
+    `revision ${(await snapshot(page.request, id)).tournament.revision}`,
+  );
   await page
     .getByRole("button", { name: "Bracket management", exact: true })
     .click();
@@ -290,6 +332,25 @@ test("create, share, register and operate an event across both arms", async ({
   const first = state.brackets
     .find((b) => b.id === bracketId)!
     .graph.nodes.find((n) => n.state === "ready")!;
+  await display.bringToFront();
+  const firstMatch = display
+    .getByRole("listitem")
+    .filter({ hasText: first.id });
+  await expect(firstMatch).toBeVisible({ timeout: 10000 });
+  await display.setViewportSize({ width: 320, height: 740 });
+  expect(
+    await display.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  ).toBe(true);
+  await display.context().setOffline(true);
+  await expect(display.getByRole("status")).toHaveText(/Connection lost/, {
+    timeout: 10000,
+  });
+  await expect(firstMatch).toBeVisible();
+  await display.context().setOffline(false);
+  await expect(display.getByRole("status")).toBeEmpty({ timeout: 10000 });
+  await page.bringToFront();
   await page
     .getByRole("button", {
       name: `Record ${state.participants.find((p) => p.id === first.p1)!.display_name} as winner of ${first.id}`,
@@ -304,6 +365,38 @@ test("create, share, register and operate an event across both arms", async ({
         )!.graph.decisions.length,
     )
     .toBe(1);
+  await display.bringToFront();
+  await expect(firstMatch).toHaveCount(0, { timeout: 10000 });
+  await expect(display.getByRole("listitem").first()).toBeVisible();
+  const advanced = (await snapshot(page.request, id)).brackets
+    .find((b) => b.id === bracketId)!
+    .graph.nodes.find((n) => n.state === "ready")!;
+  const advancedRow = display
+    .getByRole("listitem")
+    .filter({ hasText: advanced.id });
+  await expect(advancedRow).toBeVisible();
+  await command(page.request, id, {
+    type: "table.assign",
+    bracketId,
+    nodeKey: advanced.id,
+    tableNumber: 1,
+  });
+  await expect(advancedRow).toHaveCount(0, { timeout: 10000 });
+  const assignment = (await snapshot(page.request, id)).tables.find(
+    (t) => t.node_key === advanced.id,
+  )!;
+  await command(page.request, id, {
+    type: "table.unassign",
+    assignmentId: assignment.id,
+  });
+  const held = await (await display.request.get(boardApi)).json();
+  expect(
+    held.matches.some(
+      (m: { key: string }) => m.key === `${bracketId}:${advanced.id}`,
+    ),
+  ).toBe(false);
+  await display.close();
+  await page.bringToFront();
   let sawReset = false;
   for (let iteration = 0; iteration < 10; iteration++) {
     state = await snapshot(page.request, id);

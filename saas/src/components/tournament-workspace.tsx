@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useFormReady } from "./use-form-ready";
 import { useEffect, useRef, useState } from "react";
 import { BracketView } from "./bracket-view";
+import { readyMatches } from "../domain/ready-matches";
+import { ReadyMatchList } from "./ready-match-list";
 import { RegistrationShare } from "./registration-share";
 import { LegacyHistory } from "./legacy-history";
 import { ParticipantLink } from "./puller-identity";
@@ -1249,58 +1251,27 @@ export function TournamentWorkspace({
             })}
           </div>
           <section className="card">
-            <h2>Upcoming & ready matches</h2>
+            <div className="table-title ready-match-heading">
+              <h2>Upcoming &amp; ready matches</h2>
+              {(publicView ||
+                (event.published_at &&
+                  event.status !== "draft" &&
+                  event.visibility !== "private")) && (
+                <a
+                  className="button"
+                  href={`/t/${event.id}/ready-matches`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open display in new window
+                </a>
+              )}
+            </div>
             <p className="muted">
               Automatic assignment avoids calling the same competitor to two
               tables, including across arms and classes.
             </p>
-            <ol className="queue-list">
-              {snapshot.brackets.flatMap((item) =>
-                item.graph.nodes
-                  .filter(
-                    (node) =>
-                      node.state === "ready" &&
-                      !snapshot.tables.some(
-                        (call) =>
-                          call.bracket_id === item.id &&
-                          call.node_key === node.id,
-                      ),
-                  )
-                  .map((node) => (
-                    <li key={`${item.id}:${node.id}`}>
-                      {node.p1 ? (
-                        <ParticipantLink id={node.p1}>
-                          {names.get(node.p1) ?? "Competitor"}
-                        </ParticipantLink>
-                      ) : (
-                        "Awaiting opponent"
-                      )}{" "}
-                      vs{" "}
-                      {node.p2 ? (
-                        <ParticipantLink id={node.p2}>
-                          {names.get(node.p2) ?? "Competitor"}
-                        </ParticipantLink>
-                      ) : (
-                        "Awaiting opponent"
-                      )}
-                      <small>
-                        {
-                          snapshot.divisions.find(
-                            (d) => d.id === item.division_id,
-                          )?.name
-                        }{" "}
-                        ·{" "}
-                        {
-                          snapshot.divisions.find(
-                            (d) => d.id === item.division_id,
-                          )?.arm
-                        }{" "}
-                        · {node.id}
-                      </small>
-                    </li>
-                  )),
-              )}
-            </ol>
+            <ReadyMatchList matches={readyMatches(snapshot)} linkProfiles />
           </section>
           {can("table.manage") && (
             <section className="card">

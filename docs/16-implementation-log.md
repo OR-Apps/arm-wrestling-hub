@@ -321,3 +321,9 @@ Removed the Open promoters shortcut, Your promoters count and Pending applicatio
 Prepared v0.9.4 for the tagged Render release. The local signed-in Chromium test confirmed the three removals and the tournament and profile destinations. It ran against a Webpack preview after the local Turbopack CSS worker exited. The release workflow validates the standard production build. The rollout uses the existing database schema.
 
 Share & QR now retrieves the existing registration URL automatically on every visit, including a direct link to the Share tab. The URL uses the immutable tournament ID, so previously printed flyers and saved links continue to work. Each visit checks current sharing permission and tournament visibility. The browser regression checks return navigation, retry after a failed read, refresh and decoded PNG/SVG downloads. This fix joins the dashboard change in v0.9.4.
+
+## Spectator ready-match display
+
+In Announcer & tables or public Live tables, choose **Open display in new window** beside Upcoming & ready matches. The link opens `/t/{id}/ready-matches` for published public and unlisted tournaments. The display reads the public projection even when a manager launches it. It checks committed revisions every 2.5 seconds while visible and on focus. Network interruption keeps the last list with a connection warning. Loss of publication clears the list.
+
+Both screens derive waiting matches from ready bracket nodes and exclude assigned and held bouts. Migration `20261201185922_public_queue_holds.sql` exposes only the bracket and match keys of held bouts through a publication-checked function granted to the restricted app runtime. The published-event check, public name consent and table/scoring commands use their existing rules. The full tournament browser test covers the new window, anonymous viewing, score advancement, assignment and holds. The requested release is v0.9.5.

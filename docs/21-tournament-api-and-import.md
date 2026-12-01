@@ -25,6 +25,7 @@ All paths below are relative to `/api/v1`.
 | POST `/tournaments/{id}/register` | Verified self-registration; atomic multi-class/arm input, consent/waiver version, configured eligibility/capacity/waitlist checks. |
 | POST `/tournaments/{id}/registration-accounts/search` | Current event registration managers search eligible active names, including unlisted accounts. Bounded/paginated/throttled; no contact or Auth IDs, no-store, no raw query in audit. No idempotency key required. |
 | GET `/public/tournaments` | Public discovery; excludes drafts, private and unlisted events. |
+| GET `/public/tournaments/{id}/ready-matches` | Spectator TV feed for published public or unlisted events. Returns the tournament name and waiting match list with consent-filtered names, class, arm and match key. Checks publication before conditional 304 responses. |
 | GET `/public/tournaments/{id}` | Published public/unlisted projection, including privacy-filtered committed updates. Staff/account/eligibility details excluded. |
 | GET `/tournaments/{id}/participants/{participantId}` | Explicit private eligibility read, owned participant or registration manager; audited. |
 | GET `/tournaments/{id}/registration-share` | Authorized official link/QR metadata; published public/unlisted event only. |
