@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DataForm, options, reasonField, usePost } from "./data-form";
+import { ManagedPasswordReset } from "./managed-password-reset";
 
 export type ManagedUser = {
   id: string;
@@ -123,8 +124,7 @@ export function UserDirectory({
           <section className="card">
             <h2>Manage {selected.display_name}</h2>
             <p className="muted">
-              {selected.email}. Email/password changes stay in the account
-              security flow. Deactivation removes access without deleting
+              {selected.email}. Deactivation removes access without deleting
               tournament history.
             </p>
             <DataForm
@@ -161,6 +161,7 @@ export function UserDirectory({
               }}
             />
           </section>
+          <ManagedPasswordReset key={selected.id} user={selected} />
           <section className="card">
             <h2>Promoter membership</h2>
             <p className="muted">

@@ -36,3 +36,8 @@ max_frequency = "1s"
 email_sent = 100
 [analytics]
 enabled = false
+
+# One-use server-issued tickets authorize this worker independently of browser JWTs.
+[functions.admin-password-reset]
+verify_jwt = false
+entrypoint = "./functions/admin-password-reset/index.js"

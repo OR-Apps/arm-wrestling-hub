@@ -528,6 +528,19 @@ test("administrator can manage users and perform audited support actions", async
   expect(cookies.find((c) => c.name === "hub-support")?.httpOnly).toBe(true);
   expect((await page.request.get("/api/v1/me")).ok()).toBe(true);
   expect((await page.request.get("/api/v1/profile")).status()).toBe(403);
+  // The real operator's authority cannot be used to reset another account while impersonating.
+  expect(
+    (
+      await page.request.post(`/api/v1/users/${athlete.id}/password-reset`, {
+        headers: { Origin: origin },
+        data: {
+          method: "email",
+          expectedVersion: 1,
+          reason: "Support boundary test",
+        },
+      })
+    ).status(),
+  ).toBe(404);
   expect(
     (
       await page.request.post("/api/v1/auth/password", {

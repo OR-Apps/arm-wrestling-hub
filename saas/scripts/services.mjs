@@ -9,7 +9,7 @@ try {
       "node_modules/supabase/dist/supabase.js",
       "start",
       "-x",
-      "storage-api,imgproxy,realtime,studio,edge-runtime,logflare,vector,supavisor",
+      "storage-api,imgproxy,realtime,studio,logflare,vector,supavisor",
     ],
     { stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
   );

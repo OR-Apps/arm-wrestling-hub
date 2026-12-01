@@ -23,9 +23,9 @@ export default async function Users() {
       eyebrow="PLATFORM ADMINISTRATION"
     >
       <p className="notice">
-        Manage activation and roles here. Sensitive changes and starting support
-        require a recent sign-in; every support session records the real
-        administrator.
+        Manage activation, roles and password resets here. Sensitive changes and
+        starting support require a recent sign-in; every support session records
+        the real administrator.
       </p>
       <UserDirectory
         initial={result.rows}
