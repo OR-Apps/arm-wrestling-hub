@@ -1,6 +1,6 @@
 {
-  "checks": 11,
-  "passed": 11,
+  "checks": 12,
+  "passed": 12,
   "realPostgreSQL": true,
   "followEmails": "backlog-disabled",
   "sourceFoldersRequired": false,

@@ -19,6 +19,13 @@ import { myPuller, myAffiliations } from "@/server/pullers";
 import { promoterDirectory } from "@/server/promoters";
 import { phoneCountries } from "@/domain/contact-phone";
 import { ownBirthDate } from "@/server/private-profile";
+import {
+  alphaWorkspaces,
+  hiddenWorkspaces,
+  managerMode,
+  operatorKey,
+} from "@/server/workspace-navigation";
+import { WorkspaceVisibility } from "@/components/workspace-visibility";
 
 export const dynamic = "force-dynamic";
 const birthDateField: Field = {
@@ -263,6 +270,8 @@ export default async function Screen({
     );
   }
   const actor = await requireIdentity();
+  if (screen === "dashboard" && (await managerMode(actor)))
+    redirect("/tournaments?scope=manage");
   if (screen === "reset-password")
     return (
       <Shell actor={actor} title="Choose a new password">
@@ -499,6 +508,7 @@ export default async function Screen({
       </Shell>
     );
   if (!actor.is_platform_admin) notFound();
+  const hidden = await hiddenWorkspaces().catch(() => null);
   const audits = await withIdentity(
     actor,
     "Platform administrator audit review",
@@ -524,6 +534,28 @@ export default async function Screen({
         immediately removes ordinary staff access.
       </p>
       <div className="stack">
+        <section className="card stack">
+          <h2>Workspace navigation</h2>
+          <p>
+            Choose which alpha workspaces appear in the desktop and mobile menus
+            site-wide. Direct links keep working.
+          </p>
+          {hidden ? (
+            alphaWorkspaces.map(({ path, label }) => (
+              <WorkspaceVisibility
+                key={path}
+                path={path}
+                label={label}
+                operator={operatorKey(actor)}
+                visible={!hidden.has(path)}
+              />
+            ))
+          ) : (
+            <p role="status">
+              Navigation settings are unavailable. Reload to try again.
+            </p>
+          )}
+        </section>
         <section className="card">
           <h2>Promoter applications</h2>
           {data.applications

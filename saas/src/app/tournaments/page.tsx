@@ -5,6 +5,7 @@ import { currentIdentity } from "@/server/identity";
 import { eventList, creatablePromoters } from "@/server/tournament-store";
 import { tournamentTrash } from "@/server/tournament-trash";
 import { tournamentAvailability } from "@/domain/tournament-lifecycle";
+import { managerMode } from "@/server/workspace-navigation";
 
 export const dynamic = "force-dynamic";
 // Browse is the default for every account; private staff/entry lists and recoverable Trash remain explicit scopes.
@@ -15,10 +16,14 @@ export default async function Tournaments({
 }) {
   const actor = await currentIdentity(),
     query = await searchParams;
+  const managing = await managerMode(actor);
   const scope =
-    actor && ["all", "entries", "manage", "trash"].includes(String(query.scope))
-      ? String(query.scope)
-      : "browse";
+    managing && query.scope !== "trash"
+      ? "manage"
+      : actor &&
+          ["all", "entries", "manage", "trash"].includes(String(query.scope))
+        ? String(query.scope)
+        : "browse";
   const [events, promoters, trashed] = await Promise.all([
     scope === "trash"
       ? Promise.resolve([])
@@ -55,16 +60,20 @@ export default async function Tournaments({
     <Shell actor={actor} title="Tournaments" eyebrow="YOUR NEXT MATCH">
       <div className="stack">
         <nav className="toolbar" aria-label="Tournament lists">
-          {lists.map(([value, label]) => (
-            <Link
-              key={value}
-              className={`button ${scope === value ? "primary" : "quiet"}`}
-              aria-current={scope === value ? "page" : undefined}
-              href={`/tournaments?scope=${value}${selected ? `&promoter=${selected}` : ""}`}
-            >
-              {label}
-            </Link>
-          ))}
+          {lists
+            .filter(
+              ([value]) => !managing || value === "manage" || value === "trash",
+            )
+            .map(([value, label]) => (
+              <Link
+                key={value}
+                className={`button ${scope === value ? "primary" : "quiet"}`}
+                aria-current={scope === value ? "page" : undefined}
+                href={`/tournaments?scope=${value}${selected ? `&promoter=${selected}` : ""}`}
+              >
+                {label}
+              </Link>
+            ))}
         </nav>
         {promoters.length > 0 && (
           <div className="toolbar">
@@ -156,18 +165,22 @@ export default async function Tournaments({
             {!filtered.length && (
               <section className="card">
                 <h2>
-                  {scope === "browse"
-                    ? query.registration === "open"
-                      ? "No tournaments with open registration"
-                      : "No public tournaments yet"
-                    : "No tournaments here yet"}
+                  {managing
+                    ? "No staff tournaments here yet"
+                    : scope === "browse"
+                      ? query.registration === "open"
+                        ? "No tournaments with open registration"
+                        : "No public tournaments yet"
+                      : "No tournaments here yet"}
                 </h2>
                 <p>
-                  {scope === "browse"
-                    ? "Promoters must publish an event and open registration before pullers can join. Unlisted tournaments use a direct registration link."
-                    : "Create an event for a promoter you manage, or browse public tournaments to register."}
+                  {managing
+                    ? "Tournaments you are assigned to manage appear in Staff workspaces."
+                    : scope === "browse"
+                      ? "Promoters must publish an event and open registration before pullers can join. Unlisted tournaments use a direct registration link."
+                      : "Create an event for a promoter you manage, or browse public tournaments to register."}
                 </p>
-                {scope !== "browse" && (
+                {!managing && scope !== "browse" && (
                   <Link className="button" href="/tournaments?scope=browse">
                     Find tournaments
                   </Link>

@@ -46,6 +46,61 @@ async function check(name: string, fn: () => Promise<void>) {
 }
 try {
   await check(
+    "public navigation flags are readable but only a real administrator may update them",
+    async () => {
+      for (const id of [null, athlete.id]) {
+        await withActor(id, "Navigation policy test", async (client) => {
+          assert.equal(
+            (await client.query("select path from app.workspace_navigation"))
+              .rowCount,
+            3,
+          );
+          assert.equal(
+            (
+              await client.query(
+                "update app.workspace_navigation set visible=visible where path='/pullers'",
+              )
+            ).rowCount,
+            0,
+          );
+        });
+      }
+      await withIdentity(admin, "Navigation policy test", async (client) => {
+        assert.equal(
+          (
+            await client.query(
+              "update app.workspace_navigation set visible=visible where path='/pullers'",
+            )
+          ).rowCount,
+          1,
+        );
+        // Even an administrator actor cannot write under a support context.
+        await client.query("select set_config('app.support_id',$1,true)", [
+          randomUUID(),
+        ]);
+        assert.equal(
+          (
+            await client.query(
+              "update app.workspace_navigation set visible=visible where path='/pullers'",
+            )
+          ).rowCount,
+          0,
+        );
+      });
+      for (const role of ["anon", "authenticated"]) {
+        assert.equal(
+          (
+            await db.query(
+              "select has_table_privilege($1,'app.workspace_navigation','SELECT') or has_column_privilege($1,'app.workspace_navigation','visible','UPDATE') as granted",
+              [role],
+            )
+          ).rows[0].granted,
+          false,
+        );
+      }
+    },
+  );
+  await check(
     "seed preserves edits and the explicit email backlog",
     async () => {
       const result = spawnSync(

@@ -426,6 +426,63 @@ test("create, share, register and operate an event across both arms", async ({
   ).toBe(true);
 });
 
+// Site navigation is shared across sessions; manager mode only focuses the current operator's browser.
+test("administrator workspace visibility and personal manager mode", async ({
+  page,
+  browser,
+}) => {
+  const data = await fixture();
+  await signIn(
+    page,
+    data.users.find((user) => user.name === "admin")!,
+  );
+  const manager = page.getByRole("switch", { name: "Tournament manager mode" });
+  await manager.click();
+  await expect(page).toHaveURL(/scope=manage/);
+  await expect(manager).toBeChecked();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeHidden();
+  await page.reload();
+  await expect(manager).toBeChecked();
+  await manager.click();
+  await expect(manager).not.toBeChecked();
+  await page.goto("/admin");
+  const visitor = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    for (const label of ["Pullers", "Promoters", "Challenges"]) {
+      const toggle = page.getByRole("switch", { name: label, exact: true });
+      const originallyShown = await toggle.isChecked();
+      try {
+        await toggle.click();
+        await expect(toggle).toBeChecked({ checked: !originallyShown });
+        await expect(
+          page
+            .getByRole("navigation", { name: "Main navigation" })
+            .getByRole("link", { name: label, exact: true }),
+        ).toHaveCount(originallyShown ? 0 : 1);
+        if (label !== "Challenges") {
+          await visitor.goto("/roadmap");
+          await expect(
+            visitor
+              .getByRole("navigation", { name: "Mobile navigation" })
+              .getByRole("link", { name: label, exact: true }),
+          ).toHaveCount(originallyShown ? 0 : 1);
+        }
+      } finally {
+        await page.reload();
+        if ((await toggle.isChecked()) !== originallyShown)
+          await toggle.click();
+        await expect(toggle).toBeChecked({ checked: originallyShown });
+      }
+    }
+  } finally {
+    await visitor.close();
+  }
+});
+
 // Support acts with current subject permissions, attributes writes, and rejects stale tabs after exit or expiry.
 test("administrator can manage users and perform audited support actions", async ({
   page,

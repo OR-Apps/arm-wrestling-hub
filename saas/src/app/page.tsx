@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { ShieldCheck, UsersRound, Trophy } from "lucide-react";
 import { Shell } from "@/components/shell";
+import { currentIdentity } from "@/server/identity";
+import { managerMode } from "@/server/workspace-navigation";
+import { redirect } from "next/navigation";
 
 // Public discovery leads to actual published events rather than invented sample tournament data.
-export default function Home() {
+export default async function Home() {
+  const actor = await currentIdentity();
+  if (await managerMode(actor)) redirect("/tournaments?scope=manage");
   return (
     <Shell
+      actor={actor}
       title="Your community. Your competition."
       eyebrow="ARM WRESTLING HUB"
     >
