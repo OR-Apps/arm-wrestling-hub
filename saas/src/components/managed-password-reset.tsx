@@ -71,9 +71,11 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
       {user.status === "active" ? (
         <form method="post" className="action-form" onSubmit={submit}>
           <fieldset disabled={!ready || pending} className="action-fields">
-            <label>
-              Reset method
+            {/* The shared field layout keeps labels above controls, including on phones. */}
+            <div className="field">
+              <label htmlFor="managed-reset-method">Reset method</label>
               <select
+                id="managed-reset-method"
                 value={method}
                 onChange={(e) => {
                   setMethod(e.target.value === "direct" ? "direct" : "email");
@@ -84,12 +86,13 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
                 <option value="email">Email a reset link</option>
                 <option value="direct">Set a new password</option>
               </select>
-            </label>
+            </div>
             {method === "direct" && (
               <>
-                <label>
-                  New password
+                <div className="field">
+                  <label htmlFor="managed-reset-password">New password</label>
                   <input
+                    id="managed-reset-password"
                     name="password"
                     type="password"
                     autoComplete="new-password"
@@ -97,10 +100,13 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
                     maxLength={128}
                     required
                   />
-                </label>
-                <label>
-                  Confirm new password
+                </div>
+                <div className="field">
+                  <label htmlFor="managed-reset-confirmation">
+                    Confirm new password
+                  </label>
                   <input
+                    id="managed-reset-confirmation"
                     name="confirmation"
                     type="password"
                     autoComplete="new-password"
@@ -108,18 +114,29 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
                     maxLength={128}
                     required
                   />
-                </label>
+                </div>
                 <small>
                   Use at least 12 characters. The new password takes effect
                   immediately.
                 </small>
               </>
             )}
-            <label>
-              Reason for password reset
-              <input name="reason" minLength={8} maxLength={500} required />
-            </label>
-            <small>The reason is recorded in the audit history.</small>
+            <div className="field">
+              <label htmlFor="managed-reset-reason">
+                Reason for password reset
+              </label>
+              <input
+                id="managed-reset-reason"
+                name="reason"
+                minLength={8}
+                maxLength={500}
+                aria-describedby="managed-reset-reason-hint"
+                required
+              />
+              <small id="managed-reset-reason-hint">
+                The reason is recorded in the audit history.
+              </small>
+            </div>
             <button type="submit" className="button primary">
               {pending
                 ? "Submitting…"
