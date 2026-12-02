@@ -147,6 +147,10 @@ test("create, share, register and operate an event across both arms", async ({
     await page
       .getByLabel("Competitor display name", { exact: true })
       .fill(name);
+    for (const summary of await page
+      .locator(".registration-division:not([open]) summary")
+      .all())
+      await summary.click();
     for (const checkbox of await page.locator(".division-picker input").all())
       await checkbox.check();
     await page
@@ -236,6 +240,7 @@ test("create, share, register and operate an event across both arms", async ({
     await entrantPage
       .getByLabel("Birth date (private, when age rules apply)", { exact: true })
       .fill("02292000");
+    await entrantPage.locator(".registration-division summary").click();
     await entrantPage
       .locator(".division-picker label")
       .filter({ hasText: "Right arm" })

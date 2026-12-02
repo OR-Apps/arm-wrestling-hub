@@ -119,7 +119,7 @@ export const registrationSchema = z
     birthDate: z.union([z.iso.date(), z.literal("")]).default(""),
     weight: optionalNumber,
     weightUnit: z.enum(["lb", "kg"]).default("lb"),
-    category: z.enum(["Men", "Women", "Open"]).default("Open"),
+    category: z.enum(["Men", "Women", "Open", "Youth"]).default("Open"),
     allowWaitlist: bool.default(true),
   })
   .strict()

@@ -333,3 +333,11 @@ Both screens derive waiting matches from ready bracket nodes and exclude assigne
 In tournament setup and **Classes → Add default weight sets**, the fourth Pro/Open and Amateur option adds the men's classes 0–155, 156–176, 177–190, 191–210, 211–231 and 232+ lb. A third Masters option adds 0–198 and 199+ lb with a minimum age of 45 on the event date. Choose each division and the desired arms. The catalog uses the existing exclusive lower and inclusive upper cutoffs for fractional weigh-ins. Earlier presets stay available and the new choices require no data migration.
 
 Prepared v0.9.6 for the tagged Render release. All 14 tournament setup unit tests passed. Chromium checked the exact option order and ranges in the local wizard and saved a synthetic draft with 28 arm-specific classes: six men’s Pro/Open, six men’s Amateur and two Masters per arm.
+
+## Registration divisions and Youth eligibility
+
+Self-registration and the registration desk now ask for the eligibility declaration, birth date, weight and unit before class selection. Each offered division starts collapsed. Opening it shows weight classes with independently selectable arms. Its heading shows how many arms are selected even when folded. Custom divisions, entry status, capacity and draw locks use the event's existing class records.
+
+Youth is a private registration declaration. It requires a birth date so the existing event-date age and minor guardian checks can run. Promoters continue to set their own division age limits. Apply `20261202190000_youth_registration_declaration.sql` before releasing this version to Render.
+
+Local verification passed the production build, 233 unit tests and four Chromium flows covering walk-ins, existing accounts, public Youth registration and a tournament through both arms. The Youth flow saved both arms, reloaded the declaration and checked keyboard operation at 320, 430 and 1280 px. The walk-in flow checked that selections survive switching and collapsing divisions.

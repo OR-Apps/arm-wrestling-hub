@@ -46,10 +46,7 @@ test("create and open, browse and register, then delete and restore a tournament
   await page
     .getByRole("button", { name: "Select no preset classes", exact: true })
     .click();
-  await page.getByLabel("Include Pro/Open", { exact: true }).check();
-  await page
-    .getByLabel("Pro/Open weight set", { exact: true })
-    .selectOption("standard-154");
+  await page.getByLabel("Include Youth", { exact: true }).check();
   await page
     .getByRole("button", { name: "Continue to schedule & review", exact: true })
     .click();
@@ -88,14 +85,32 @@ test("create and open, browse and register, then delete and restore a tournament
       .getByLabel("Competitor display name", { exact: true })
       .fill("Publication browser puller");
     const current = await snapshot(page, id);
-    for (const division of current.divisions.filter(
-      (d) => Number(d.max_weight) === 154,
-    )) {
+    await puller.getByLabel("Eligibility declaration").selectOption("Youth");
+    await puller
+      .getByLabel(/Birth date \(private/)
+      .fill(`0101${new Date().getFullYear() - 12}`);
+    await puller.getByLabel(/Guardian name/).fill("Test guardian");
+    await puller.getByLabel(/Guardian confirms/).check();
+    // Keep every arm folded until requested, including at the narrowest supported width.
+    for (const width of [1280, 430, 320]) {
+      await puller.setViewportSize({ width, height: 900 });
+      const details = puller.locator(".registration-division");
+      await expect(details.locator("input").first()).toBeHidden();
+      await details.locator("summary").focus();
+      await puller.keyboard.press("Enter");
+      await expect(details.locator("input").first()).toBeVisible();
+      expect(
+        await puller.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await puller.keyboard.press("Enter");
+    }
+    await puller.locator(".registration-division summary").click();
+    for (const division of current.divisions) {
       await puller
-        .locator(".division-picker label")
-        .filter({ hasText: division.name })
-        .filter({ hasText: `${division.arm} arm` })
-        .getByRole("checkbox")
+        .getByRole("group", { name: division.name, exact: true })
+        .getByRole("checkbox", { name: new RegExp(division.arm + " arm") })
         .check();
     }
     await puller
@@ -116,6 +131,10 @@ test("create and open, browse and register, then delete and restore a tournament
     await expect
       .poll(async () => (await snapshot(page, id)).entries.length)
       .toBe(2);
+    await puller.reload();
+    await expect(puller.getByLabel("Eligibility declaration")).toHaveValue(
+      "Youth",
+    );
     await expect(
       puller.getByRole("heading", { name: "Delete tournament", exact: true }),
     ).toHaveCount(0);

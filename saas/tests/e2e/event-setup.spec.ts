@@ -153,11 +153,32 @@ test("visible event filters, preset setup, entrant review and pre-start reshuffl
     await page
       .getByLabel("Competitor display name", { exact: true })
       .fill(`Filter walk-in ${index + 1}`);
-    await pill(page, "Division", "Amateur");
-    await pill(page, "Weight", "176 lb");
-    await expect(page.locator(".division-picker input")).toHaveCount(2);
-    for (const box of await page.locator(".division-picker input").all())
-      await box.check();
+    const division = page
+      .locator(".registration-division")
+      .filter({ has: page.getByText("Amateur", { exact: true }) });
+    const summary = division.locator("summary");
+    const arms = division
+      .getByRole("group", { name: "Amateur — 176 lb", exact: true })
+      .getByRole("checkbox");
+    if (!(await division.evaluate((el) => el.hasAttribute("open"))))
+      await summary.click();
+    await expect(arms).toHaveCount(2);
+    for (const box of await arms.all()) await box.check();
+    await summary.click();
+    await expect(summary).toContainText("2 selected");
+    if (index === 0) {
+      // Working in another division must preserve both arms in the folded one.
+      const masters = page.locator(".registration-division").filter({
+        has: page.getByText("Masters", { exact: true }),
+      });
+      await masters.locator("summary").click();
+      const extraArm = masters.getByRole("checkbox").first();
+      await extraArm.check();
+      await expect(masters.locator("summary")).toContainText("1 selected");
+      await expect(summary).toContainText("2 selected");
+      await extraArm.uncheck();
+      await masters.locator("summary").click();
+    }
     await page
       .getByLabel("Weight (private, when weight rules apply)", { exact: true })
       .fill(String(weight));

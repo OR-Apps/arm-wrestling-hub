@@ -946,12 +946,12 @@ input[type="checkbox"] {
   accent-color: var(--primary);
 }
 .division-picker {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 .division-picker legend {
   padding: 0 8px;
@@ -967,6 +967,42 @@ input[type="checkbox"] {
 }
 .division-picker small {
   display: block;
+}
+/* Native disclosures retain keyboard navigation and checked arms while folded. */
+.registration-division {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+.registration-division summary {
+  cursor: pointer;
+  padding: 12px 4px;
+  min-height: 44px;
+}
+.registration-division summary small {
+  display: inline;
+  margin-inline-start: 12px;
+  color: var(--muted);
+}
+.registration-class-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+.registration-arm-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .registration-class-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .registration-arm-options {
+    grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  }
 }
 .roster-item {
   display: flex;
