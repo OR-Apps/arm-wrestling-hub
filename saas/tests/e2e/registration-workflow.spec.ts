@@ -151,6 +151,7 @@ test("promoter opens a draft and adds an existing account across both arms", asy
     .locator(".account-result")
     .filter({ hasText: data.target.name })
     .click();
+  await page.locator(".registration-division summary").click();
   for (const box of await page.locator(".division-picker input").all())
     await box.check();
   await page.getByLabel(/I accept this waiver/).check();

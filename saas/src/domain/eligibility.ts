@@ -92,6 +92,11 @@ export function validateEligibility(
     : null;
   if (age !== null && (age < 0 || age > 120))
     throw new Error("Enter a valid birth date.");
+  // Even an all-ages class needs a date for a Youth declaration so minor consent is checked.
+  if (registration.category === "Youth" && age === null)
+    throw new Error(
+      "Enter a birth date for the Youth eligibility declaration.",
+    );
   if (
     (division.minAge !== undefined || division.maxAge !== undefined) &&
     age === null

@@ -33,7 +33,7 @@ it("enforces explicit bounds, unit conversion and guardian confirmation", () => 
     publicDisplay: true,
     birthDate: "2010-10-25",
     weight: 100,
-    category: "Open",
+    category: "Youth",
   });
   const rules = {
     name: "Test class",
@@ -45,6 +45,17 @@ it("enforces explicit bounds, unit conversion and guardian confirmation", () => 
     maxWeight: 46,
   };
   expect(ageOn(input.birthDate, "2026-10-24")).toBe(15);
+  // Youth also requires a date on an unrestricted class and honors promoter-defined age limits.
+  expect(() =>
+    validateEligibility(
+      { ...input, birthDate: "" },
+      { ...rules, minAge: undefined, maxAge: undefined },
+      "2026-10-24",
+    ),
+  ).toThrow("birth date");
+  expect(() =>
+    validateEligibility(input, { ...rules, maxAge: 14 }, "2026-10-24"),
+  ).toThrow("configured range");
   expect(() => validateEligibility(input, rules, "2026-10-24")).toThrow(
     "guardian",
   );

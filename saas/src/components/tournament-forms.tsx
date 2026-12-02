@@ -22,7 +22,7 @@ import {
   defaultDivisions,
   divisionEligibility,
 } from "../domain/tournament-classes";
-import { ClassFilters, allClasses, matchesClass } from "./class-filters";
+import { RegistrationClassPicker } from "./registration-class-picker";
 
 export type Mutate = (
   command: TournamentCommand,
@@ -478,7 +478,6 @@ export function RegistrationForm({
   disabled?: boolean;
 }) {
   const ready = useFormReady();
-  const [classFilter, setClassFilter] = useState(allClasses);
   const [source, setSource] = useState<"account" | "walkin">("account");
   const [account, setAccount] = useState<RegistrationAccount | null>(null);
   const [detailsVersion, setDetailsVersion] = useState(0);
@@ -732,58 +731,6 @@ export function RegistrationForm({
             maxLength={150}
           />
         </div>
-        <ClassFilters
-          divisions={snapshot.divisions}
-          value={classFilter}
-          onChange={setClassFilter}
-        />
-        {selected.length > 0 && (
-          <p className="notice" role="status">
-            Selected:{" "}
-            {selected
-              .map((id) => snapshot.divisions.find((d) => d.id === id))
-              .filter(Boolean)
-              .map((d) => `${d!.name} · ${d!.arm}`)
-              .join("; ")}
-          </p>
-        )}
-        <fieldset className="division-picker">
-          <legend>Select classes and arms</legend>
-          {snapshot.divisions
-            .filter((d) => matchesClass(d, classFilter))
-            .map((d) => {
-              const enrolled = existing.find((e) => e.division_id === d.id),
-                locked = blocked.has(d.id);
-              return (
-                <label key={d.id} className={locked || enrolled ? "muted" : ""}>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(d.id)}
-                    disabled={!!enrolled || locked}
-                    onChange={(event) =>
-                      setSelected(
-                        event.target.checked
-                          ? [...selected, d.id]
-                          : selected.filter((id) => id !== d.id),
-                      )
-                    }
-                  />
-                  <span>
-                    {d.name}
-                    <small>
-                      {d.arm} arm · {d.registered ?? 0}
-                      {d.capacity ? `/${d.capacity}` : ""} registered
-                      {enrolled
-                        ? ` · ${enrolled.status}`
-                        : locked
-                          ? " · draw started"
-                          : ""}
-                    </small>
-                  </span>
-                </label>
-              );
-            })}
-        </fieldset>
         <div className="grid two">
           <div className="field">
             <label htmlFor="entry-category">Eligibility declaration</label>
@@ -792,14 +739,16 @@ export function RegistrationForm({
               value={category}
               onChange={(event) => setCategory(event.target.value)}
             >
-              {["Open", "Men", "Women"].map((value) => (
+              {["Open", "Men", "Women", "Youth"].map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>
             <small>
-              {assisted
-                ? "Open allows name-only assisted entry; staff verify the class selection."
-                : "Match the entry restrictions set by the promoter."}
+              {category === "Youth"
+                ? "Enter a birth date. The tournament sets the age limits for each class."
+                : assisted
+                  ? "Open allows name-only assisted entry; staff verify the class selection."
+                  : "Match the entry restrictions set by the promoter."}
             </small>
           </div>
           <div className="field">
@@ -808,6 +757,7 @@ export function RegistrationForm({
             </label>
             <BirthDateInput
               id="entry-birth"
+              required={category === "Youth"}
               value={birthDate}
               onChange={(digits) => {
                 birthDateTouched.current = true;
@@ -868,6 +818,27 @@ export function RegistrationForm({
               Guardian confirms permission for this minor to participate
             </label>
           </div>
+        )}
+        <RegistrationClassPicker
+          divisions={snapshot.divisions}
+          selected={selected}
+          existing={existing}
+          blocked={blocked}
+          onToggle={(id, checked) =>
+            setSelected((ids) =>
+              checked ? [...ids, id] : ids.filter((value) => value !== id),
+            )
+          }
+        />
+        {selected.length > 0 && (
+          <p className="notice" role="status">
+            Selected:{" "}
+            {selected
+              .map((id) => snapshot.divisions.find((d) => d.id === id))
+              .filter(Boolean)
+              .map((d) => `${d!.name} · ${d!.arm}`)
+              .join("; ")}
+          </p>
         )}
         {snapshot.tournament.waiver_text && (
           <div className="notice">

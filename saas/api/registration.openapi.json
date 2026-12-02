@@ -414,7 +414,8 @@
                                 "enum": [
                                   "Men",
                                   "Women",
-                                  "Open"
+                                  "Open",
+                                  "Youth"
                                 ]
                               },
                               "allowWaitlist": {
