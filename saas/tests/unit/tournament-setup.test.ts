@@ -92,6 +92,62 @@ describe("tournament setup and divisions", () => {
       165, 176, 198, 242,
     ]);
   });
+  it.each(["Pro/Open", "Amateur"])(
+    "offers the men's six-class set for %s",
+    (divisionName) => {
+      const classes = presetClasses({
+        divisionName,
+        presetId: "mens-155-176",
+        arms: ["Right", "Left"],
+      });
+      expect(classes.map(classRange)).toEqual([
+        "0–155 lb",
+        "156–176 lb",
+        "177–190 lb",
+        "191–210 lb",
+        "211–231 lb",
+        "232+ lb",
+      ]);
+      expect(
+        classes.every(
+          (c) =>
+            c.category === "Men" &&
+            c.skill === (divisionName === "Amateur" ? "Amateur" : "Pro"),
+        ),
+      ).toBe(true);
+    },
+  );
+  it("applies the Masters 45+ cutoff on the tournament date", () => {
+    const classes = presetClasses({
+      divisionName: "Masters",
+      presetId: "masters-45-two",
+      arms: ["Left"],
+    });
+    expect(classes.map(classRange)).toEqual(["0–198 lb", "199+ lb"]);
+    const entry = registrationSchema.parse({
+      displayName: "Boundary",
+      divisionIds: ["00000000-0000-4000-8000-000000000001"],
+      publicDisplay: true,
+      weight: 198,
+      birthDate: "1981-12-02",
+    });
+    expect(() =>
+      validateEligibility(entry, classes[0], "2026-12-02"),
+    ).not.toThrow();
+    expect(() => validateEligibility(entry, classes[0], "2026-12-01")).toThrow(
+      /Age/,
+    );
+    expect(() =>
+      validateEligibility(
+        { ...entry, weight: 198.5 },
+        classes[1],
+        "2026-12-02",
+      ),
+    ).not.toThrow();
+    expect(() =>
+      validateEligibility({ ...entry, weight: 199 }, classes[1], "2026-12-01"),
+    ).toThrow(/Age/);
+  });
   it("makes Masters40+ explicit, keeps Youth ages configurable and enforces Woman eligibility", () => {
     const master = presetClasses({
         divisionName: "Masters",
