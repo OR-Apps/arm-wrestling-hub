@@ -331,3 +331,5 @@ Both screens derive waiting matches from ready bracket nodes and exclude assigne
 ## Additional tournament weight presets
 
 In tournament setup and **Classes → Add default weight sets**, the fourth Pro/Open and Amateur option adds the men's classes 0–155, 156–176, 177–190, 191–210, 211–231 and 232+ lb. A third Masters option adds 0–198 and 199+ lb with a minimum age of 45 on the event date. Choose each division and the desired arms. The catalog uses the existing exclusive lower and inclusive upper cutoffs for fractional weigh-ins. Earlier presets stay available and the new choices require no data migration.
+
+Prepared v0.9.6 for the tagged Render release. All 14 tournament setup unit tests passed. Chromium checked the exact option order and ranges in the local wizard and saved a synthetic draft with 28 arm-specific classes: six men’s Pro/Open, six men’s Amateur and two Masters per arm.
