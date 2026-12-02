@@ -334,6 +334,10 @@ In tournament setup and **Classes → Add default weight sets**, the fourth Pro/
 
 Prepared v0.9.6 for the tagged Render release. All 14 tournament setup unit tests passed. Chromium checked the exact option order and ranges in the local wizard and saved a synthetic draft with 28 arm-specific classes: six men’s Pro/Open, six men’s Amateur and two Masters per arm.
 
+## Administrator password reset field spacing
+
+The password reset form in Users & roles uses the standard stacked field layout. In a local Chromium check of the rendered component at 320, 390 and 1280 px, both password labels sat 7 px above their inputs and clicking each label focused the corresponding field. TypeScript and targeted ESLint checks passed.
+
 ## Registration divisions and Youth eligibility
 
 Self-registration and the registration desk now ask for the eligibility declaration, birth date, weight and unit before class selection. Each offered division starts collapsed. Opening it shows weight classes with independently selectable arms. Its heading shows how many arms are selected even when folded. Custom divisions, entry status, capacity and draw locks use the event's existing class records.
@@ -341,3 +345,5 @@ Self-registration and the registration desk now ask for the eligibility declarat
 Youth is a private registration declaration. It requires a birth date so the existing event-date age and minor guardian checks can run. Promoters continue to set their own division age limits. Apply `20261202190000_youth_registration_declaration.sql` before releasing this version to Render.
 
 Local verification passed the production build, 233 unit tests and four Chromium flows covering walk-ins, existing accounts, public Youth registration and a tournament through both arms. The Youth flow saved both arms, reloaded the declaration and checked keyboard operation at 320, 430 and 1280 px. The walk-in flow checked that selections survive switching and collapsing divisions.
+
+Prepared v0.9.7 to release the password reset spacing and registration picker together.
