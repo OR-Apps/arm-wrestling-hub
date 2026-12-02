@@ -42,9 +42,11 @@ export const weightPresetIds = [
   "standard-154",
   "standard-155",
   "detailed",
+  "mens-155-176",
   "semi-pro",
   "masters-two",
   "masters-three",
+  "masters-45-two",
   "woman-two",
   "youth-open",
 ] as const;
@@ -55,6 +57,7 @@ export const weightPresets: {
   groups: string[];
   ceilings: number[];
   minAge?: number;
+  category?: DivisionFields["category"];
 }[] = [
   {
     id: "standard-154",
@@ -75,6 +78,13 @@ export const weightPresets: {
     ceilings: [154, 165, 176, 187, 198, 220, 242],
   },
   {
+    id: "mens-155-176",
+    title: "Men’s · 155 / 176 / 190 / 210 / 231 / over 231",
+    groups: ["Pro/Open", "Amateur"],
+    ceilings: [155, 176, 190, 210, 231],
+    category: "Men",
+  },
+  {
     id: "semi-pro",
     title: "165 / 176 / 198 / 242 / over 242",
     groups: ["Semi-Pro"],
@@ -93,6 +103,13 @@ export const weightPresets: {
     groups: ["Masters"],
     ceilings: [165, 198],
     minAge: 40,
+  },
+  {
+    id: "masters-45-two",
+    title: "198 / over 198 · age 45+",
+    groups: ["Masters"],
+    ceilings: [198],
+    minAge: 45,
   },
   {
     id: "woman-two",
@@ -128,6 +145,8 @@ export function presetClasses(selection: PresetSelection): DivisionFields[] {
       name: `${selection.divisionName} — ${label}`,
       divisionName: selection.divisionName,
       ...divisionEligibility(selection.divisionName),
+      // A men's preset carries its entry restriction into both setup and registration.
+      ...(preset.category && { category: preset.category }),
       minAge: preset.minAge,
       minWeight: min,
       maxWeight: max,
