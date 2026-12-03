@@ -347,3 +347,11 @@ Youth is a private registration declaration. It requires a birth date so the exi
 Local verification passed the production build, 233 unit tests and four Chromium flows covering walk-ins, existing accounts, public Youth registration and a tournament through both arms. The Youth flow saved both arms, reloaded the declaration and checked keyboard operation at 320, 430 and 1280 px. The walk-in flow checked that selections survive switching and collapsing divisions.
 
 Prepared v0.9.7 to release the password reset spacing and registration picker together.
+
+## Password controls in My profile
+
+Signed-in users can open Change password or request a recovery link to their own account email from My profile. The email action uses the verified session, takes no recipient input, honors the recovery rate limit and is blocked during impersonation. Open the emailed link in the requesting browser to complete PKCE recovery.
+
+New passwords require 8–128 characters across signup, self-service changes, recovery and administrator resets. Existing passwords keep working. For production rollout, align the hosted Supabase Auth minimum with the checked-in value of 8, deploy the updated admin-password-reset Edge Function, then publish the matching tagged web release. No database migration is needed.
+
+The browser acceptance covers seven-character rejection, eight-character signup, change and email recovery, old and new password sign-in, eight-character administrator resets, and rejection of recipient overrides and impersonated requests.

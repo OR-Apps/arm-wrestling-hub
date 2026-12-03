@@ -207,7 +207,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 12,
+                    "minLength": 8,
                     "maxLength": 128
                   },
                   "displayName": {
@@ -296,6 +296,67 @@
             "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
           }
         }
+      }
+    },
+    "/profile/password-recovery": {
+      "post": {
+        "security": [
+          {
+            "SupabaseCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal APP_ORIGIN; existing session/support guards apply."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved or existing safe signup response; no private birth date is returned."
+          },
+          "400": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "401": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "403": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "413": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "415": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "429": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          },
+          "500": {
+            "description": "Validation, inactive/missing identity, support restriction, request size/type, rate limit or sanitized server failure."
+          }
+        },
+        "description": "Request a reset link for the signed-in user's own email. Support sessions are denied. Open the link in the requesting browser to complete PKCE recovery."
       }
     }
   }

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useFormReady } from "./use-form-ready";
+import { minimumPasswordLength } from "../contracts/password-policy";
 import { useIdentityHeaders } from "./session-context";
 import type { ManagedUser } from "./user-directory";
 
@@ -96,7 +97,7 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
                     name="password"
                     type="password"
                     autoComplete="new-password"
-                    minLength={12}
+                    minLength={minimumPasswordLength}
                     maxLength={128}
                     required
                   />
@@ -110,14 +111,14 @@ export function ManagedPasswordReset({ user }: { user: ManagedUser }) {
                     name="confirmation"
                     type="password"
                     autoComplete="new-password"
-                    minLength={12}
+                    minLength={minimumPasswordLength}
                     maxLength={128}
                     required
                   />
                 </div>
                 <small>
-                  Use at least 12 characters. The new password takes effect
-                  immediately.
+                  Use at least {minimumPasswordLength} characters. The new
+                  password takes effect immediately.
                 </small>
               </>
             )}
