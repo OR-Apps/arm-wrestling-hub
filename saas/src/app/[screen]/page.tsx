@@ -11,6 +11,7 @@ import {
 } from "@/server/identity";
 import { rows } from "@/server/database";
 import { authDestination } from "@/contracts/foundation";
+import { minimumPasswordLength } from "@/contracts/password-policy";
 import { organizations as organizationTable } from "@/db/schema";
 import { orm } from "@/server/database";
 import { PullerEditor } from "@/components/puller-editor";
@@ -51,15 +52,15 @@ const password: Field = {
 const newPassword: Field = {
   ...password,
   autoComplete: "new-password",
-  minLength: 12,
-  hint: "Use at least 12 characters.",
+  minLength: minimumPasswordLength,
+  hint: `Use at least ${minimumPasswordLength} characters.`,
 };
 const confirmation: Field = {
   name: "confirmPassword",
   label: "Confirm password",
   type: "password",
   autoComplete: "new-password",
-  minLength: 12,
+  minLength: minimumPasswordLength,
   maxLength: 128,
 };
 const displayName: Field = {
@@ -272,6 +273,7 @@ export default async function Screen({
   const actor = await requireIdentity();
   if (screen === "dashboard" && (await managerMode(actor)))
     redirect("/tournaments?scope=manage");
+  if (screen === "reset-password" && actor.support) redirect("/profile");
   if (screen === "reset-password")
     return (
       <Shell actor={actor} title="Choose a new password">
@@ -327,6 +329,29 @@ export default async function Screen({
               label="Save profile"
             />
           </section>
+          {/* Account security is available only to the signed-in account owner. */}
+          {!actor.support && (
+            <section
+              className="card narrow stack"
+              aria-labelledby="profile-password-heading"
+            >
+              <h2 id="profile-password-heading">Password</h2>
+              <Link className="button" href="/reset-password">
+                Change password
+              </Link>
+              <div>
+                <p>
+                  To reset by email, request a link at {actor.email} and open it
+                  in this browser.
+                </p>
+                <ActionForm
+                  endpoint="/api/v1/profile/password-recovery"
+                  fields={[]}
+                  label="Email me a reset link"
+                />
+              </div>
+            </section>
+          )}
         </div>
       </Shell>
     );

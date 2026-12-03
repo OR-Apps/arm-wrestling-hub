@@ -89,6 +89,14 @@ export function profileOpenApi() {
         post: { security: [{ SupabaseCookie: [] }], ...post(profileSchema) },
       },
       "/auth/sign-up": { post: { security: [], ...post(signUpSchema) } },
+      "/profile/password-recovery": {
+        post: {
+          security: [{ SupabaseCookie: [] }],
+          ...post(z.object({}).strict()),
+          description:
+            "Request a reset link for the signed-in user's own email. Support sessions are denied. Open the link in the requesting browser to complete PKCE recovery.",
+        },
+      },
     },
   };
 }

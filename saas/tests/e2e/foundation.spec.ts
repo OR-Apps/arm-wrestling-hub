@@ -80,7 +80,7 @@ test("administrator direct and emailed password resets work across separate brow
   const headers = { Origin: "http://127.0.0.1:3000" };
   const email = "reset-" + randomUUID() + "@example.invalid",
     initial = "Initial-" + randomUUID(),
-    direct = "Direct-" + randomUUID(),
+    direct = randomUUID().slice(0, 8),
     final = "Recipient-" + randomUUID();
   const recipient = await browser.newPage();
   try {
@@ -178,6 +178,73 @@ test("administrator direct and emailed password resets work across separate brow
   } finally {
     await recipient.close();
   }
+});
+
+// Exercise both profile actions with an isolated account and the local recovery inbox.
+test("My profile changes and recovers an eight-character password", async ({
+  page,
+}) => {
+  const email = `profile-password-${randomUUID()}@example.invalid`;
+  const password = () => randomUUID().slice(0, 8);
+  const initial = password(),
+    changed = password(),
+    recovered = password();
+  const headers = { Origin: "http://127.0.0.1:3000" };
+  const submit = (path: string, data: object) =>
+    page.request.post("/api/v1/" + path, { headers, data });
+  expect((await submit("profile/password-recovery", {})).status()).toBe(401);
+  expect(
+    (
+      await submit("auth/sign-up", {
+        email,
+        password: initial.slice(1),
+        displayName: "Password test",
+      })
+    ).status(),
+  ).toBe(400);
+  expect(
+    (
+      await submit("auth/sign-up", {
+        email,
+        password: initial,
+        displayName: "Password test",
+      })
+    ).ok(),
+  ).toBe(true);
+  await page.goto("/profile");
+  await page.getByRole("link", { name: "Change password" }).click();
+  const field = page.getByLabel("Password", { exact: true });
+  await expect(field).toHaveAttribute("minlength", "8");
+  await field.fill(changed);
+  await page.getByLabel("Confirm password", { exact: true }).fill(changed);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  const login = (value: string) =>
+    submit("auth/sign-in", { email, password: value });
+  await submit("auth/sign-out", {});
+  expect((await login(initial)).status()).toBe(401);
+  expect((await login(changed)).ok()).toBe(true);
+  await page.goto("/profile");
+  expect(
+    (
+      await submit("profile/password-recovery", {
+        email: "other@example.invalid",
+      })
+    ).status(),
+  ).toBe(400);
+  await page.getByRole("button", { name: "Email me a reset link" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Reset link requested" }),
+  ).toBeVisible();
+  await emailLink(page, email, true);
+  await expect(page).toHaveURL(/\/reset-password$/);
+  await field.fill(recovered);
+  await page.getByLabel("Confirm password", { exact: true }).fill(recovered);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await submit("auth/sign-out", {});
+  expect((await login(changed)).status()).toBe(401);
+  expect((await login(recovered)).ok()).toBe(true);
 });
 
 test("admin login, audited workspace and private server cookies", async ({

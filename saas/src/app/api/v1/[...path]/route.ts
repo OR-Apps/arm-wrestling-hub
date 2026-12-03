@@ -183,6 +183,20 @@ export async function POST(
     }
     const actor = await currentIdentity();
     if (!actor) throw new HttpError(401, "Please sign in again.");
+    if (path.join("/") === "profile/password-recovery") {
+      // Only the verified account can receive this link; the form supplies no recipient.
+      z.object({}).strict().parse(body);
+      await authRateLimit(request, actor.email);
+      const { error } = await auth.auth.resetPasswordForEmail(actor.email, {
+        redirectTo: `${origin}/auth/callback?next=/reset-password`,
+      });
+      if (error)
+        throw new HttpError(
+          error.status === 429 ? 429 : 503,
+          "Unable to request a reset email right now. Please try again later.",
+        );
+      return json({ message: "Reset link requested. Check your email." });
+    }
     if (path.join("/") === "auth/password") {
       const input = z.object({ password: passwordSchema }).strict().parse(body);
       const { error } = await auth.auth.updateUser({

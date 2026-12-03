@@ -34,7 +34,7 @@ Deno.serve(async (request) => {
     const { password } = await request.json();
     if (
       typeof password !== "string" ||
-      password.length < 12 ||
+      password.length < 8 ||
       password.length > 128
     )
       return new Response(null, { status: 400 });

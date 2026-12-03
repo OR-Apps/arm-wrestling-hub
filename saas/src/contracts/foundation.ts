@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { minimumPasswordLength } from "./password-policy";
 
 // Strict schemas reject caller-supplied roles, organization ownership and unknown fields.
 export const emailSchema = z
@@ -13,7 +14,10 @@ export const phoneSchema = z
   );
 export const passwordSchema = z
   .string()
-  .min(12, "Use at least 12 characters.")
+  .min(
+    minimumPasswordLength,
+    `Use at least ${minimumPasswordLength} characters.`,
+  )
   .max(128);
 export const signInSchema = z
   .object({ email: emailSchema, password: z.string().min(1).max(128) })
